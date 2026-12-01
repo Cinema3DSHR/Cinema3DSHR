@@ -23,7 +23,7 @@ func _agregar(nombre: String, mesh: ArrayMesh, mat: Material) -> void:
 	mesh.surface_set_material(0, mat); var mi := MeshInstance3D.new(); mi.name = nombre; mi.mesh = mesh; add_child(mi)
 
 ## lateral (m a la derecha del eje) donde corre el río, por índice de la ruta (meandros suaves)
-func lat_rio(j: int) -> float: return 345.0 + 24.0 * sin(float(j) * 0.0105) + 10.0 * sin(float(j) * 0.031 + 1.3)
+func lat_rio(j: int) -> float: return 520.0 + 24.0 * sin(float(j) * 0.0105) + 10.0 * sin(float(j) * 0.031 + 1.3)
 func _srelu(x: float, w: float) -> float: return 0.5 * (x + sqrt(x * x + w * w))
 const PROF_VALLE := 250.0
 
@@ -35,12 +35,12 @@ func altura(t: Trz, p: Vector2) -> Array:
 	var gr: float = ruido.get_noise_2d(p.x * 0.18 + 400.0, p.y * 0.18)
 	if al <= hw + 1.4: h = base - 0.4
 	elif L > 0.0:
-		var D: float = PROF_VALLE - _srelu(PROF_VALLE - (0.95 + 0.12 * gr) * u, 14.0)             # 0,95 de pendiente y luego fondo plano
+		var D: float = PROF_VALLE - _srelu(PROF_VALLE - (0.60 + 0.08 * gr) * u, 14.0)             # pendiente de ~31° (ladera real, con vegetación abajo) y luego fondo plano
 		h = base - D
 		var cr: float = clampf(u / 20.0, 0.0, 1.0) * (1.0 - smoothstep(150.0, 235.0, D))          # rugosidad sólo en la ladera
-		h += (3.5 * nz + 7.0 * ruido.get_noise_2d(p.x * 0.55 + 31.0, p.y * 0.55) + 3.2 * ruido.get_noise_2d(p.x * 2.1, p.y * 2.1 + 5.0)) * cr
+		h += (3.5 * nz + 7.0 * ruido.get_noise_2d(p.x * 0.55 + 31.0, p.y * 0.55) + 3.2 * ruido.get_noise_2d(p.x * 2.1, p.y * 2.1 + 5.0)) * cr * 0.55
 		var lr: float = lat_rio(j); var dr: float = al - lr; h -= 4.0 * exp(-(dr * dr) / (14.0 * 14.0))      # lecho del río
-		var ex: float = maxf(al - (lr + 90.0), 0.0); h += ex * 0.62 * (1.0 + 0.25 * gr) + 35.0 * ruido.get_noise_2d(p.x * 0.012 + 70.0, p.y * 0.012) * clampf(ex / 150.0, 0.0, 1.0)     # ladera de enfrente
+		var ex: float = maxf(al - (lr + 110.0), 0.0); h += ex * 0.5 * (1.0 + 0.25 * gr) + 35.0 * ruido.get_noise_2d(p.x * 0.012 + 70.0, p.y * 0.012) * clampf(ex / 150.0, 0.0, 1.0)     # ladera de enfrente
 	else:
 		var sub: float = 0.12 * minf(u, 2.5) - 0.2 + maxf(u - 2.5, 0.0) * (0.85 + 0.35 * gr)
 		h = base + minf(sub, 240.0) + 2.8 * nz * clampf(u / 15.0, 0.0, 1.0)
@@ -112,7 +112,7 @@ func _terreno(t: Trz) -> void:
 	for cz in range(ncz):
 		for cx in range(ncx):
 			var centro: Vector2 = m0 + Vector2((float(cx) + 0.5) * G, (float(cz) + 0.5) * G); var dd: float = float(t.cercano(centro)[2])
-			if dd < 520.0 + G:
+			if dd < 720.0 + G:
 				for fz in range(sub):
 					for fx in range(sub):
 						var ix: int = cx * sub + fx; var iz: int = cz * sub + fz; var q: Array = [[ix, iz], [ix + 1, iz], [ix, iz + 1], [ix + 1, iz], [ix + 1, iz + 1], [ix, iz + 1]]
