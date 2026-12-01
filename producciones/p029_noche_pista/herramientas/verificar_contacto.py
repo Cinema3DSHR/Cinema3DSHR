@@ -7,7 +7,7 @@ from mathutils.bvhtree import BVHTree
 bpy.ops.wm.open_mainfile(filepath=sys.argv[-2] if sys.argv[-1].isdigit() else sys.argv[-1]); sc = bpy.context.scene
 paso = int(sys.argv[-1]) if sys.argv[-1].isdigit() else 15
 dg = bpy.context.evaluated_depsgraph_get()
-suelo = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.split('.')[0] in ('Calzada', 'PianoRojo', 'PianoBlanco', 'Pasto')]
+suelo = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.split('.')[0] in ('Calzada', 'PianoRojo', 'PianoBlanco', 'Pasto', 'Banquinas')]
 def bvh(): 
     dg2 = bpy.context.evaluated_depsgraph_get(); vs = []; ps = []; off = 0
     for o in suelo:
@@ -28,7 +28,7 @@ for i in range(0, int(sc.frame_end / 0.8), paso):
             if hh[0] is not None: alt.append(hh[0].z)
         if not alt: continue
         hit = (Vector((p.x, p.y, max(alt))),)
-        d = p.z - hit[0].z; car = 'Lider' if 'Lider' in [q.name for q in [o.parent, o.parent.parent if o.parent else None, o.parent.parent.parent if o.parent and o.parent.parent else None, o.parent.parent.parent.parent if o.parent and o.parent.parent and o.parent.parent.parent else None] if q] else 'Seguidor'
+        d = p.z - hit[0].z; car = next((q.name for q in [o.parent, o.parent.parent if o.parent else None, o.parent.parent.parent if o.parent and o.parent.parent else None, o.parent.parent.parent.parent if o.parent and o.parent.parent and o.parent.parent.parent else None] if q and q.name.startswith(('Auto_', 'Lider', 'Seguidor'))), '?')
         peor.setdefault(car, []).append(abs(d)); (flota if d > 0 else hunde).append(d)
         if abs(d) > 0.005: print('FUERA5MM cuadro', i, 't=%.2f' % (i / 30.0), car, o.name, '%.1f mm' % (1000 * d))
 for car, v in peor.items(): print('CONTACTO', car, 'muestras', len(v), 'error medio %.1f mm' % (1000 * np.mean(v)), 'máx %.1f mm' % (1000 * np.max(v)), ' >5mm: %d' % int(np.sum(np.array(v) > 0.005)))

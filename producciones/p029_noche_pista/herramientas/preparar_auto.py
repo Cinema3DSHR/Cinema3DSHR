@@ -15,6 +15,11 @@ for o in list(bpy.data.objects):
     if base in QUITAR or base in ('Danos', 'bump_front_dam', 'bump_rear_dam'): bpy.data.objects.remove(o, do_unlink=True)
 for o in list(bpy.data.objects):
     if o.type == 'MESH' and len(o.data.polygons) <= 12 and o.name not in ('Wheel FL', 'Wheel FR', 'Wheel RL', 'Wheel RR'): bpy.data.objects.remove(o, do_unlink=True)    # piezas ficticias
+import os
+MOVER = os.environ.get('MOVER', '')            # «pieza:dx:dy:dz,pieza:dx:dy:dz» (metros, ejes de Blender): corrige piezas fuera de lugar (p. ej. puertas del Elegy)
+for it in [m for m in MOVER.split(',') if m]:
+    nm, dx, dy, dz = it.split(':'); ob = bpy.data.objects.get(nm)
+    if ob and ob.type == 'MESH': ob.data.transform(Matrix.Translation(Vector((float(dx), float(dy), float(dz)))))
 def bbox(o):
     M = o.matrix_world; pts = [M @ v.co for v in o.data.vertices]
     return Vector([min(p[i] for p in pts) for i in range(3)]), Vector([max(p[i] for p in pts) for i in range(3)])

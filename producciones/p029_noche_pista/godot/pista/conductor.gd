@@ -15,6 +15,7 @@ var verificar_contacto: bool = true
 var desfase_lateral: Callable        # tt -> metros extra a la derecha (para «asomarse» al lado del auto de adelante)
 var distancia_atras: Callable        # tt -> metros que va detrás del líder (0 para el líder)
 var etiqueta: String = "lider"
+var lat_max: float = 99.0              # límite lateral del centro del auto respecto del eje de la calzada (m)
 
 func _vel_linea(s: float) -> float:
 	return t.lerp_arr(t.v, t.indice_de_linea(s))
@@ -26,7 +27,7 @@ func simular(duracion: float, fps: int, s0: float) -> Dictionary:
 	var roll: float = 0.0; var roll_v: float = 0.0; var pitch: float = 0.0; var pitch_v: float = 0.0; var heave: float = 0.0; var heave_v: float = 0.0; var heave_init: bool = false
 	var spin: Dictionary = {"FL": 0.0, "FR": 0.0, "RL": 0.0, "RR": 0.0}
 	var marcha: int = 3; var freno_f: float = 0.0; var gas_f: float = 0.0; var steer_f: float = 0.0
-	var salida: Dictionary = {"pos": [], "basis": [], "steer": [], "spin": [], "ext": [], "freno": [], "gas": [], "marcha": [], "rpm": [], "vel": [], "a_lat": [], "a_long": [], "piano": [], "golpe": [], "deslizamiento": [], "s": [], "suelo": [], "fi": []}
+	var salida: Dictionary = {"pos": [], "basis": [], "steer": [], "spin": [], "ext": [], "freno": [], "gas": [], "marcha": [], "rpm": [], "vel": [], "a_lat": [], "a_long": [], "piano": [], "golpe": [], "deslizamiento": [], "s": [], "suelo": [], "fi": [], "lat": [], "kap": []}
 	var v_ant_f: float = 0.0; var a_lf: float = 0.0
 	var err_contacto: float = 0.0; var ext_max: float = 0.0
 	var ext_prev: Dictionary = {"FL": 0.0, "FR": 0.0, "RL": 0.0, "RR": 0.0}
@@ -35,16 +36,15 @@ func simular(duracion: float, fps: int, s0: float) -> Dictionary:
 		if paso > 0: s_lider += _vel_linea(s_lider) * DT
 		var gap: float = distancia_atras.call(tt) if distancia_atras.is_valid() else 0.0
 		var s: float = s_lider - gap
-		var v: float = (s - s_prev) / DT if paso > 0 else _vel_linea(s)
+		if paso == 0: s_prev = s - _vel_linea(s) * DT
+		var v: float = (s - s_prev) / DT
 		s_prev = s
 		# posición sobre la línea de carrera (+ desplazamiento lateral extra)
 		var fi: float = t.indice_de_linea(s)
-		var ex: float = desfase_lateral.call(tt) if desfase_lateral.is_valid() else 0.0
-		var lat: float = t.lerp_arr(t.d, fi) + ex
+		var lat: float = _lat_suave(s, tt)
 		var p: Vector2 = t.centro(fi) + t.normal_der(fi) * lat
 		var fi2: float = t.indice_de_linea(s + 1.0); var fi1: float = t.indice_de_linea(s - 1.0)
-		var lat2: float = t.lerp_arr(t.d, fi2) + (desfase_lateral.call(tt + 1.0 / maxf(v, 20.0)) if desfase_lateral.is_valid() else 0.0)
-		var lat1: float = t.lerp_arr(t.d, fi1) + (desfase_lateral.call(tt - 1.0 / maxf(v, 20.0)) if desfase_lateral.is_valid() else 0.0)
+		var lat2: float = _lat_suave(s + 1.0, tt + 1.0 / maxf(v, 20.0)); var lat1: float = _lat_suave(s - 1.0, tt - 1.0 / maxf(v, 20.0))
 		var pa: Vector2 = t.centro(fi1) + t.normal_der(fi1) * lat1; var pb: Vector2 = t.centro(fi2) + t.normal_der(fi2) * lat2
 		var rumbo_obj: float = atan2((pb - pa).y, (pb - pa).x)
 		if not rumbo_ok: rumbo_f = rumbo_obj; rumbo_ok = true
@@ -109,10 +109,24 @@ func simular(duracion: float, fps: int, s0: float) -> Dictionary:
 			salida["spin"].append(spin.duplicate()); salida["ext"].append(ext.duplicate())
 			salida["freno"].append(freno_f); salida["gas"].append(gas_f); salida["marcha"].append(marcha); salida["rpm"].append(rpm); salida["vel"].append(v)
 			salida["a_lat"].append(a_lat); salida["a_long"].append(a_long); salida["piano"].append(piano_cnt / 4.0); salida["golpe"].append(minf(golpe, 1.0))
-			salida["deslizamiento"].append(clampf((absf(a_lat) - 8.0) / 5.0, 0.0, 1.0)); salida["s"].append(s); salida["suelo"].append(suelo.duplicate()); salida["fi"].append(fi)
+			salida["deslizamiento"].append(clampf((absf(a_lat) - 8.0) / 5.0, 0.0, 1.0)); salida["s"].append(s); salida["suelo"].append(suelo.duplicate()); salida["fi"].append(fi); salida["lat"].append(lat); salida["kap"].append(kap)
 	salida["err_contacto"] = err_contacto; salida["ext_max"] = ext_max
 	return salida
 
 func _bajo(B: Basis) -> float:
 	var ay: float = B.x.y
 	return radio * sqrt(maxf(1.0 - ay * ay, 0.0)) + ancho_rueda * 0.5 * absf(ay)
+
+## límite lateral SUAVE (sin quiebres de trayectoria): lineal hasta 60 % del máximo y saturación tangente hiperbólica después
+func _blando(x: float) -> float:
+	var a: float = lat_max * 0.6; var ax: float = absf(x)
+	if ax <= a: return x
+	return signf(x) * (a + (lat_max - a) * tanh((ax - a) / (lat_max - a)))
+
+## posición lateral promediada en ±14 m de la línea (los cambios de carril/offset se hacen graduales: nada de golpes de volante)
+func _lat_suave(s: float, tt: float) -> float:
+	var acc: float = 0.0; var pesos: float = 0.0
+	for k in range(-3, 4):
+		var ss: float = s + float(k) * 4.7; var ex: float = desfase_lateral.call(tt) if desfase_lateral.is_valid() else 0.0
+		var w: float = 1.0 - absf(float(k)) / 4.0; acc += w * _blando(t.lerp_arr(t.d, t.indice_de_linea(ss)) + ex); pesos += w
+	return acc / pesos

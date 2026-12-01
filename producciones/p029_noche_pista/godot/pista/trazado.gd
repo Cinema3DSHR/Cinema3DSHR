@@ -7,6 +7,7 @@ const DS := 2.0
 var n: int = 0
 var largo: float = 0.0
 var ancho: float = 13.0            # ancho de la calzada (m)
+var modo: String = "pista"         # «pista» (circuito) o «sierra» (ruta de montaña: más desnivel, sin pianos)
 var c: PackedVector2Array          # centro (x,z)
 var tang: PackedVector2Array       # tangente unitaria
 var nr: PackedVector2Array         # normal a la DERECHA
@@ -63,13 +64,16 @@ func construir() -> void:
 	# 3) altura: ondulaciones suaves (pendientes < 3 %)
 	for i in range(n):
 		var th: float = TAU * float(i) / float(n)
-		y[i] = 5.0 * sin(2.0 * th + 0.6) + 2.5 * sin(5.0 * th + 1.7)
+		if modo == "sierra": y[i] = 24.0 * sin(th + 0.6) + 5.5 * sin(3.0 * th + 1.7) + 1.2 * sin(9.0 * th)      # puerto de montaña: pendientes < 9 %
+		else: y[i] = 5.0 * sin(2.0 * th + 0.6) + 2.5 * sin(5.0 * th + 1.7)
 	# 4) pianos en curvas cerradas (lado interior)
 	piano_izq.resize(n); piano_der.resize(n)
 	for i in range(n):
 		var ak: float = absf(kap[i]); var on: float = 1.0 if ak > 1.0 / 190.0 else 0.0
 		piano_izq[i] = on if kap[i] < 0.0 else 0.0
 		piano_der[i] = on if kap[i] > 0.0 else 0.0
+	if modo == "sierra":
+		for i in range(n): piano_izq[i] = 0.0; piano_der[i] = 0.0
 	piano_izq = _suavizar(piano_izq, 6); piano_der = _suavizar(piano_der, 6)
 	for i in range(n):
 		piano_izq[i] = 1.0 if piano_izq[i] > 0.35 else 0.0; piano_der[i] = 1.0 if piano_der[i] > 0.35 else 0.0
@@ -115,7 +119,7 @@ func largo_linea() -> float:
 	return s_lin[n - 1] + c[0].distance_to(c[n - 1])
 
 func _perfil_velocidad() -> void:
-	var a_lat: float = 12.0; var vmax: float = 92.0
+	var a_lat: float = 10.5; var vmax: float = 92.0
 	for i in range(n): v[i] = minf(vmax, sqrt(a_lat / maxf(absf(klin[i]), 1e-4)))
 	var ds: float = largo_linea() / float(n)
 	for pasada in range(3):
@@ -178,3 +182,30 @@ func suelo(p: Vector2, f: float) -> Array:
 		h += 0.035; sobre = 1.0
 	else: h += -0.05 - 0.55 * clampf((al - hw) / 45.0, 0.0, 1.0)
 	return [h, lat, sobre]
+
+
+# ───────── búsqueda rápida del tramo de calzada más cercano a un punto (grilla) ─────────
+var _grilla: Dictionary = {}
+const CELDA := 40.0
+func preparar_grilla() -> void:
+	_grilla.clear()
+	for i in range(n):
+		var k: Vector2i = Vector2i(int(floor(c[i].x / CELDA)), int(floor(c[i].y / CELDA)))
+		if not _grilla.has(k): _grilla[k] = PackedInt32Array()
+		_grilla[k].append(i)
+
+## [índice, lateral (+ derecha), distancia] del punto de la calzada más cercano a p (radio de búsqueda creciente)
+func cercano(p: Vector2) -> Array:
+	var k0: Vector2i = Vector2i(int(floor(p.x / CELDA)), int(floor(p.y / CELDA))); var mejor: int = -1; var dm: float = 1e18
+	for r in [1, 3, 8, 25]:
+		for dx in range(-r, r + 1):
+			for dz in range(-r, r + 1):
+				if r > 1 and absi(dx) < r and absi(dz) < r: continue
+				var k: Vector2i = Vector2i(k0.x + dx, k0.y + dz)
+				if not _grilla.has(k): continue
+				for i in _grilla[k]:
+					var dd: float = p.distance_squared_to(c[i])
+					if dd < dm: dm = dd; mejor = i
+		if mejor >= 0 and sqrt(dm) < float(r) * CELDA * 0.9: break
+	if mejor < 0: return [0, 0.0, 1e9]
+	return [mejor, (p - c[mejor]).dot(nr[mejor]), sqrt(dm)]
