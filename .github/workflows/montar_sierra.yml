@@ -35,7 +35,8 @@ jobs:
           ffmpeg -y -loglevel error -framerate 30 -i todo/f_%04d.png -i producciones/p029_noche_pista/audio/sierra_mezcla.m4a -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -crf 17 -preset slow -movflags +faststart videos/sierra_pista.mp4
           python3 - <<'PY'
           import glob, json, statistics as S
-          inf = [json.load(open(p)) for p in sorted(glob.glob("todo/informe_*.json"))]
+          inf = [json.load(open(p)) for p in sorted(glob.glob("todo/**/informe_*.json", recursive=True) + glob.glob("descargas/**/informe_*.json", recursive=True))]
+          if not inf: print("sin informes de costos"); raise SystemExit(0)
           t = [x for i in inf for x in i["render_s"]]
           rep = {"trabajos": len(inf), "cuadros": sum(i["cuadros"] for i in inf), "maquina": {"cpus": inf[0]["cpus"], "tipo": inf[0]["maquina"]}, "s_por_cuadro_media": round(S.mean(t), 1), "s_por_cuadro_max": round(max(t), 1),
                  "cpu_total_h": round(sum(float(i["cpu_usuario_s"]) + float(i["cpu_sistema_s"]) for i in inf) / 3600, 2), "memoria_pico_mb_max": round(max(int(i["memoria_pico_kb"]) for i in inf) / 1024),
