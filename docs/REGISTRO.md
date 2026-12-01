@@ -1049,3 +1049,9 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 - Duelo 5: disparado después del duelo 2.
 - Duelo 5 v002 (25/11/2026, pedido del dueño: «que no se pierda cómo se ve en el juego, agregá sólo sangre, humo y fuego no»): se construyó con `SOLO_SANGRE=1` (`construir_duelo.py`): sólo sangre en los impactos; sin fogonazos, luces, humo, trazadoras, chispas, polvo ni astillas. Se canceló la corrida 1 (con efectos).
 - Duelo 5 v002 (corrida 2, OK, Release `duelo5-e-2`): 34,7 s, 1041 cuadros, 38,3 CPU-h, trabajo medio 708 s (410–964), 3,7 GB pico, 12,0 s/cuadro color, 4,4 s por pasada liviana. Entregado al dueño por el chat.
+
+## 01/12/2026 · Réplica 3D de un video de pelea (p028) — prueba de técnica, SIN render final
+- Pedido del dueño: replicar con el humanoide (Y Bot) un video de muay thai de 11,4 s (720×1280, 25 fps, 2 peleadores, cámara que gira, rótulos FAKE / HEAD SLIP / STRAIGHT PUNCH / KNEE STRIKE) y renderizarlo a 540p en 60 trabajos.
+- Técnica probada (herramientas en `producciones/p028_replica_pelea/herramientas/`): pose por cuadro con MediaPipe PoseLandmarker (4 ventanas por cuadro, CLAHE), peleador identificado por el color de la vincha (cobertura azul 252/284, rojo 185/284), limpieza temporal, 3D de cámara con escala por largos de hueso, retargeting por direcciones de hueso con FK en numpy sobre el Y Bot, cámara fija (el giro del original queda en el cuerpo).
+- Resultado: las poses son plausibles pero NO copian el original con fidelidad (oclusiones en el clinch, perfiles ambiguos, manos abiertas, profundidad poco fiable). Falta decidir con el dueño el camino (ver chat). No se lanzó render.
+- Instagram: sin sesión, las URL de perfil redirigen al login y yt-dlp no extrae nada; hace falta que el dueño suba el archivo (como hizo).
