@@ -1076,3 +1076,9 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 - Correcciones tras la revisión del dueño: colores nuevos (azul + llantas doradas, amarillo, rojo, grafito); texturas del terreno empaquetadas (antes salía violeta en la nube); árboles y rocas filtrados contra todos los vértices de la calzada; ruedas con giro aparente hacia adelante (el real daba estroboscopio); huellas más marcadas y polvo en los bordes del asfalto.
 - Contacto ruedas–suelo medido en la simulación: 0,0 en los 4 autos. Pista reutilizable: `godot/pista/`.
 - Avisar: modelos de autos GTA en repo público (licencias); assets Poly Haven CC0; música sintetizada, ElevenLabs no usado.
+
+## 01/12/2026 · p030 «Hill climb» (carrera en la montaña, 2:00, 540×960, 30 fps)
+- Producción nueva `producciones/p030_hill_climb`: ruta de montaña generada (6,6 km, +412 m, curvas cerradas sólo a la izquierda, valle y río a la derecha), galería-túnel, 6 autos (Sabre ×3, Bullet ×2, Alpha), cámaras: capot del último y trasera del primero. Render 60 trabajos (corrida colina-pista-1 → Release `colina-pista-1`), sin cuadros negros.
+- Correcciones respecto de la Sierra (p029): luces de freno = 100 % de las frenadas fuertes y un poco antes; faros reales (la luz sale de la óptica del modelo); sin árboles en la ruta ni en la montaña (bosque sólo en el valle); texturas empaquetadas en el BLEND; ruedas con giro aparente; perseguidor que casi pasa 8 veces, sin tocarse (holgura mínima de cajas 1,11).
+- Bug encontrado: `Trazado.cercano` salteaba anillos de búsqueda y daba terreno con paredes (corregido para el modo «colina»; p029 sigue con la versión anterior).
+- Pendiente de mejorar: ladera de la montaña con aspecto de duna, mirada al valle con bruma, aceleración del perseguidor hasta ~6 m/s².
