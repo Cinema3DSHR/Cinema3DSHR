@@ -1061,3 +1061,6 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 - Se sacaron del árbol de trabajo (siguen en el historial de Git y en las Releases): producciones p012–p020 (CLS63, Mi hogar ideal, Rally convoy, Fractura, McLaren, Millón, Diamantes, Cielo azul y el render horizontal p020 descartado), p024 y p025 (pruebas de estilo), los BLEND de p026/p027 (se rehacen con `construir_pistolas.py` / `construir_duelo.py` desde los GLB del dueño) y los flujos `estilo_auto`, `estilo_auto_medir`, `dialogo_e`. Se borró `tmp/` (local, ignorado).
 - Se conservan: p011 (A la deriva), p021 (cap. 3 vertical), p022/p023 (cap. 1 noir), p026–p028 (scripts, datos y audios; flujos `pistolas_e`, `duelo2_e`, `duelo5_e` quedan inactivos hasta rehacer el BLEND), `pruebas/godot_blender`, `estudio/`, `catalogo/`, `docs/`.
 - No se reescribió el historial: `.git` sigue pesando ~1,8 GB.
+
+## 01/12/2026 · Línea de videos de ambientes (pedido del dueño)
+- Anotado en `docs/IDEAS_VIDEOS_AMBIENTES.md`: además de los autos, escenas que muestren detalles y ambientes futuristas, antiguos o históricos (referencia: recorrido por una estación espacial con cúpulas de cultivo, neón y niebla). Exige realismo (árboles, rutas, ciudad, puentes) y kits reutilizables en Godot.
