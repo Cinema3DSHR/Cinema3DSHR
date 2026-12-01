@@ -14,7 +14,7 @@ var anim: Animation
 var tz: Trz
 var s_lider_t: PackedFloat32Array
 # intentos de pasar: [instante del punto máximo, adelanto máximo en m (centro del perseguidor respecto del centro del defensor), ]
-const ATT: Array = [[13.0, 0.3], [25.0, 1.1], [37.0, 0.5], [47.5, 1.7], [72.0, 0.9], [84.0, 1.4], [96.0, 1.0], [108.0, 1.8]]
+const ATT: Array = [[12.0, 0.3], [25.0, 1.1], [38.0, 0.5], [50.0, 1.7], [72.0, 0.9], [84.5, 1.4], [97.0, 1.0], [109.0, 1.8]]
 const G_PELOTON: Array = [0.0, 9.0, 17.0, 24.0, 33.0]      # distancia detrás del líder: L1..L5
 const G_CH: float = 41.5
 func _p(m: String) -> void: print("[", (Time.get_ticks_msec() - _t0) / 1000, " s] ", m)
@@ -46,11 +46,11 @@ func _lat5(tt: float) -> float:            # lateral del defensor (L5): se mueve
 func _gap_ch(tt: float) -> float:
 	var g: float = G_CH
 	for k in range(ATT.size()):
-		var b: float = _bump(tt, float(ATT[k][0]), 3.6, 1.0, 2.6); g -= b * (G_CH - (G_PELOTON[4] - float(ATT[k][1])))
+		var b: float = _bump(tt, float(ATT[k][0]), 4.6, 1.0, 3.4); g -= b * (G_CH - (G_PELOTON[4] - float(ATT[k][1])))
 	return g
 func _lat_ch(tt: float) -> float:
 	var off: float = 0.0
-	for k in range(ATT.size()): off += _bump(tt, float(ATT[k][0]) - 1.4, 2.6, 4.2, 2.0) * _lado(k) * 3.0
+	for k in range(ATT.size()): off += _bump(tt, float(ATT[k][0]) - 3.2, 2.6, 6.4, 2.0) * _lado(k) * 3.0
 	return _lat5(tt) + off + 0.25 * sin(0.4 * tt)
 func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args(); var pre: String = args[0]; var dirA: String = args[1]; var s0: float = float(args[2]); var dur: float = float(args[3]) if args.size() > 3 else 120.0

@@ -146,11 +146,11 @@ func _perfil_velocidad() -> void:
 	for pasada in range(3):
 		for i in range(2 * n):                      # acelerar hacia adelante (potencia limitada)
 			var a: int = i % n; var b: int = (i + 1) % n
-			var acel: float = 6.5 * (1.0 - clampf(v[a] / 100.0, 0.0, 0.95)) - 9.81 * (y[b] - y[a]) / ds       # cuesta arriba: menos aceleración
+			var acel: float = 4.4 * (1.0 - clampf(v[a] / 100.0, 0.0, 0.95)) - 9.81 * (y[b] - y[a]) / ds       # cuesta arriba: menos aceleración
 			v[b] = minf(v[b], sqrt(v[a] * v[a] + 2.0 * acel * ds))
 		for i in range(2 * n):                      # frenar hacia atrás
 			var a2: int = (2 * n - i) % n; var b2: int = (a2 - 1 + n) % n
-			var fre: float = 11.5 + 0.0016 * v[a2] * v[a2]
+			var fre: float = 8.5 + 0.0012 * v[a2] * v[a2]
 			v[b2] = minf(v[b2], sqrt(v[a2] * v[a2] + 2.0 * fre * ds))
 
 ## posición (x,z) del centro de la calzada en la distancia s (m) a lo largo del centro

@@ -153,11 +153,11 @@ az_sol = (ix / hdr.size[0]) * 2 * math.pi - math.pi; el_sol = (0.5 - iy / hdr.si
 sc.world = w
 az_img = math.pi - 2 * math.pi * ix / hdr.size[0]          # acimut (Blender) del sol dentro de la imagen del cielo
 # el sol SIGUE el rumbo del pelotón: siempre adelante a la derecha (sobre el valle), bajo y dorado → el valle y el río quedan iluminados y el sol se ve en el horizonte
-sl_ = bpy.data.lights.new('Sol', 'SUN'); sl_.energy = float(os.environ.get('SOL', '4.2')); sl_.color = (1.0, 0.64, 0.36); sl_.angle = math.radians(0.9); so_ = bpy.data.objects.new('Sol', sl_); sc.collection.objects.link(so_); so_.rotation_mode = 'QUATERNION'
-lider_ = bpy.data.objects['Auto_L1']; prev_az = None; EL_SOL = math.radians(float(os.environ.get('ELEV_SOL', '9')))
+sl_ = bpy.data.lights.new('Sol', 'SUN'); sl_.energy = float(os.environ.get('SOL', '6')); sl_.color = (1.0, 0.64, 0.36); sl_.angle = math.radians(0.9); so_ = bpy.data.objects.new('Sol', sl_); sc.collection.objects.link(so_); so_.rotation_mode = 'QUATERNION'
+lider_ = bpy.data.objects['Auto_L1']; prev_az = None; EL_SOL = math.radians(float(os.environ.get('ELEV_SOL', '20')))
 for i in range(0, NF, 6):
     f = AF(i); sc.frame_set(int(math.floor(f)), subframe=f - math.floor(f)); fw = lider_.matrix_world.to_3x3() @ Vector((0, -1, 0)); phi = math.atan2(fw.y, fw.x)
-    az_t = phi - math.radians(float(os.environ.get('AZ_SOL', '52')))
+    az_t = phi - math.radians(float(os.environ.get('AZ_SOL', '75')))
     if prev_az is not None: az_t = prev_az + math.atan2(math.sin(az_t - prev_az), math.cos(az_t - prev_az))        # continuo (sin saltos de ±360°)
     prev_az = az_t; d = Vector((math.cos(EL_SOL) * math.cos(az_t), math.cos(EL_SOL) * math.sin(az_t), math.sin(EL_SOL)))
     so_.rotation_quaternion = (-d).to_track_quat('-Z', 'Y'); so_.keyframe_insert('rotation_quaternion', frame=f)
@@ -166,7 +166,7 @@ sc.frame_set(1)
 # (sin volumen de mundo: se extiende al infinito y apaga el cielo; la bruma de la distancia se logra con el color de las montañas lejanas)
 # bruma: volumen acotado (no infinito, que apagaba el cielo) → perspectiva atmosférica y montañas lejanas azuladas
 bpy.ops.mesh.primitive_cube_add(size=1.0, location=(1600, 2150, 150)); br = bpy.context.object; br.name = 'Bruma'; br.scale = (16000, 16000, 2600); br.visible_shadow = False
-mb, nb, ob = mat('S_bruma'); vs = nb.nodes.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (0.78, 0.85, 1.0, 1); vs.inputs['Density'].default_value = float(os.environ.get('BRUMA', '0.00011')); vs.inputs['Anisotropy'].default_value = 0.55
+mb, nb, ob = mat('S_bruma'); vs = nb.nodes.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (0.78, 0.85, 1.0, 1); vs.inputs['Density'].default_value = float(os.environ.get('BRUMA', '0.00012')); vs.inputs['Anisotropy'].default_value = 0.55
 nb.links.new(vs.outputs[0], ob.inputs['Volume']); br.data.materials.append(mb)
 # ───────── autos ─────────
 MODELO = {c['id']: c['modelo'] for c in D['flota']}
