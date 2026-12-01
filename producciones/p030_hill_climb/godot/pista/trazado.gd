@@ -216,7 +216,35 @@ func preparar_grilla() -> void:
 		_grilla[k].append(i)
 
 ## [índice, lateral (+ derecha), distancia] del punto de la calzada más cercano a p (radio de búsqueda creciente)
+const C2 := 100.0
+var _g2: Dictionary = {}
+## búsqueda del punto más cercano de la ruta (modo «colina»): rejilla de 100 m con una muestra cada 8 m, anillos consecutivos hasta quedar garantizado el más cercano y afinado con las muestras vecinas
+func _cercano2(p: Vector2) -> Array:
+	if _g2.is_empty():
+		for i in range(0, n, 4):
+			var kk: Vector2i = Vector2i(int(floor(c[i].x / C2)), int(floor(c[i].y / C2)))
+			if not _g2.has(kk): _g2[kk] = PackedInt32Array()
+			_g2[kk].append(i)
+	var k0: Vector2i = Vector2i(int(floor(p.x / C2)), int(floor(p.y / C2))); var mejor: int = -1; var dm: float = 1e18
+	for r in range(0, 60):
+		for dx in range(-r, r + 1):
+			for dz in range(-r, r + 1):
+				if r > 0 and absi(dx) < r and absi(dz) < r: continue
+				var k: Vector2i = Vector2i(k0.x + dx, k0.y + dz)
+				if not _g2.has(k): continue
+				for i in _g2[k]:
+					var dd: float = p.distance_squared_to(c[i])
+					if dd < dm: dm = dd; mejor = i
+		if mejor >= 0 and sqrt(dm) <= float(r) * C2 + 0.0: break
+	if mejor < 0: return [0, 0.0, 1e9]
+	var best: int = mejor; var bd: float = 1e18
+	for i in range(maxi(mejor - 6, 0), mini(mejor + 7, n)):
+		var d2: float = p.distance_squared_to(c[i])
+		if d2 < bd: bd = d2; best = i
+	return [best, (p - c[best]).dot(nr[best]), sqrt(bd)]
+
 func cercano(p: Vector2) -> Array:
+	if modo == "colina": return _cercano2(p)
 	var k0: Vector2i = Vector2i(int(floor(p.x / CELDA)), int(floor(p.y / CELDA))); var mejor: int = -1; var dm: float = 1e18
 	for r in [1, 3, 8, 25]:
 		for dx in range(-r, r + 1):
