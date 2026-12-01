@@ -196,5 +196,7 @@ if hasattr(cy, 'use_light_tree'): cy.use_light_tree = True
 r.use_motion_blur = True; r.motion_blur_shutter = 0.5; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = 0.0
 sc.frame_start, sc.frame_end = 1, int(NF * 0.8) + 1
 for im_ in bpy.data.images:
-    if im_.source == 'FILE' and not im_.packed_file and im_.has_data: im_.pack()          # el BLEND queda autónomo (texturas y HDRI adentro)
+    if im_.source == 'FILE' and not im_.packed_file:
+        try: im_.reload(); im_.pack()
+        except Exception as e_: print('SIN EMPAQUETAR', im_.name, e_)          # el BLEND queda autónomo (texturas y HDRI adentro)
 bpy.ops.wm.save_as_mainfile(filepath=SAL, compress=True); print('GUARDADO', SAL)
