@@ -158,7 +158,7 @@ mb, nb, ob = mat('S_bruma'); vs = nb.nodes.new('ShaderNodeVolumeScatter'); vs.in
 nb.links.new(vs.outputs[0], ob.inputs['Volume']); br.data.materials.append(mb)
 # ───────── autos ─────────
 MODELO = {c['id']: c['modelo'] for c in D['flota']}
-MATS_MODELO = {'bullet': ('Global_Coloured', 'vehiclegeneric256', 'vehiclegrunge256'), 'elegy': ('remap', 'Color_CCCCCC', 'shared_car_chassis_d'), 'sabre': ('Global_Coloured', 'White1_diff', 'Global_Coloured_19'), 'alpha': ('remap', 'coloured', 'remap2')}
+MATS_MODELO = {'bullet': ('Global_Coloured', 'vehiclegeneric256', 'vehiclegrunge256'), 'elegy': ('remap', 'Color_CCCCCC', 'shared_car_chassis_d'), 'sabre': ('Global_Coloured', 'White1_diff', 'Global_Coloured_19', 'Global_Coloured_'), 'alpha': ('remap', 'coloured', 'remap2')}
 COLOR = {'L1': (1.0, 0.04, 0.06, 1), 'L2': (0.03, 0.20, 1.0, 1), 'L3': (1.0, 0.85, 0.03, 1), 'L4': (1.0, 0.30, 0.02, 1), 'L5': (0.0, 0.62, 0.55, 1), 'CH': (0.30, 0.05, 0.62, 1)}
 PINT = {i: (MATS_MODELO[MODELO[i]], COLOR[i]) for i in MODELO}
 def anc(o):
