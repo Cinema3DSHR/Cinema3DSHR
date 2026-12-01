@@ -1070,3 +1070,9 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 - Contacto de ruedas medido en Blender (1448 muestras): error medio 1,2 mm; 99,2 % de las muestras dentro de 5 mm; el resto en el borde de la calzada/piano (escalón de 3,5–5 cm). Recorrido máximo de suspensión simulado: 9 cm.
 - Render: 60 trabajos × 30 cuadros, 34,6 s/cuadro (máx. 50,8), 68,1 CPU-h, 1,7 GB pico. El montaje falló la primera vez (informe de costos) y se rehízo con `montar_noche.yml` sin volver a renderizar. Release `noche-pista-46564197524`.
 - Pendientes de calidad: cabina inutilizable (el interior tapa la cámara), exceso de brillo cercano de los faros y poco detalle de ambiente; realismo (árboles, ciudad, puentes) para los próximos. Licencia de los autos (GTA) sin confirmar; ElevenLabs no se usó.
+
+## 01/12/2026 · p029 «Sierra al atardecer» (3 superdeportivos, 90 s, 540×960, 30 fps)
+- Render 60 trabajos (corrida 46699897353; montaje de rescate con `montar_sierra.yml`, Release `sierra-pista-46699897353`). Sin cuadros negros.
+- Correcciones tras la revisión del dueño: colores nuevos (azul + llantas doradas, amarillo, rojo, grafito); texturas del terreno empaquetadas (antes salía violeta en la nube); árboles y rocas filtrados contra todos los vértices de la calzada; ruedas con giro aparente hacia adelante (el real daba estroboscopio); huellas más marcadas y polvo en los bordes del asfalto.
+- Contacto ruedas–suelo medido en la simulación: 0,0 en los 4 autos. Pista reutilizable: `godot/pista/`.
+- Avisar: modelos de autos GTA en repo público (licencias); assets Poly Haven CC0; música sintetizada, ElevenLabs no usado.
