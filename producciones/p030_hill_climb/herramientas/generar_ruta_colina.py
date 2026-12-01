@@ -5,12 +5,11 @@ import sys, json, math
 import numpy as np
 DS = 2.0; LARGO = 6600.0
 # (centro m, largo m, ángulo en grados: + derecha / − izquierda)
-CURVAS = [(420, 300, -28), (820, 360, 22), (1230, 300, -50), (1650, 320, -34), (2060, 380, 24), (2420, 200, -62), (2780, 220, -28),
-          (3330, 360, 26), (3720, 170, -75), (4120, 340, -30), (4560, 420, 26), (4980, 260, -64), (5400, 300, -30), (5820, 360, 22), (6200, 260, -40)]
+CURVAS = [(450, 260, 16), (850, 200, -45), (1300, 260, 15), (1700, 190, -58), (2150, 260, 16), (2550, 200, -40),
+          (3450, 200, -60), (3900, 260, 16), (4300, 180, -55), (4750, 260, 14), (5150, 200, -46), (5600, 260, 15), (6050, 200, -36)]     # curvas a la derecha SUAVES (radio > 1,5 km): el valle del río queda siempre del lado de afuera de las curvas cerradas
 GALERIA = (2895.0, 3135.0)           # tramo recto (entre las curvas de 2780 y 3330) cubierto
 n = int(LARGO / DS) + 1; s = np.arange(n) * DS; kap = np.zeros(n)
 for c, l, a in CURVAS:
-    a = a * 0.55 if a < 0 else a
     m = (s >= c - l / 2) & (s <= c + l / 2); u = (s[m] - (c - l / 2)) / l
     kap[m] += math.radians(a) / l * (1 - np.cos(2 * np.pi * u))
 psi = np.cumsum(kap) * DS; x = np.cumsum(np.cos(psi)) * DS; z = np.cumsum(np.sin(psi)) * DS
