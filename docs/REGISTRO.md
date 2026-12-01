@@ -1064,3 +1064,9 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 
 ## 01/12/2026 · Línea de videos de ambientes (pedido del dueño)
 - Anotado en `docs/IDEAS_VIDEOS_AMBIENTES.md`: además de los autos, escenas que muestren detalles y ambientes futuristas, antiguos o históricos (referencia: recorrido por una estación espacial con cúpulas de cultivo, neón y niebla). Exige realismo (árboles, rutas, ciudad, puentes) y kits reutilizables en Godot.
+
+## 01/12/2026 · Noche en pista (p029): prueba de 60 s entregada
+- Escena: circuito nocturno de 2,8 km hecho en Godot (`producciones/p029_noche_pista/godot/`: `Trazado`, `PistaVisual`, `Conductor`, reutilizable con cualquier auto preparado con `herramientas/preparar_auto.py`), líder Bullet (naranja, ruedas doradas) y seguidor Sabre, 5 cámaras (capot, paragolpes, lateral, trasera, fija en pista), luces de freno desde la simulación, audio con las capas de motor de Dream Racing y música sintetizada. 540×960, 30 fps, 60 s.
+- Contacto de ruedas medido en Blender (1448 muestras): error medio 1,2 mm; 99,2 % de las muestras dentro de 5 mm; el resto en el borde de la calzada/piano (escalón de 3,5–5 cm). Recorrido máximo de suspensión simulado: 9 cm.
+- Render: 60 trabajos × 30 cuadros, 34,6 s/cuadro (máx. 50,8), 68,1 CPU-h, 1,7 GB pico. El montaje falló la primera vez (informe de costos) y se rehízo con `montar_noche.yml` sin volver a renderizar. Release `noche-pista-46564197524`.
+- Pendientes de calidad: cabina inutilizable (el interior tapa la cámara), exceso de brillo cercano de los faros y poco detalle de ambiente; realismo (árboles, ciudad, puentes) para los próximos. Licencia de los autos (GTA) sin confirmar; ElevenLabs no se usó.
