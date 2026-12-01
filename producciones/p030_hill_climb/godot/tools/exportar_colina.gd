@@ -153,7 +153,7 @@ func _init() -> void:
 	var out: Dictionary = {"fps": FPS, "cuadros": nf, "plan": plan, "galeria": [tz.galeria.x, tz.galeria.y], "flota": []}
 	for f3 in flota: out["flota"].append({"id": f3[0], "modelo": f3[1], "datos": _datos(res[f3[0]]), "meta": metas[f3[0]]})
 	var fj := FileAccess.open(pre + ".json", FileAccess.WRITE); fj.store_string(JSON.stringify(out)); fj.close()
-	var fe := FileAccess.open(pre + "_escenario.json", FileAccess.WRITE); fe.store_string(JSON.stringify({"arboles": [], "rocas": sv.rocas, "lamparas": sv.lamparas, "rio": [sv.lat_rio(0)]})); fe.close(); quit()
+	var fe := FileAccess.open(pre + "_escenario.json", FileAccess.WRITE); fe.store_string(JSON.stringify({"arboles": sv.arboles, "rocas": sv.rocas, "lamparas": sv.lamparas, "rio": [sv.lat_rio(0)]})); fe.close(); quit()
 func _datos(r: Dictionary) -> Dictionary:
 	var o: Dictionary = {}
 	for k in ["vel", "freno", "gas", "marcha", "rpm", "a_lat", "a_long", "piano", "golpe", "deslizamiento", "s", "lat"]:

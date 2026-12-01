@@ -215,6 +215,20 @@ func _dispersion(t: Trz) -> void:
 		if pend > 60.0: continue
 		var tam: float = rng.randf_range(0.5, 2.2) if rng.randf() < 0.85 else rng.randf_range(2.5, 5.5)
 		rocas.append([snappedf(q.x, 0.01), snappedf(h0 - 0.2, 0.01), snappedf(q.y, 0.01), snappedf(tam, 0.01), snappedf(rng.randf() * TAU, 0.01), rng.randi_range(0, 1)])
+	# vegetación REAL sólo en el valle: bosque abajo (a más de 90 m por debajo de la ruta), en el fondo y en la ladera de enfrente; ni un árbol en la ruta ni en la montaña
+	var narb: int = 0
+	for k in range(26000):
+		var i3: int = rng.randi_range(0, t.n - 1); var lat3: float = hw + 120.0 + rng.randf() * (lat_rio(i3) + 420.0 - hw - 120.0)
+		if absf(lat3 - lat_rio(i3)) < 26.0: continue
+		var q3: Vector2 = t.c[i3] + t.nr[i3] * lat3; var r3: Array = altura(t, q3); var h3: float = r3[0]
+		if t.y[i3] - h3 < 90.0 or float(r3[1]) < 0.0: continue
+		var dens: float = 0.5 + 0.5 * ruido.get_noise_2d(q3.x * 0.01 + 11.0, q3.y * 0.01)
+		if rng.randf() > dens: continue
+		var hx3: float = float(altura(t, q3 + Vector2(4, 0))[0]); var hz3: float = float(altura(t, q3 + Vector2(0, 4))[0])
+		var pend3: float = rad_to_deg(atan(sqrt(pow((hx3 - h3) / 4.0, 2) + pow((hz3 - h3) / 4.0, 2))))
+		if pend3 > 38.0: continue
+		arboles.append([snappedf(q3.x, 0.01), snappedf(h3 - 0.25, 0.01), snappedf(q3.y, 0.01), snappedf(rng.randf_range(1.0, 2.2), 0.01), snappedf(rng.randf() * TAU, 0.01), rng.randi_range(0, 2)]); narb += 1
+		if narb >= 5200: break
 	# piedras cerca del borde (no a menos de 3,4 m)
 	for k in range(420):
 		var i2: int = rng.randi_range(0, t.n - 1); var lado2: float = -1.0 if rng.randf() < 0.75 else 1.0; var lat2: float = lado2 * (hw + rng.randf_range(3.4, 12.0)); var q2: Vector3 = _p3(t, i2, lat2, -0.12)

@@ -105,7 +105,7 @@ def cargar_modelo(nombre, reduccion):
     bpy.context.view_layer.layer_collection.children[col.name].exclude = True            # la fuente no se dibuja, sus instancias sí
     # no se renderiza la colección «fuente»; sí las instancias
     return col
-roca = cargar_modelo('boulder_01', lambda n: 1.0)
+arbol = cargar_modelo('fir_sapling_medium', lambda n: min(1.0, 90000.0 / n)); roca = cargar_modelo('boulder_01', lambda n: 1.0)
 print('tris roca', sum(len(o.data.polygons) for o in roca.objects if o.type == 'MESH'))
 def instanciar(col, datos, nombre, tam):
     cont = bpy.data.collections.new(nombre); sc.collection.children.link(cont)
@@ -137,7 +137,7 @@ def lejos_ruta(datos, base, k):
 r0 = len(E['rocas']); E['rocas'] = lejos_ruta(libres(E['rocas'], 5.0, 1.0), 3.5, 0.6)
 print('rocas quitadas:', r0 - len(E['rocas']), 'quedan', len(E['rocas']))
 sc.frame_set(1)
-instanciar(roca, E['rocas'], 'Rocas', 1.0)
+instanciar(roca, E['rocas'], 'Rocas', 1.0); instanciar(arbol, E['arboles'], 'Arboles', 3.6)       # árboles sólo en el valle (≥ 90 m por debajo de la ruta)
 # lámparas de la galería: esfera emisiva + luz puntual
 ml_, nl_, ol_ = mat('S_lampara'); el_ = nl_.nodes.new('ShaderNodeEmission'); el_.inputs['Color'].default_value = (1.0, 0.82, 0.55, 1); el_.inputs['Strength'].default_value = 60.0; nl_.links.new(el_.outputs[0], ol_.inputs[0])
 for k, (lx, ly, lz) in enumerate(E.get('lamparas', [])):
@@ -151,6 +151,10 @@ px = np.empty(len(hdr.pixels), dtype=np.float32); hdr.pixels.foreach_get(px); px
 az_sol = (ix / hdr.size[0]) * 2 * math.pi - math.pi; el_sol = (0.5 - iy / hdr.size[1]) * math.pi; print('sol del HDRI: azimut %.1f° elevación %.1f°' % (math.degrees(az_sol), math.degrees(el_sol)))
 sc.world = w; mp.inputs['Rotation'].default_value = (math.radians(float(os.environ.get('INCLINA_CIELO', '7'))), 0, math.radians(float(os.environ.get('GIRO_CIELO', '40'))))
 # (sin volumen de mundo: se extiende al infinito y apaga el cielo; la bruma de la distancia se logra con el color de las montañas lejanas)
+# bruma: volumen acotado (no infinito, que apagaba el cielo) → perspectiva atmosférica y montañas lejanas azuladas
+bpy.ops.mesh.primitive_cube_add(size=1.0, location=(1600, 2150, 150)); br = bpy.context.object; br.name = 'Bruma'; br.scale = (16000, 16000, 2600); br.visible_shadow = False
+mb, nb, ob = mat('S_bruma'); vs = nb.nodes.new('ShaderNodeVolumeScatter'); vs.inputs['Color'].default_value = (0.78, 0.85, 1.0, 1); vs.inputs['Density'].default_value = float(os.environ.get('BRUMA', '0.00011')); vs.inputs['Anisotropy'].default_value = 0.55
+nb.links.new(vs.outputs[0], ob.inputs['Volume']); br.data.materials.append(mb)
 # ───────── autos ─────────
 MODELO = {c['id']: c['modelo'] for c in D['flota']}
 MATS_MODELO = {'bullet': ('Global_Coloured', 'vehiclegeneric256', 'vehiclegrunge256'), 'elegy': ('remap', 'Color_CCCCCC'), 'sabre': ('Global_Coloured', 'White1_diff', 'Global_Coloured_19'), 'alpha': ('remap', 'coloured', 'remap2')}
