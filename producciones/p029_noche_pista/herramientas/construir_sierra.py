@@ -33,15 +33,21 @@ def mat_asfalto():
     def banda(centro, ancho):
         a = nt.nodes.new('ShaderNodeMath'); a.operation = 'SUBTRACT'; a.inputs[1].default_value = centro; nt.links.new(sp.outputs['Red'], a.inputs[0]); b_ = nt.nodes.new('ShaderNodeMath'); b_.operation = 'ABSOLUTE'; nt.links.new(a.outputs[0], b_.inputs[0])
         c = nt.nodes.new('ShaderNodeMapRange'); c.inputs['From Min'].default_value = 0.0; c.inputs['From Max'].default_value = ancho; c.inputs['To Min'].default_value = 1.0; c.inputs['To Max'].default_value = 0.0; nt.links.new(b_.outputs[0], c.inputs['Value']); return c
-    bandas = [banda(c_, 0.045) for c_ in (0.25, 0.37, 0.63, 0.75)]
+    bandas = [banda(c_, 0.07) for c_ in (0.25, 0.37, 0.63, 0.75)]
     s = bandas[0]
     for q in bandas[1:]:
         ad = nt.nodes.new('ShaderNodeMath'); ad.operation = 'ADD'; ad.use_clamp = True; nt.links.new(s.outputs[0], ad.inputs[0]); nt.links.new(q.outputs[0], ad.inputs[1]); s = ad
     g = ruido(nt, 0.18, 5.0); fis = ruido(nt, 1.3, 8.0)
     pr = nt.nodes.new('ShaderNodeMapRange'); pr.inputs['From Min'].default_value = 0.52; pr.inputs['From Max'].default_value = 0.58; nt.links.new(fis.outputs['Fac'], pr.inputs['Value'])         # grietas
     mz = nt.nodes.new('ShaderNodeMixRGB'); nt.links.new(pr.outputs[0], mz.inputs[0]); nt.links.new(d.outputs['Color'], mz.inputs[1]); nt.links.new(d2.outputs['Color'], mz.inputs[2])
-    oscu = nt.nodes.new('ShaderNodeMixRGB'); oscu.blend_type = 'MULTIPLY'; oscu.inputs[2].default_value = (0.55, 0.55, 0.58, 1); nt.links.new(s.outputs[0], oscu.inputs[0]); nt.links.new(mz.outputs[0], oscu.inputs[1])
-    par = nt.nodes.new('ShaderNodeMixRGB'); par.blend_type = 'MULTIPLY'; par.inputs[0].default_value = 0.5; nt.links.new(g.outputs['Color'], par.inputs[2]); nt.links.new(oscu.outputs[0], par.inputs[1])
+    oscu = nt.nodes.new('ShaderNodeMixRGB'); oscu.blend_type = 'MULTIPLY'; oscu.inputs[2].default_value = (0.20, 0.20, 0.22, 1); nt.links.new(s.outputs[0], oscu.inputs[0]); nt.links.new(mz.outputs[0], oscu.inputs[1])
+    def borde(desde, hasta):
+        c = nt.nodes.new('ShaderNodeMapRange'); c.inputs['From Min'].default_value = desde; c.inputs['From Max'].default_value = hasta; c.inputs['To Min'].default_value = 1.0; c.inputs['To Max'].default_value = 0.0; nt.links.new(sp.outputs['Red'], c.inputs['Value']); return c
+    e1 = borde(0.0, 0.16); e2 = nt.nodes.new('ShaderNodeMapRange'); e2.inputs['From Min'].default_value = 0.84; e2.inputs['From Max'].default_value = 1.0; e2.inputs['To Min'].default_value = 0.0; e2.inputs['To Max'].default_value = 1.0; nt.links.new(sp.outputs['Red'], e2.inputs['Value'])
+    ea = nt.nodes.new('ShaderNodeMath'); ea.operation = 'ADD'; ea.use_clamp = True; nt.links.new(e1.outputs[0], ea.inputs[0]); nt.links.new(e2.outputs[0], ea.inputs[1])
+    irr = ruido(nt, 0.6, 6.0); eb = nt.nodes.new('ShaderNodeMath'); eb.operation = 'MULTIPLY'; nt.links.new(ea.outputs[0], eb.inputs[0]); nt.links.new(irr.outputs['Fac'], eb.inputs[1])
+    pol = nt.nodes.new('ShaderNodeMixRGB'); pol.inputs[2].default_value = (0.30, 0.24, 0.17, 1); nt.links.new(eb.outputs[0], pol.inputs[0]); nt.links.new(oscu.outputs[0], pol.inputs[1])
+    par = nt.nodes.new('ShaderNodeMixRGB'); par.blend_type = 'MULTIPLY'; par.inputs[0].default_value = 0.5; nt.links.new(g.outputs['Color'], par.inputs[2]); nt.links.new(pol.outputs[0], par.inputs[1])
     nt.links.new(par.outputs[0], b.inputs['Base Color']); gain = nt.nodes.new('ShaderNodeMath'); gain.operation = 'MULTIPLY'; gain.inputs[1].default_value = 0.8; nt.links.new(r.outputs['Color'], gain.inputs[0])
     rr = nt.nodes.new('ShaderNodeMath'); rr.operation = 'SUBTRACT'; nt.links.new(gain.outputs[0], rr.inputs[0]); k = nt.nodes.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = 0.35; nt.links.new(s.outputs[0], k.inputs[0]); nt.links.new(k.outputs[0], rr.inputs[1]); nt.links.new(rr.outputs[0], b.inputs['Roughness'])
     nt.links.new(normal(nt, n, 0.7).outputs[0], b.inputs['Normal']); return m
@@ -113,7 +119,16 @@ def libres(datos, base, k):
         p = np.array([d[0], -d[2]]); dmin = float(np.min(np.hypot(T_[:, 0] - p[0], T_[:, 1] - p[1])))
         if dmin >= base + k * d[3]: ok.append(d)
     return ok
-n0, r0 = len(E['arboles']), len(E['rocas']); E['arboles'] = libres(E['arboles'], 9.0, 1.6); E['rocas'] = libres(E['rocas'], 5.0, 1.0)
+# nada cerca de la calzada: se mide contra TODOS los vértices del asfalto (no sólo contra los autos)
+_cz = [o for o in bpy.data.objects if o.name.startswith('Calzada') and o.type == 'MESH'][0]; _M = _cz.matrix_world
+RV = np.array([((_M @ v.co).x, (_M @ v.co).y) for v in _cz.data.vertices])
+def lejos_ruta(datos, base, k):
+    ok = []
+    for d in datos:
+        p = np.array([d[0], -d[2]]); dm = float(np.min(np.hypot(RV[:, 0] - p[0], RV[:, 1] - p[1])))
+        if dm >= base + k * d[3]: ok.append(d)
+    return ok
+n0, r0 = len(E['arboles']), len(E['rocas']); E['arboles'] = lejos_ruta(libres(E['arboles'], 9.0, 1.6), 9.0, 2.0); E['rocas'] = lejos_ruta(libres(E['rocas'], 5.0, 1.0), 3.5, 0.6)
 print('árboles quitados por cercanía a los autos:', n0 - len(E['arboles']), ' rocas:', r0 - len(E['rocas']), '| mínima distancia árbol–trayectoria:', round(min(float(np.min(np.hypot(T_[:, 0] - d[0], T_[:, 1] + d[2]))) for d in E['arboles']), 1), 'm')
 sc.frame_set(1)
 instanciar(arbol, E['arboles'], 'Arboles', 3.6); instanciar(roca, E['rocas'], 'Rocas', 1.0)

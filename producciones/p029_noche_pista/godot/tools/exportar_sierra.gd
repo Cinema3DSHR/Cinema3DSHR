@@ -43,13 +43,15 @@ func _init() -> void:
 			var a3: int = anim.add_track(Animation.TYPE_ROTATION_3D); anim.track_set_path(a3, NodePath(_r(g) + ":rotation")); tw[k] = [a1, a2, a3, w.position]
 		var vol: Node3D = _n(car2, "Volante"); var vtr: int = -1
 		if vol != null: vtr = anim.add_track(Animation.TYPE_ROTATION_3D); anim.track_set_path(vtr, NodePath(_r(vol) + ":rotation"))
+		var ang: float = 0.0     # giro APARENTE de las ruedas: el real (~280° por cuadro a 40 m/s) se ve al revés (estroboscopio); este sube siempre hacia adelante y con la velocidad
 		for i in range(nf):
+			ang += 0.12 + 0.50 * clampf(float(r["vel"][i]) / 70.0, 0.0, 1.0)
 			var tt: float = float(i) / float(FPS); anim.position_track_insert_key(tp, tt, r["pos"][i]); anim.rotation_track_insert_key(tr, tt, (r["basis"][i] as Basis).get_rotation_quaternion())
 			if vtr >= 0: anim.rotation_track_insert_key(vtr, tt, vol.quaternion * Quaternion(Vector3(0, 0, 1), -float(r["steer"][i]) * 11.0))
 			for k in ["FL", "FR", "RL", "RR"]:
 				var d: Array = tw[k]; var pos0: Vector3 = d[3]
 				anim.position_track_insert_key(d[0], tt, pos0 + Vector3(0, float(r["ext"][i][k]), 0))
-				anim.rotation_track_insert_key(d[1], tt, Quaternion(Vector3.UP, float(r["steer"][i]) if k.begins_with("F") else 0.0)); anim.rotation_track_insert_key(d[2], tt, Quaternion(Vector3.RIGHT, fposmod(float(r["spin"][i][k]), TAU)))
+				anim.rotation_track_insert_key(d[1], tt, Quaternion(Vector3.UP, float(r["steer"][i]) if k.begins_with("F") else 0.0)); anim.rotation_track_insert_key(d[2], tt, Quaternion(Vector3.RIGHT, fposmod(ang, TAU)))
 	_p("animación de autos lista")
 	var ids: Array = ["capot", "bajo"]; var cams: Dictionary = {}; var fovs: Dictionary = {"capot": 72.0, "bajo": 92.0}
 	for id3 in ids:
