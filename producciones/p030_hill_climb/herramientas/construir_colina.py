@@ -134,6 +134,7 @@ def lejos_ruta(datos, base, k):
         p = np.array([d[0], -d[2]]); dm = float(np.min(np.hypot(RV[:, 0] - p[0], RV[:, 1] - p[1])))
         if dm >= base + k * d[3]: ok.append(d)
     return ok
+random.Random(5).shuffle(E['rocas']); E['rocas'] = E['rocas'][:5000]
 r0 = len(E['rocas']); E['rocas'] = lejos_ruta(libres(E['rocas'], 5.0, 1.0), 3.5, 0.6)
 print('rocas quitadas:', r0 - len(E['rocas']), 'quedan', len(E['rocas']))
 sc.frame_set(1)
@@ -142,7 +143,7 @@ instanciar(roca, E['rocas'], 'Rocas', 1.0); instanciar(arbol, E['arboles'], 'Arb
 ml_, nl_, ol_ = mat('S_lampara'); el_ = nl_.nodes.new('ShaderNodeEmission'); el_.inputs['Color'].default_value = (1.0, 0.82, 0.55, 1); el_.inputs['Strength'].default_value = 60.0; nl_.links.new(el_.outputs[0], ol_.inputs[0])
 for k, (lx, ly, lz) in enumerate(E.get('lamparas', [])):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.16, location=(lx, -lz, ly)); o_ = bpy.context.object; o_.name = f'Lampara_{k}'; o_.data.materials.append(ml_); o_.visible_shadow = False
-    l_ = bpy.data.lights.new(f'LGal_{k}', 'POINT'); l_.energy = 900.0; l_.color = (1.0, 0.8, 0.55); l_.shadow_soft_size = 0.3; lo_ = bpy.data.objects.new(l_.name, l_); sc.collection.objects.link(lo_); lo_.location = (lx, -lz, ly - 0.2)
+    l_ = bpy.data.lights.new(f'LGal_{k}', 'POINT'); l_.energy = 420.0; l_.color = (1.0, 0.8, 0.55); l_.shadow_soft_size = 0.3; lo_ = bpy.data.objects.new(l_.name, l_); sc.collection.objects.link(lo_); lo_.location = (lx, -lz, ly - 0.2)
 # ───────── cielo con sol (HDRI) ─────────
 w = bpy.data.worlds.new('Atardecer'); w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); out = nt.nodes.new('ShaderNodeOutputWorld'); bg = nt.nodes.new('ShaderNodeBackground')
 tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); env = nt.nodes.new('ShaderNodeTexEnvironment'); hdr = bpy.data.images.load(f'{AS}/hdri/qwantani_sunset_puresky_2k.hdr'); env.image = hdr
@@ -171,7 +172,7 @@ def tintar(mat_, color, metal=0.45, rough=0.22, coat=1.0):
     if not b: return
     lk = next((l for l in nt_.links if l.to_node == b and l.to_socket.name == 'Base Color'), None)
     if lk:
-        src = lk.from_socket; mx = nt_.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0; mx.inputs[2].default_value = color; nt_.links.remove(lk); nt_.links.new(src, mx.inputs[1]); nt_.links.new(mx.outputs[0], b.inputs['Base Color'])
+        src = lk.from_socket; bw = nt_.nodes.new('ShaderNodeRGBToBW'); nt_.links.new(src, bw.inputs[0]); nt_.links.remove(lk); src = bw.outputs[0]; mx = nt_.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0; mx.inputs[2].default_value = (color[0] * 1.5, color[1] * 1.5, color[2] * 1.5, 1.0); nt_.links.new(src, mx.inputs[1]); nt_.links.new(mx.outputs[0], b.inputs['Base Color'])
     else: b.inputs['Base Color'].default_value = color
     b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = 0.025
 for id_, (nombres, color) in PINT.items():

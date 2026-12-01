@@ -14,7 +14,7 @@ var anim: Animation
 var tz: Trz
 var s_lider_t: PackedFloat32Array
 # intentos de pasar: [instante del punto máximo, adelanto máximo en m (centro del perseguidor respecto del centro del defensor), ]
-const ATT: Array = [[16.0, 0.3], [30.0, 1.1], [44.0, 0.5], [58.0, 1.7], [72.0, 0.9], [86.0, 1.4], [99.0, 1.0], [111.0, 1.8]]
+const ATT: Array = [[13.0, 0.3], [25.0, 1.1], [37.0, 0.5], [47.5, 1.7], [72.0, 0.9], [84.0, 1.4], [96.0, 1.0], [108.0, 1.8]]
 const G_PELOTON: Array = [0.0, 9.0, 17.0, 24.0, 33.0]      # distancia detrás del líder: L1..L5
 const G_CH: float = 41.5
 func _p(m: String) -> void: print("[", (Time.get_ticks_msec() - _t0) / 1000, " s] ", m)
@@ -124,10 +124,15 @@ func _init() -> void:
 		var cm := Camera3D.new(); cm.name = "Cam_" + nom; cm.fov = 72.0 if nom == "capot" else 78.0; cm.near = 0.08; cm.far = 30000.0; esc.add_child(cm)
 		var cp: int = anim.add_track(Animation.TYPE_POSITION_3D); anim.track_set_path(cp, NodePath(_r(cm) + ":position")); var cr: int = anim.add_track(Animation.TYPE_ROTATION_3D); anim.track_set_path(cr, NodePath(_r(cm) + ":rotation")); cams[nom] = [cp, cr]
 	var rng := RandomNumberGenerator.new(); rng.seed = 11; var vib: Vector3 = Vector3.ZERO; var rc: Dictionary = res["CH"]; var rl: Dictionary = res["L1"]; var ml: Dictionary = metas["L1"]
+	var t_ch_out: float = 0.0
+	for i in range(nf):
+		if float(rc["s"][i]) >= tz.galeria.y + 3.0: t_ch_out = float(i) / float(FPS); break
+	var t_mira: float = t_ch_out + 0.6; _p("el perseguidor sale de la galería a los " + str(snappedf(t_ch_out, 0.1)) + " s; mira el valle de " + str(snappedf(t_mira, 0.1)) + " a " + str(snappedf(t_mira + 7.2, 0.1)) + " s")
 	for i in range(nf):
 		var tt2: float = float(i) / float(FPS); var bs: Basis = rc["basis"][i]; var ps: Vector3 = rc["pos"][i]; var vel: float = float(rc["vel"][i]); var golp: float = float(rc["golpe"][i])
 		vib = vib.lerp(Vector3(rng.randfn(0, 1), rng.randfn(0, 1), rng.randfn(0, 1)) * (0.0012 + 0.00002 * vel + 0.006 * golp), 0.45)
-		var capot_pos: Vector3 = Vector3(0.0, 1.16, 1.08) + vib; var qc: Basis = bs * Basis(Vector3.RIGHT, deg_to_rad(3.0)) * Basis(Vector3.UP, PI)
+		var gm: float = _bump(tt2, t_mira + 2.4, 2.4, 2.2, 2.4)            # 0..1: el piloto mira hacia el valle (derecha y abajo) y vuelve
+		var capot_pos: Vector3 = Vector3(0.0, 1.22, 1.30) + vib; var qc: Basis = bs * Basis(Vector3.UP, -deg_to_rad(72.0) * gm) * Basis(Vector3.RIGHT, deg_to_rad(2.0 + 20.0 * gm)) * Basis(Vector3.UP, PI)
 		anim.position_track_insert_key(cams["capot"][0], tt2, ps + bs * capot_pos); anim.rotation_track_insert_key(cams["capot"][1], tt2, qc.orthonormalized().get_rotation_quaternion())
 		var bs1: Basis = rl["basis"][i]; var ps1: Vector3 = rl["pos"][i]; var vel1: float = float(rl["vel"][i]); var golp1: float = float(rl["golpe"][i])
 		var vib1: Vector3 = Vector3(rng.randfn(0, 1), rng.randfn(0, 1), rng.randfn(0, 1)) * (0.0006 + 0.000008 * vel1 + 0.003 * golp1)
@@ -140,7 +145,7 @@ func _init() -> void:
 		if t_in == 0.0 and s1 >= tz.galeria.x: t_in = float(i) / float(FPS)
 		if t_out == 0.0 and s1 >= tz.galeria.y: t_out = float(i) / float(FPS)
 	_p("galería: entra el líder a los " + str(snappedf(t_in, 0.1)) + " s y sale a los " + str(snappedf(t_out, 0.1)) + " s")
-	var A: float = t_in - 6.0; var B: float = t_out + 3.5; var C: float = t_out + 17.0
+	var A: float = t_in - 6.0; var B: float = t_mira + 8.6; var C: float = B + 12.5
 	var plan: Array = []; var npre: int = maxi(int(round(A / 11.0)), 2)
 	if npre % 2 == 1: npre += 1                                    # termina en «atras» para que la galería arranque con «capot»
 	for k in range(npre): plan.append([A * float(k) / float(npre), A * float(k + 1) / float(npre), "capot" if k % 2 == 0 else "atras"])
