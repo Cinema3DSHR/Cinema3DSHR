@@ -40,12 +40,12 @@ func altura(t: Trz, p: Vector2) -> Array:
 		var cr: float = clampf(u / 20.0, 0.0, 1.0) * (1.0 - smoothstep(150.0, 235.0, D))          # rugosidad sólo en la ladera
 		h += (3.5 * nz + 7.0 * ruido.get_noise_2d(p.x * 0.55 + 31.0, p.y * 0.55) + 3.2 * ruido.get_noise_2d(p.x * 2.1, p.y * 2.1 + 5.0)) * cr * 0.55
 		var lr: float = lat_rio(j); var dr: float = al - lr; h -= 4.0 * exp(-(dr * dr) / (14.0 * 14.0))      # lecho del río
-		var ex: float = maxf(al - (lr + 110.0), 0.0); h += ex * 0.5 * (1.0 + 0.25 * gr) + 35.0 * ruido.get_noise_2d(p.x * 0.012 + 70.0, p.y * 0.012) * clampf(ex / 150.0, 0.0, 1.0)     # ladera de enfrente
+		var ex: float = maxf(al - (lr + 110.0), 0.0); h += minf(ex * 0.5, 380.0) * (1.0 + 0.15 * gr) + 30.0 * ruido.get_noise_2d(p.x * 0.006 + 70.0, p.y * 0.006) * clampf(ex / 250.0, 0.0, 1.0)     # ladera de enfrente
 	else:
 		var sub: float = 0.12 * minf(u, 2.5) - 0.2 + maxf(u - 2.5, 0.0) * (0.85 + 0.35 * gr)
 		h = base + minf(sub, 240.0) + 2.8 * nz * clampf(u / 15.0, 0.0, 1.0)
-		var rug: float = clampf(u / 12.0, 0.0, 1.0); h += (7.0 * ruido.get_noise_2d(p.x * 0.55 + 31.0, p.y * 0.55) + 3.2 * ruido.get_noise_2d(p.x * 2.1, p.y * 2.1 + 5.0)) * rug
-		h += 40.0 * ruido.get_noise_2d(p.x * 0.05, p.y * 0.05 + 900.0) * clampf((u - 25.0) / 120.0, 0.0, 1.0)
+		var rug: float = clampf(u / 12.0, 0.0, 1.0) * clampf(1.0 - (dist - 250.0) / 500.0, 0.1, 1.0); h += (7.0 * ruido.get_noise_2d(p.x * 0.55 + 31.0, p.y * 0.55) + 3.2 * ruido.get_noise_2d(p.x * 2.1, p.y * 2.1 + 5.0)) * rug
+		h += 40.0 * ruido.get_noise_2d(p.x * 0.02, p.y * 0.02 + 900.0) * clampf((u - 25.0) / 120.0, 0.0, 1.0)
 	if al > hw + 1.4 and al < hw + 4.6: h = lerpf(base - 0.4, h, smoothstep(0.0, 1.0, (al - (hw + 1.4)) / 3.2))
 	return [h, L, dist, gr]
 
@@ -95,7 +95,7 @@ func _dbox(p: Vector2) -> float:
 
 func _vert(t: Trz, cache: Dictionary, p: Vector2, clave: Vector2i) -> Array:
 	if cache.has(clave): return cache[clave]
-	var r: Array = altura(t, p); r[0] = float(r[0]) + 0.9 * maxf(_dbox(p) - 2300.0, 0.0)          # muralla de montañas en el borde del mundo
+	var r: Array = altura(t, p); r[0] = float(r[0]) + 0.3 * maxf(_dbox(p) - 2000.0, 0.0)          # muralla de montañas en el borde del mundo
 	var res: Array = [r[0], Color(clampf(float(r[1]) / 160.0 * 0.5 + 0.5, 0, 1), clampf(float(r[2]) / 400.0, 0, 1), clampf(float(r[3]) * 0.5 + 0.5, 0, 1))]
 	cache[clave] = res; return res
 

@@ -150,7 +150,19 @@ tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping');
 nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], env.inputs[0]); nt.links.new(env.outputs[0], bg.inputs[0]); nt.links.new(bg.outputs[0], out.inputs[0]); bg.inputs[1].default_value = 1.0
 px = np.empty(len(hdr.pixels), dtype=np.float32); hdr.pixels.foreach_get(px); px = px.reshape(hdr.size[1], hdr.size[0], 4); lum = px[..., :3].sum(axis=2); iy, ix = np.unravel_index(np.argmax(lum), lum.shape)
 az_sol = (ix / hdr.size[0]) * 2 * math.pi - math.pi; el_sol = (0.5 - iy / hdr.size[1]) * math.pi; print('sol del HDRI: azimut %.1f° elevación %.1f°' % (math.degrees(az_sol), math.degrees(el_sol)))
-sc.world = w; mp.inputs['Rotation'].default_value = (math.radians(float(os.environ.get('INCLINA_CIELO', '7'))), 0, math.radians(float(os.environ.get('GIRO_CIELO', '40'))))
+sc.world = w
+az_img = math.pi - 2 * math.pi * ix / hdr.size[0]          # acimut (Blender) del sol dentro de la imagen del cielo
+# el sol SIGUE el rumbo del pelotón: siempre adelante a la derecha (sobre el valle), bajo y dorado → el valle y el río quedan iluminados y el sol se ve en el horizonte
+sl_ = bpy.data.lights.new('Sol', 'SUN'); sl_.energy = float(os.environ.get('SOL', '4.2')); sl_.color = (1.0, 0.64, 0.36); sl_.angle = math.radians(0.9); so_ = bpy.data.objects.new('Sol', sl_); sc.collection.objects.link(so_); so_.rotation_mode = 'QUATERNION'
+lider_ = bpy.data.objects['Auto_L1']; prev_az = None; EL_SOL = math.radians(float(os.environ.get('ELEV_SOL', '9')))
+for i in range(0, NF, 6):
+    f = AF(i); sc.frame_set(int(math.floor(f)), subframe=f - math.floor(f)); fw = lider_.matrix_world.to_3x3() @ Vector((0, -1, 0)); phi = math.atan2(fw.y, fw.x)
+    az_t = phi - math.radians(float(os.environ.get('AZ_SOL', '52')))
+    if prev_az is not None: az_t = prev_az + math.atan2(math.sin(az_t - prev_az), math.cos(az_t - prev_az))        # continuo (sin saltos de ±360°)
+    prev_az = az_t; d = Vector((math.cos(EL_SOL) * math.cos(az_t), math.cos(EL_SOL) * math.sin(az_t), math.sin(EL_SOL)))
+    so_.rotation_quaternion = (-d).to_track_quat('-Z', 'Y'); so_.keyframe_insert('rotation_quaternion', frame=f)
+    mp.inputs['Rotation'].default_value = (0, 0, az_img - az_t); mp.inputs['Rotation'].keyframe_insert('default_value', frame=f)
+sc.frame_set(1)
 # (sin volumen de mundo: se extiende al infinito y apaga el cielo; la bruma de la distancia se logra con el color de las montañas lejanas)
 # bruma: volumen acotado (no infinito, que apagaba el cielo) → perspectiva atmosférica y montañas lejanas azuladas
 bpy.ops.mesh.primitive_cube_add(size=1.0, location=(1600, 2150, 150)); br = bpy.context.object; br.name = 'Bruma'; br.scale = (16000, 16000, 2600); br.visible_shadow = False
@@ -203,8 +215,29 @@ ESCAPE_M = {'bullet': [(0.30, 0.82), (-0.30, 0.82)], 'elegy': [(0.30, 0.42), (-0
 FLO = {c['id']: c for c in D['flota']}; SEMILLA = {'L1': 3, 'L2': 5, 'L3': 7, 'L4': 11, 'L5': 13, 'CH': 9}; PROB = {'L1': 1.0, 'L2': 0.9, 'L3': 0.8, 'L4': 0.9, 'L5': 0.8, 'CH': 0.7}
 for id_, car in ((i, bpy.data.objects['Auto_' + i]) for i in FLO):
     meta = FLO[id_]['meta']; datos = FLO[id_]['datos']; fy = -(abs(meta['frente_y']) - 0.22); w_ = meta['ancho'] * 0.27; zl = 0.60; ty = abs(meta['atras_y'])
-    spot('Faro_' + id_ + '_I', car, (w_, fy, zl), 700.0, 75.0, 0.9); spot('Faro_' + id_ + '_D', car, (-w_, fy, zl), 700.0, 75.0, 0.9)
-    if id_ == 'CH': spot('Largas_CH', car, (0, fy, zl), 6000.0, 26.0, 0.8, pitch=0.5)
+    # FAROS REALES: la luz sale de la óptica del propio modelo (se enciende su material y los reflectores se ubican en su posición); luz baja y suave (es de día, atardecer)
+    inv = car.matrix_world.inverted(); pts_i = []; pts_d = []; LUCES = ('vehiclelights128', 'light', 'leftflash', 'rightflash')
+    for o_ in hijos(id_):
+        idx_ = [k_ for k_, m_ in enumerate(o_.data.materials) if m_ and any(m_.get('orig', m_.name).lower().split('.')[0].startswith(s_) for s_ in LUCES)]
+        if not idx_: continue
+        for m_ in o_.data.materials:
+            if m_ and any(m_.get('orig', m_.name).lower().split('.')[0].startswith(s_) for s_ in LUCES) and m_.use_nodes:
+                b_ = next((n_ for n_ in m_.node_tree.nodes if n_.type == 'BSDF_PRINCIPLED'), None)
+                if b_:
+                    lk_ = next((l_ for l_ in m_.node_tree.links if l_.to_node == b_ and l_.to_socket.name == 'Base Color'), None)
+                    if lk_: m_.node_tree.links.new(lk_.from_socket, b_.inputs['Emission Color'])
+                    else: b_.inputs['Emission Color'].default_value = (1.0, 0.95, 0.82, 1)
+                    b_.inputs['Emission Strength'].default_value = 1.4
+        M_ = o_.matrix_world
+        for p_ in o_.data.polygons:
+            if p_.material_index in idx_:
+                q_ = inv @ (M_ @ Vector(p_.center))
+                if q_.y < -0.55 * abs(meta['frente_y']): (pts_i if q_.x > 0 else pts_d).append(q_)
+    def centro_(pts, signo):
+        if len(pts) < 10: return Vector((signo * w_, fy, zl))
+        c_ = sum(pts, Vector()) / len(pts); ymin = min(p_.y for p_ in pts); return Vector((c_.x, ymin - 0.03, c_.z))
+    pi_ = centro_(pts_i, 1); pd_ = centro_(pts_d, -1); print('faros', id_, 'izq', tuple(round(a, 2) for a in pi_), 'der', tuple(round(a, 2) for a in pd_), len(pts_i), len(pts_d))
+    spot('Faro_' + id_ + '_I', car, tuple(pi_), 90.0, 62.0, 0.9); spot('Faro_' + id_ + '_D', car, tuple(pd_), 90.0, 62.0, 0.9)
     m, nt_, out_ = mat('S_freno_' + id_); em = nt_.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.02, 0.01, 1); nt_.links.new(em.outputs[0], out_.inputs[0]); luces = []
     for sg in (1, -1):
         bpy.ops.mesh.primitive_cube_add(size=1.0); b = bpy.context.object; b.name = f'Freno_{id_}_{sg}'; b.parent = car; b.location = (sg * meta['ancho'] * 0.30, ty - 0.06, 0.66 if id_ != 'L3' else 0.78); b.scale = (0.30, 0.025, 0.045); b.data.materials.append(m)
