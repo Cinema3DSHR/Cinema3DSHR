@@ -132,7 +132,7 @@ func _init() -> void:
 		var tt2: float = float(i) / float(FPS); var bs: Basis = rc["basis"][i]; var ps: Vector3 = rc["pos"][i]; var vel: float = float(rc["vel"][i]); var golp: float = float(rc["golpe"][i])
 		vib = vib.lerp(Vector3(rng.randfn(0, 1), rng.randfn(0, 1), rng.randfn(0, 1)) * (0.0012 + 0.00002 * vel + 0.006 * golp), 0.45)
 		var gm: float = _bump(tt2, t_mira + 2.4, 2.4, 2.2, 2.4)            # 0..1: el piloto mira hacia el valle (derecha y abajo) y vuelve
-		var capot_pos: Vector3 = Vector3(0.0, 1.22, 1.30) + vib; var qc: Basis = bs * Basis(Vector3.UP, -deg_to_rad(72.0) * gm) * Basis(Vector3.RIGHT, deg_to_rad(2.0 + 20.0 * gm)) * Basis(Vector3.UP, PI)
+		var capot_pos: Vector3 = Vector3(0.0, 1.22, 1.30) + vib; var qc: Basis = bs * Basis(Vector3.UP, -deg_to_rad(68.0) * gm) * Basis(Vector3.RIGHT, deg_to_rad(2.0 + 33.0 * gm)) * Basis(Vector3.UP, PI)
 		anim.position_track_insert_key(cams["capot"][0], tt2, ps + bs * capot_pos); anim.rotation_track_insert_key(cams["capot"][1], tt2, qc.orthonormalized().get_rotation_quaternion())
 		var bs1: Basis = rl["basis"][i]; var ps1: Vector3 = rl["pos"][i]; var vel1: float = float(rl["vel"][i]); var golp1: float = float(rl["golpe"][i])
 		var vib1: Vector3 = Vector3(rng.randfn(0, 1), rng.randfn(0, 1), rng.randfn(0, 1)) * (0.0006 + 0.000008 * vel1 + 0.003 * golp1)
