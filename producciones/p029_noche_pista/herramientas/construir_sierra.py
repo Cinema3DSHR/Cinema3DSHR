@@ -126,18 +126,19 @@ az_sol = (ix / hdr.size[0]) * 2 * math.pi - math.pi; el_sol = (0.5 - iy / hdr.si
 sc.world = w; mp.inputs['Rotation'].default_value = (math.radians(float(os.environ.get('INCLINA_CIELO', '7'))), 0, math.radians(float(os.environ.get('GIRO_CIELO', '40'))))
 # (sin volumen de mundo: se extiende al infinito y apaga el cielo; la bruma de la distancia se logra con el color de las montañas lejanas)
 # ───────── autos ─────────
-PINT = {'L1': (('Global_Coloured', 'vehiclegeneric256', 'vehiclegrunge256'), (0.95, 0.20, 0.015, 1)), 'L2': (('remap', 'Color_CCCCCC'), (0.02, 0.10, 0.62, 1)), 'L3': (('Global_Coloured', 'White1_diff', 'Global_Coloured_19'), (0.9, 0.9, 0.88, 1)), 'CAM': (('remap', 'coloured', 'remap2'), (0.02, 0.025, 0.03, 1))}
+PINT = {'L1': (('Global_Coloured', 'vehiclegeneric256', 'vehiclegrunge256'), (0.03, 0.20, 1.0, 1)), 'L2': (('remap', 'Color_CCCCCC'), (1.0, 0.85, 0.03, 1)), 'L3': (('Global_Coloured', 'White1_diff', 'Global_Coloured_19'), (1.0, 0.04, 0.06, 1)), 'CAM': (('remap', 'coloured', 'remap2'), (0.20, 0.22, 0.25, 1))}
 def anc(o):
     r = []
     while o.parent: o = o.parent; r.append(o)
     return r
 def hijos(id_): return [o for o in bpy.data.objects if o.type == 'MESH' and ('Auto_' + id_) in [p.name for p in anc(o)]]
-def tintar(mat_, color, metal=0.85, rough=0.2, coat=1.0):
+def tintar(mat_, color, metal=0.45, rough=0.22, coat=1.0):
     if not mat_ or not mat_.use_nodes: return
     nt_ = mat_.node_tree; b = next((n for n in nt_.nodes if n.type == 'BSDF_PRINCIPLED'), None)
     if not b: return
-    tex = next((l.from_node for l in nt_.links if l.to_node == b and l.to_socket.name == 'Base Color' and l.from_node.type == 'TEX_IMAGE'), None)
-    if tex: mx = nt_.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0; mx.inputs[2].default_value = color; nt_.links.new(tex.outputs['Color'], mx.inputs[1]); nt_.links.new(mx.outputs[0], b.inputs['Base Color'])
+    lk = next((l for l in nt_.links if l.to_node == b and l.to_socket.name == 'Base Color'), None)
+    if lk:
+        src = lk.from_socket; mx = nt_.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0; mx.inputs[2].default_value = color; nt_.links.remove(lk); nt_.links.new(src, mx.inputs[1]); nt_.links.new(mx.outputs[0], b.inputs['Base Color'])
     else: b.inputs['Base Color'].default_value = color
     b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = 0.025
 for id_, (nombres, color) in PINT.items():
