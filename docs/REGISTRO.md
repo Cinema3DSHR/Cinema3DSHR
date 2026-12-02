@@ -1107,3 +1107,6 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 
 ## p033 «Llegar» v2 — frase nueva (02/12/2026)
 El dueño rechazó la frase inventada. Ahora es una cita REAL del piloto Gilles Villeneuve (fuente: motor.es, «Citas famosas del mundo del motor (I)»): «Si todo parece bajo control, es que no vas suficientemente rápido. ¿Cómo vas a conocer tus límites si no tratás de sobrepasarlos?» (la segunda parte, de la misma fuente, adaptada al voseo). Voz masculina rioplatense (DC Nico), stability 0,38 / style 0,55 / speed 0,92 (~200 créditos). Luces traseras ahora se apagan con el motor. Mismo BLEND (ruedas apoyadas verificadas) y mismo flujo de 60 trabajos.
+
+## p033 «Llegar» v3 — voz femenina de España (02/12/2026)
+Pedido del dueño: voz femenina en español de España para narrativa. ElevenLabs «BV muestra Operadora D (Cristina, peninsular)», stability 0,4 / style 0,5 / speed 0,92 (~200 créditos). Texto con tuteo («tratas»). Mismo BLEND; se re-renderiza porque el texto va dentro de los cuadros.

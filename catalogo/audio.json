@@ -1054,6 +1054,22 @@
    "voice_id": "QK4xDwo9ESPHA4JNUpX3",
    "texto": "Si todo parece bajo control... <break time=\"0.8s\" /> es que no vas suficientemente rápido. <break time=\"1.4s\" /> ¿Cómo vas a conocer tus límites... <break time=\"0.7s\" /> si no tratás de sobrepasarlos?",
    "rol": null
+  },
+  {
+   "id": "voz_0103e17e51fca416",
+   "nombre": "Si todo parece bajo control... <break time=\"0.8s\" /> es que no vas suficientemen",
+   "categoria": "voz",
+   "archivo": "audio/biblioteca/voz_0103e17e51fca416.mp3",
+   "duracion_s": 10.63,
+   "procedencia": "ElevenLabs (eleven_multilingual_v2)",
+   "licencia": "Generado con la cuenta ElevenLabs del dueño; los derechos de uso comercial dependen del plan (verificar en los términos del plan antes de publicar)",
+   "etiquetas": [],
+   "variantes": 0,
+   "volumen_db": -12,
+   "modelo": "eleven_multilingual_v2",
+   "voice_id": "nH81SxhcPaX89XdDlp2m",
+   "texto": "Si todo parece bajo control... <break time=\"0.8s\" /> es que no vas suficientemente rápido. <break time=\"1.4s\" /> ¿Cómo vas a conocer tus límites... <break time=\"0.7s\" /> si no tratas de sobrepasarlos?",
+   "rol": null
   }
  ],
  "fuentes_existentes_para_importar": [
