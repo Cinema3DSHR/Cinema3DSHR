@@ -1,0 +1,25 @@
+{
+ "ev": {
+  "tipo": "voz",
+  "texto": "Hay días en los que no necesitás llegar a ningún lado. <break time=\"0.9s\" /> Solo estacionar, apagar el motor... y quedarte un rato en silencio. <break time=\"0.9s\" /> Escuchar cómo se enfría el auto... cómo baja el sol. <break time=\"0.8s\" /> Porque a veces, lo único que hace falta... <break time=\"0.7s\" /> es sentir que llegaste.",
+  "voice_id": "p7AwDmKvTdoHTBuueGvP",
+  "modelo": "eleven_multilingual_v2",
+  "ajustes": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "use_speaker_boost": true,
+   "speed": 0.95
+  },
+  "alineacion": true
+ },
+ "mp3": "/home/user/Cinema3DSHR/audio/biblioteca/voz_f86f740206fd3e15.mp3",
+ "alin": "/home/user/Cinema3DSHR/audio/biblioteca/voz_f86f740206fd3e15.alin.json",
+ "lineas": [
+  "Hay días en los que no necesitás llegar a ningún lado.",
+  "Solo estacionar, apagar el motor... y quedarte un rato en silencio.",
+  "Escuchar cómo se enfría el auto... cómo baja el sol.",
+  "Porque a veces, lo único que hace falta...",
+  "es sentir que llegaste."
+ ]
+}

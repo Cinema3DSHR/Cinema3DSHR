@@ -1022,6 +1022,22 @@
    "voice_id": "p7AwDmKvTdoHTBuueGvP",
    "texto": "Hay noches en las que nadie te escribe. <break time=\"1.6s\" /> Nadie te aplaude... nadie sabe lo que te cuesta. <break time=\"1.8s\" /> Y aun así... te levantás. <break time=\"1.4s\" /> Seguís. <break time=\"1.6s\" /> Porque lo que sos... no se decide cuando todos miran. <break time=\"1.8s\" /> Se decide acá... en la oscuridad... cuando nadie mira. <break time=\"1.8s\" /> Cuando estás cansado... y elegís seguir, de todos modos. <break time=\"1.9s\" /> Un día... todo este silencio... se va a convertir en ruido. <break time=\"1.9s\" /> Y ese ruido... va a ser tu nombre. <break time=\"1.8s\" /> Hasta entonces... no corras. <break time=\"1.6s\" /> Avanzá despacio... pero no frenes.",
    "rol": null
+  },
+  {
+   "id": "voz_f86f740206fd3e15",
+   "nombre": "Hay días en los que no necesitás llegar a ningún lado. <break time=\"0.9s\" /> Sol",
+   "categoria": "voz",
+   "archivo": "audio/biblioteca/voz_f86f740206fd3e15.mp3",
+   "duracion_s": 17.92,
+   "procedencia": "ElevenLabs (eleven_multilingual_v2)",
+   "licencia": "Generado con la cuenta ElevenLabs del dueño; los derechos de uso comercial dependen del plan (verificar en los términos del plan antes de publicar)",
+   "etiquetas": [],
+   "variantes": 0,
+   "volumen_db": -12,
+   "modelo": "eleven_multilingual_v2",
+   "voice_id": "p7AwDmKvTdoHTBuueGvP",
+   "texto": "Hay días en los que no necesitás llegar a ningún lado. <break time=\"0.9s\" /> Solo estacionar, apagar el motor... y quedarte un rato en silencio. <break time=\"0.9s\" /> Escuchar cómo se enfría el auto... cómo baja el sol. <break time=\"0.8s\" /> Porque a veces, lo único que hace falta... <break time=\"0.7s\" /> es sentir que llegaste.",
+   "rol": null
   }
  ],
  "fuentes_existentes_para_importar": [
