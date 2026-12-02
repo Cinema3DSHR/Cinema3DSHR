@@ -990,6 +990,38 @@
    "voice_id": "JddqVF50ZSIR7SRbJE6u",
    "texto": "Nadie te va a aplaudir mientras te construyes en silencio. Las noches largas. Las dudas. Todo lo que nadie ve. Eso es lo que te forma. No necesitas que te vean ahora. Necesitas no rendirte. Porque un día, cuando todo ese esfuerzo hable por ti, ya no tendrás que explicar quién eres.",
    "rol": null
+  },
+  {
+   "id": "voz_c161d058d408cef0",
+   "nombre": "Hay noches en las que nadie te escribe.\n\nNadie te aplaude... nadie sabe lo que t",
+   "categoria": "voz",
+   "archivo": "audio/biblioteca/voz_c161d058d408cef0.mp3",
+   "duracion_s": 34.46,
+   "procedencia": "ElevenLabs (eleven_multilingual_v2)",
+   "licencia": "Generado con la cuenta ElevenLabs del dueño; los derechos de uso comercial dependen del plan (verificar en los términos del plan antes de publicar)",
+   "etiquetas": [],
+   "variantes": 0,
+   "volumen_db": -12,
+   "modelo": "eleven_multilingual_v2",
+   "voice_id": "p7AwDmKvTdoHTBuueGvP",
+   "texto": "Hay noches en las que nadie te escribe.\n\nNadie te aplaude... nadie sabe lo que te cuesta.\n\nY aun así... te levantás.\n\nSeguís.\n\nPorque lo que sos... no se decide cuando todos miran.\n\nSe decide acá... en la oscuridad... cuando nadie mira.\n\nCuando estás cansado... y elegís seguir, de todos modos.\n\nUn día... todo este silencio... se va a convertir en ruido.\n\nY ese ruido... va a ser tu nombre.\n\nHasta entonces... no corras.\n\nAvanzá despacio... pero no frenes.",
+   "rol": null
+  },
+  {
+   "id": "voz_536ed8d1b15c80c4",
+   "nombre": "Hay noches en las que nadie te escribe. <break time=\"1.6s\" /> Nadie te aplaude..",
+   "categoria": "voz",
+   "archivo": "audio/biblioteca/voz_536ed8d1b15c80c4.mp3",
+   "duracion_s": 41.64,
+   "procedencia": "ElevenLabs (eleven_multilingual_v2)",
+   "licencia": "Generado con la cuenta ElevenLabs del dueño; los derechos de uso comercial dependen del plan (verificar en los términos del plan antes de publicar)",
+   "etiquetas": [],
+   "variantes": 0,
+   "volumen_db": -12,
+   "modelo": "eleven_multilingual_v2",
+   "voice_id": "p7AwDmKvTdoHTBuueGvP",
+   "texto": "Hay noches en las que nadie te escribe. <break time=\"1.6s\" /> Nadie te aplaude... nadie sabe lo que te cuesta. <break time=\"1.8s\" /> Y aun así... te levantás. <break time=\"1.4s\" /> Seguís. <break time=\"1.6s\" /> Porque lo que sos... no se decide cuando todos miran. <break time=\"1.8s\" /> Se decide acá... en la oscuridad... cuando nadie mira. <break time=\"1.8s\" /> Cuando estás cansado... y elegís seguir, de todos modos. <break time=\"1.9s\" /> Un día... todo este silencio... se va a convertir en ruido. <break time=\"1.9s\" /> Y ese ruido... va a ser tu nombre. <break time=\"1.8s\" /> Hasta entonces... no corras. <break time=\"1.6s\" /> Avanzá despacio... pero no frenes.",
+   "rol": null
   }
  ],
  "fuentes_existentes_para_importar": [

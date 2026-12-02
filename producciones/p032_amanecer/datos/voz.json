@@ -1,0 +1,31 @@
+{
+ "ev": {
+  "tipo": "voz",
+  "texto": "Hay noches en las que nadie te escribe. <break time=\"1.6s\" /> Nadie te aplaude... nadie sabe lo que te cuesta. <break time=\"1.8s\" /> Y aun así... te levantás. <break time=\"1.4s\" /> Seguís. <break time=\"1.6s\" /> Porque lo que sos... no se decide cuando todos miran. <break time=\"1.8s\" /> Se decide acá... en la oscuridad... cuando nadie mira. <break time=\"1.8s\" /> Cuando estás cansado... y elegís seguir, de todos modos. <break time=\"1.9s\" /> Un día... todo este silencio... se va a convertir en ruido. <break time=\"1.9s\" /> Y ese ruido... va a ser tu nombre. <break time=\"1.8s\" /> Hasta entonces... no corras. <break time=\"1.6s\" /> Avanzá despacio... pero no frenes.",
+  "voice_id": "p7AwDmKvTdoHTBuueGvP",
+  "modelo": "eleven_multilingual_v2",
+  "ajustes": {
+   "stability": 0.33,
+   "similarity_boost": 0.8,
+   "style": 0.6,
+   "use_speaker_boost": true,
+   "speed": 0.75
+  },
+  "alineacion": true
+ },
+ "mp3": "/home/user/Cinema3DSHR/audio/biblioteca/voz_536ed8d1b15c80c4.mp3",
+ "alin": "/home/user/Cinema3DSHR/audio/biblioteca/voz_536ed8d1b15c80c4.alin.json",
+ "lineas": [
+  "Hay noches en las que nadie te escribe.",
+  "Nadie te aplaude... nadie sabe lo que te cuesta.",
+  "Y aun así... te levantás.",
+  "Seguís.",
+  "Porque lo que sos... no se decide cuando todos miran.",
+  "Se decide acá... en la oscuridad... cuando nadie mira.",
+  "Cuando estás cansado... y elegís seguir, de todos modos.",
+  "Un día... todo este silencio... se va a convertir en ruido.",
+  "Y ese ruido... va a ser tu nombre.",
+  "Hasta entonces... no corras.",
+  "Avanzá despacio... pero no frenes."
+ ]
+}
