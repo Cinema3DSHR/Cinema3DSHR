@@ -1104,3 +1104,6 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 - Voz: «DC Luna (Malena rioplatense)», velocidad 0,95, 330 caracteres (17,9 s, entra a los 4 s). Frase: «Hay días en los que no necesitás llegar a ningún lado. Solo estacionar, apagar el motor… y quedarte un rato en silencio. Escuchar cómo se enfría el auto… cómo baja el sol. Porque a veces, lo único que hace falta… es sentir que llegaste.»
 - Render 60 trabajos (corrida llegar-1). Sin cuadros negros.
 - Pendiente: las luces traseras quedan prendidas después de apagar el motor (el emisivo del modelo no se animó).
+
+## p033 «Llegar» v2 — frase nueva (02/12/2026)
+El dueño rechazó la frase inventada. Ahora es una cita REAL del piloto Gilles Villeneuve (fuente: motor.es, «Citas famosas del mundo del motor (I)»): «Si todo parece bajo control, es que no vas suficientemente rápido. ¿Cómo vas a conocer tus límites si no tratás de sobrepasarlos?» (la segunda parte, de la misma fuente, adaptada al voseo). Voz masculina rioplatense (DC Nico), stability 0,38 / style 0,55 / speed 0,92 (~200 créditos). Luces traseras ahora se apagan con el motor. Mismo BLEND (ruedas apoyadas verificadas) y mismo flujo de 60 trabajos.

@@ -4,6 +4,7 @@ import bpy, sys, json, math, os
 import numpy as np
 from mathutils import Vector
 AUTO, CAMGLB, CAMJ, AS, SAL = sys.argv[-5:]
+EMIS = []
 PJ = json.load(open(CAMJ)); FPS = PJ['fps']; NF = PJ['cuadros']
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 def AF(i): return i * 0.8                      # cuadro de salida i ↔ cuadro de animación i·0,8
@@ -54,7 +55,7 @@ for o in HJ:
         elif nm.startswith('vehiclelights128'):                      # ópticas: la luz sale del propio modelo
             lk = next((l for l in m.node_tree.links if l.to_node == b and l.to_socket.name == 'Base Color'), None)
             if lk: m.node_tree.links.new(lk.from_socket, b.inputs['Emission Color'])
-            b.inputs['Emission Strength'].default_value = 1.6
+            b.inputs['Emission Strength'].default_value = 1.6; EMIS.append(b)
         elif 'tradeplate' in nm or 'plate' in nm:                    # patente C3DSHR
             for nd in m.node_tree.nodes:
                 if nd.type == 'TEX_IMAGE': nd.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'datos', 'placa_c3dshr.png')); nd.image.colorspace_settings.name = 'sRGB'
@@ -88,6 +89,7 @@ for i in range(0, NF, 6):                           # intensidad de faros: encen
     t = i / FPS; u = min(max((t - 11.0) / 1.2, 0.0), 1.0); k = 1.0 - (u * u * (3 - 2 * u)) * 1.0; f = AF(i)
     for l in luces_f: l.energy = 450.0 * k; l.keyframe_insert('energy', frame=f)
     for l in luces_t: l.energy = 14.0 * (0.05 + 0.95 * k); l.keyframe_insert('energy', frame=f)
+    for b_ in EMIS: b_.inputs['Emission Strength'].default_value = 1.6 * (0.04 + 0.96 * k); b_.inputs['Emission Strength'].keyframe_insert('default_value', frame=f)
     eb.inputs['Strength'].default_value = 26.0 * k + 0.1; eb.inputs['Strength'].keyframe_insert('default_value', frame=f)
 # ───────── piso y cielo REALES: estacionamiento residencial de Poly Haven proyectado al suelo ─────────
 HRES = float(os.environ.get('ALTURA_HDRI', '1.7'))                       # altura a la que se sacó el panorama (m)

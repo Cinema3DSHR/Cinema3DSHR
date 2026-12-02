@@ -1038,6 +1038,22 @@
    "voice_id": "p7AwDmKvTdoHTBuueGvP",
    "texto": "Hay días en los que no necesitás llegar a ningún lado. <break time=\"0.9s\" /> Solo estacionar, apagar el motor... y quedarte un rato en silencio. <break time=\"0.9s\" /> Escuchar cómo se enfría el auto... cómo baja el sol. <break time=\"0.8s\" /> Porque a veces, lo único que hace falta... <break time=\"0.7s\" /> es sentir que llegaste.",
    "rol": null
+  },
+  {
+   "id": "voz_4bf60413e79c65fd",
+   "nombre": "Si todo parece bajo control... <break time=\"0.8s\" /> es que no vas suficientemen",
+   "categoria": "voz",
+   "archivo": "audio/biblioteca/voz_4bf60413e79c65fd.mp3",
+   "duracion_s": 11.23,
+   "procedencia": "ElevenLabs (eleven_multilingual_v2)",
+   "licencia": "Generado con la cuenta ElevenLabs del dueño; los derechos de uso comercial dependen del plan (verificar en los términos del plan antes de publicar)",
+   "etiquetas": [],
+   "variantes": 0,
+   "volumen_db": -12,
+   "modelo": "eleven_multilingual_v2",
+   "voice_id": "QK4xDwo9ESPHA4JNUpX3",
+   "texto": "Si todo parece bajo control... <break time=\"0.8s\" /> es que no vas suficientemente rápido. <break time=\"1.4s\" /> ¿Cómo vas a conocer tus límites... <break time=\"0.7s\" /> si no tratás de sobrepasarlos?",
+   "rol": null
   }
  ],
  "fuentes_existentes_para_importar": [
