@@ -1,0 +1,48 @@
+name: R34 bajo la lluvia · montar el video desde los cuadros de una corrida (sin volver a renderizar)
+
+# Rescata los artefactos «trozo-*» de la corrida indicada en .github/disparadores/montar_r34.txt (id de la corrida de noche_pista.yml),
+# verifica los 901 cuadros, codifica el MP4 con el audio y publica la Release «r34-lluvia-<id>».
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/disparadores/montar_r34.txt"]
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - id: corrida
+        run: echo "id=$(tr -d '[:space:]' < .github/disparadores/montar_r34.txt)" >> "$GITHUB_OUTPUT"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - uses: actions/download-artifact@v4
+        with: {pattern: "trozo-*", path: descargas, run-id: "${{ steps.corrida.outputs.id }}", github-token: "${{ github.token }}", repository: "${{ github.repository }}"}
+      - name: Reunir cuadros, verificar y codificar
+        run: |
+          set -e
+          mkdir -p todo; for z in descargas/trozo-*/trozo_*.zip; do unzip -q -o "$z" -d todo; done
+          n=$(ls todo/f_*.png | wc -l); echo "$n cuadros"; [ "$n" = "901" ] || { echo "::error::Faltan cuadros ($n/901)"; exit 1; }
+          mkdir -p videos
+          ffmpeg -y -loglevel error -framerate 30 -i todo/f_%04d.png -i producciones/p031_r34_lluvia/audio/r34_mezcla.m4a -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -crf 17 -preset slow -movflags +faststart videos/r34_lluvia.mp4
+          python3 - <<'PY'
+          import glob, json, statistics as S
+          inf = [json.load(open(p)) for p in sorted(glob.glob("todo/**/informe_*.json", recursive=True) + glob.glob("descargas/**/informe_*.json", recursive=True))]
+          if not inf: print("sin informes de costos"); raise SystemExit(0)
+          t = [x for i in inf for x in i["render_s"]]
+          rep = {"trabajos": len(inf), "cuadros": sum(i["cuadros"] for i in inf), "maquina": {"cpus": inf[0]["cpus"], "tipo": inf[0]["maquina"]}, "s_por_cuadro_media": round(S.mean(t), 1), "s_por_cuadro_max": round(max(t), 1),
+                 "cpu_total_h": round(sum(float(i["cpu_usuario_s"]) + float(i["cpu_sistema_s"]) for i in inf) / 3600, 2), "memoria_pico_mb_max": round(max(int(i["memoria_pico_kb"]) for i in inf) / 1024),
+                 "instalar_bpy_s_media": round(S.mean(i["instalar_s"] for i in inf))}
+          json.dump(rep, open("videos/informe_costos.json", "w"), indent=1); print(json.dumps(rep, indent=1))
+          PY
+          ls -la videos
+      - name: Publicar en la Release r34-lluvia-${{ steps.corrida.outputs.id }}
+        run: gh release create "r34-lluvia-${{ steps.corrida.outputs.id }}" --repo "$REPO" --title "R34 bajo la lluvia · seguimiento (corrida ${{ steps.corrida.outputs.id }})" --notes "Video de 30 s, 540x960, 30 fps, con audio (24 muestras). Informe de costos adjunto." videos/*

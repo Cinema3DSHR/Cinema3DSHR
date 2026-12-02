@@ -85,9 +85,9 @@ print('ÓPTICAS faros', tuple(round(a, 2) for a in FI), tuple(round(a, 2) for a 
 def foco(nombre, loc, energia, tam, color, pitch=2.0):
     l = bpy.data.lights.new(nombre, 'SPOT'); l.energy = energia; l.spot_size = math.radians(tam); l.spot_blend = 0.85; l.color = color; l.shadow_soft_size = 0.06
     o = bpy.data.objects.new(nombre, l); sc.collection.objects.link(o); o.parent = car; o.location = loc; o.rotation_euler = (math.radians(-90 + pitch), 0, 0); return o
-ml_, nl_, ol_ = mat('S_bombilla'); el_ = nl_.nodes.new('ShaderNodeEmission'); el_.inputs['Color'].default_value = (1.0, 0.92, 0.75, 1); el_.inputs['Strength'].default_value = 45.0; nl_.links.new(el_.outputs[0], ol_.inputs[0])
+ml_, nl_, ol_ = mat('S_bombilla'); el_ = nl_.nodes.new('ShaderNodeEmission'); el_.inputs['Color'].default_value = (1.0, 0.92, 0.75, 1); el_.inputs['Strength'].default_value = 32.0; nl_.links.new(el_.outputs[0], ol_.inputs[0])
 for nombre, p in (('BomI', FI), ('BomD', FD)):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.075, location=(0, 0, 0)); bo = bpy.context.object; bo.name = nombre; bo.parent = car; bo.location = p + Vector((0, -0.07, 0.01)); bo.scale = (1.15, 0.45, 0.8); bo.data.materials.append(ml_); bo.visible_shadow = False
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.055, location=(0, 0, 0)); bo = bpy.context.object; bo.name = nombre; bo.parent = car; bo.location = p + Vector((0, -0.07, 0.01)); bo.scale = (1.15, 0.45, 0.8); bo.data.materials.append(ml_); bo.visible_shadow = False
 for nombre, p in (('FaroI', FI), ('FaroD', FD)): foco(nombre, p + Vector((0, -0.12, 0)), float(os.environ.get('FAROS', '700')), 58.0, (1.0, 0.93, 0.80))
 for nombre, p in (('TrasI', TI), ('TrasD', TD)):
     l = bpy.data.lights.new(nombre, 'POINT'); l.energy = 18.0; l.color = (1.0, 0.04, 0.02); l.shadow_soft_size = 0.1; o = bpy.data.objects.new(nombre, l); sc.collection.objects.link(o); o.parent = car; o.location = p + Vector((0, 0.15, 0))
