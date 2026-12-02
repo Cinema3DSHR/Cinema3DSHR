@@ -1089,3 +1089,10 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 - Voz: ElevenLabs «BV-Campaña-Alex-Valeria» (mujer latinoamericana), 282 caracteres; quedan ~15.600 créditos del mes. Texto en pantalla palabra por palabra con las marcas de tiempo de la voz. La música la agrega el dueño al subir.
 - Render 60 trabajos (corrida r34-lluvia-1, ~2 h 10 min, 36 muestras). Sin cuadros negros.
 - Pendiente: auto algo plano/claro en ciertas tomas; gotas cercanas más gruesas de lo debido.
+
+## 02/12/2026 · p032 «Hasta que amanezca» (R34 azul, 1:00, 540×960, 30 fps, voz ElevenLabs)
+- Rehecho tras la crítica del dueño al p031 (auto «flotando», cámara muy cerca, lluvia sin sentido, voz rápida y sin emoción). Cambios: el script mide el z mínimo de las 4 ruedas contra el piso y se detiene si no apoyan (salió 0,0000); 9 tomas lentas con el auto entero a 6–13 m (una a ~5 m); sin lluvia; 1 minuto; frase nueva en voseo rioplatense, voz «DC Luna (Malena rioplatense)» con velocidad 0,75 y pausas SSML de 1,1–1,7 s (41,6 s de voz desde el segundo 5).
+- Escena: lote vacío de asfalto mojado (espejo) bajo cielos reales de Poly Haven (CC0): `qwantani_moonrise_puresky` → `qwantani_sunrise_puresky`, mezclados entre los 38 y los 53 s; luna y sol como luces; niebla baja que se aclara al amanecer; los faros y el motor se apagan al salir el sol (pájaros desde los 54 s); exposición que baja con el sol. Auto: R34 limpio del dueño (`elegy_3.glb`) pintado azul metalizado, patente C3DSHR.
+- Cámaras en Godot (`exportar_camaras.gd`); luces, materiales y Cycles en Blender (`construir_amanecer.py`); render 60 trabajos (corrida amanecer-1, ~1 h 05 min).
+- Voz: ~1.120 caracteres de ElevenLabs (incluye una toma de prueba descartada de 457); la música la agrega el dueño.
+- No verificado: el sonido (no se escuchó) y el video completo en movimiento (se revisaron 10 cuadros repartidos y cuadros negros: ninguno).
