@@ -974,6 +974,22 @@
    "voice_id": "5egO01tkUjEzu7xSSE8M",
    "texto": "[exhausted, hurt, low] ¿O simplemente... ya no recuerdas quién fui para vos?",
    "rol": "gabriel_noir"
+  },
+  {
+   "id": "voz_b6da4ae284db0765",
+   "nombre": "Nadie te va a aplaudir mientras te construyes en silencio. Las noches largas. La",
+   "categoria": "voz",
+   "archivo": "audio/biblioteca/voz_b6da4ae284db0765.mp3",
+   "duracion_s": 19.23,
+   "procedencia": "ElevenLabs (eleven_multilingual_v2)",
+   "licencia": "Generado con la cuenta ElevenLabs del dueño; los derechos de uso comercial dependen del plan (verificar en los términos del plan antes de publicar)",
+   "etiquetas": [],
+   "variantes": 0,
+   "volumen_db": -12,
+   "modelo": "eleven_multilingual_v2",
+   "voice_id": "JddqVF50ZSIR7SRbJE6u",
+   "texto": "Nadie te va a aplaudir mientras te construyes en silencio. Las noches largas. Las dudas. Todo lo que nadie ve. Eso es lo que te forma. No necesitas que te vean ahora. Necesitas no rendirte. Porque un día, cuando todo ese esfuerzo hable por ti, ya no tendrás que explicar quién eres.",
+   "rol": null
   }
  ],
  "fuentes_existentes_para_importar": [

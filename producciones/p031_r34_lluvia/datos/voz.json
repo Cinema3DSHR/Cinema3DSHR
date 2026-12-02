@@ -1,0 +1,17 @@
+{
+ "ev": {
+  "tipo": "voz",
+  "texto": "Nadie te va a aplaudir mientras te construyes en silencio. Las noches largas. Las dudas. Todo lo que nadie ve. Eso es lo que te forma. No necesitas que te vean ahora. Necesitas no rendirte. Porque un día, cuando todo ese esfuerzo hable por ti, ya no tendrás que explicar quién eres.",
+  "voice_id": "JddqVF50ZSIR7SRbJE6u",
+  "modelo": "eleven_multilingual_v2",
+  "ajustes": {
+   "stability": 0.38,
+   "similarity_boost": 0.8,
+   "style": 0.5,
+   "use_speaker_boost": true
+  },
+  "alineacion": true
+ },
+ "mp3": "/home/user/Cinema3DSHR/audio/biblioteca/voz_b6da4ae284db0765.mp3",
+ "alin": "/home/user/Cinema3DSHR/audio/biblioteca/voz_b6da4ae284db0765.alin.json"
+}
