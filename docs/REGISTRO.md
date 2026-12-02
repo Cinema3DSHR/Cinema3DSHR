@@ -1082,3 +1082,10 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 - Correcciones respecto de la Sierra (p029): luces de freno = 100 % de las frenadas fuertes y un poco antes; faros reales (la luz sale de la óptica del modelo); sin árboles en la ruta ni en la montaña (bosque sólo en el valle); texturas empaquetadas en el BLEND; ruedas con giro aparente; perseguidor que casi pasa 8 veces, sin tocarse (holgura mínima de cajas 1,11).
 - Bug encontrado: `Trazado.cercano` salteaba anillos de búsqueda y daba terreno con paredes (corregido para el modo «colina»; p029 sigue con la versión anterior).
 - Pendiente de mejorar: ladera de la montaña con aspecto de duna, mirada al valle con bruma, aceleración del perseguidor hasta ~6 m/s².
+
+## 02/12/2026 · p031 «Lo que nadie ve» (R34 bajo la lluvia, 30 s, 540×960, 30 fps, voz ElevenLabs)
+- Serie «frase del día» con autos (ver `docs/IDEAS_VIDEOS_AMBIENTES.md`). Auto: Skyline R34 limpio del dueño (`elegy_3.glb`), patente «C3DSHR» (nombre del canal) y marca chica abajo.
+- Escena: plaza moderna de noche (HDRI real Poly Haven `modern_buildings_night`, CC0), piso mojado con charcos, lluvia por nodos de geometría (determinista por cuadro), niebla baja, humo de escape sincronizado con tres acelerones, faros con lámpara visible, reflejos de neón. Cámaras (5 tomas) hechas en Godot (`exportar_camaras.gd`), luces/materiales/Cycles en Blender.
+- Voz: ElevenLabs «BV-Campaña-Alex-Valeria» (mujer latinoamericana), 282 caracteres; quedan ~15.600 créditos del mes. Texto en pantalla palabra por palabra con las marcas de tiempo de la voz. La música la agrega el dueño al subir.
+- Render 60 trabajos (corrida r34-lluvia-1, ~2 h 10 min, 36 muestras). Sin cuadros negros.
+- Pendiente: auto algo plano/claro en ciertas tomas; gotas cercanas más gruesas de lo debido.
