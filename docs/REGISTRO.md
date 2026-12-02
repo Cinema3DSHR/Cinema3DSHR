@@ -1096,3 +1096,11 @@ Pedido del dueño: neo-noir de 3–4 min (accidente en tormenta, recuerdos, casa
 - Cámaras en Godot (`exportar_camaras.gd`); luces, materiales y Cycles en Blender (`construir_amanecer.py`); render 60 trabajos (corrida amanecer-1, ~1 h 05 min).
 - Voz: ~1.120 caracteres de ElevenLabs (incluye una toma de prueba descartada de 457); la música la agrega el dueño.
 - No verificado: el sonido (no se escuchó) y el video completo en movimiento (se revisaron 10 cuadros repartidos y cuadros negros: ninguno).
+
+## 02/12/2026 · p033 «Llegar» (R34 en un estacionamiento residencial real, 40 s, 540×960, 30 fps, voz ElevenLabs)
+- Pedido del dueño: estacionamiento «más real, de calle, no vacío» y voz normal (foto de referencia: auto bajo una cochera junto a una casa).
+- Escena: panorama real `suburban_parking_area` de Poly Haven (CC0: casas, cercos, cartel P, árboles) leído como un muro cilíndrico de 10,5 m alrededor del auto (shader con la posición de la cámara por cuadro) + piso de asfalto propio con sombra de contacto. Una primera versión con el panorama «proyectado al piso» deformaba los cercos y el auto parecía flotar: descartada. Ruedas medidas contra el piso (0,0000 m en las cuatro).
+- Auto: R34 del dueño (`elegy_3.glb`) azul metalizado, patente C3DSHR; faros prendidos al llegar y apagados a los 11 s (motor apagado), chasquidos del metal que se enfría, grillos y tránsito lejano. Luz del atardecer que baja de 6 a 38 s.
+- Voz: «DC Luna (Malena rioplatense)», velocidad 0,95, 330 caracteres (17,9 s, entra a los 4 s). Frase: «Hay días en los que no necesitás llegar a ningún lado. Solo estacionar, apagar el motor… y quedarte un rato en silencio. Escuchar cómo se enfría el auto… cómo baja el sol. Porque a veces, lo único que hace falta… es sentir que llegaste.»
+- Render 60 trabajos (corrida llegar-1). Sin cuadros negros.
+- Pendiente: las luces traseras quedan prendidas después de apagar el motor (el emisivo del modelo no se animó).
