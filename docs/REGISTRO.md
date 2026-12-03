@@ -1110,3 +1110,10 @@ El dueño rechazó la frase inventada. Ahora es una cita REAL del piloto Gilles 
 
 ## p033 «Llegar» v3 — voz femenina de España (02/12/2026)
 Pedido del dueño: voz femenina en español de España para narrativa. ElevenLabs «BV muestra Operadora D (Cristina, peninsular)», stability 0,4 / style 0,5 / speed 0,92 (~200 créditos). Texto con tuteo («tratas»). Mismo BLEND; se re-renderiza porque el texto va dentro de los cuadros.
+
+## p034 «Parrilla» y «Recta» — dos videos de autos al atardecer en un circuito real (03/12/2026)
+Pedido del dueño: videos como el de referencia (F1 al atardecer, cámaras bajas, parrilla), con nuestros autos y la misma música (la agrega él al subir), vertical 540×960, 15 s cada uno, sin usar todos los autos.
+- Fondo: panorama real del circuito de Zwartkops (Poly Haven, CC0): `zwartkops_start_sunset` (parrilla) y `zwartkops_straight_sunset` (recta). Cielo de crepúsculo (durazno → rosa → violeta) aplicado sólo a lo que ve la cámara.
+- Constructor único `producciones/p034_parrilla/herramientas/construir_parrilla.py` (sin Godot): autos GLB propios, ruedas apoyadas medidas (≤ 1,2 mm; se corrige el cabeceo por eje en el Alpha/R35 y el Euros/R33), patente C3DSHR, cámaras con smoothstep (sin ruido).
+- «parrilla»: R34 azul, R35 negro, R33 gris, Evo rojo, R33 blanco; 6 tomas; largada a los 12 s. «recta»: toma rodante (autos «andan en el lugar», el asfalto y las rayas corren, ruedas girando). Audio de motores en `audio/` (sin música).
+- Flujos: `p034_parrilla.yml` / `p034_recta.yml` (40 trabajos, 450 cuadros; disparador `.github/disparadores/p034_<escena>.txt`).
