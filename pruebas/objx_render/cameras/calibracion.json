@@ -1,0 +1,124 @@
+{
+ "camara": {
+  "pos_blender": [
+   0.0,
+   0.0,
+   70.0
+  ],
+  "pos_godot": [
+   0.0,
+   70.0,
+   -0.0
+  ],
+  "hfov_deg": 46.0,
+  "ancho_px": 1600,
+  "alto_px": 720,
+  "lente_mm": 42.40534258482755,
+  "sensor_mm": 36.0,
+  "vfov_deg": 21.628023830709324
+ },
+ "edificio": {
+  "fachada_y": 450.0,
+  "x0": -10.0,
+  "x1": 182.0,
+  "profundidad": 72.0,
+  "alto": 90.0,
+  "azotea_z": 90.25,
+  "distancia_m": 450.0
+ },
+ "guardias": {
+  "y": 466.0,
+  "z": 90.25,
+  "tramos": [
+   [
+    12.0,
+    58.0
+   ],
+   [
+    72.0,
+    112.0
+   ],
+   [
+    122.0,
+    170.0
+   ]
+  ]
+ },
+ "oficina": {
+  "x0": 60.720000000000006,
+  "x1": 69.68,
+  "y0": 450.6,
+  "y1": 463.0,
+  "z0": 39.64,
+  "z1": 43.160000000000004,
+  "camina_y": [
+   452.2,
+   457.4
+  ],
+  "ventana_z": [
+   40.03,
+   42.77
+  ],
+  "piso": 12
+ },
+ "niveles": {
+  "T0": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "rw": 1.0,
+   "rh": 1.0,
+   "M": 2.0,
+   "zoom_max": 2.0,
+   "name": "panorama",
+   "px_w": 3200,
+   "px_h": 1440
+  },
+  "T1": {
+   "cx": 0.7251147816231586,
+   "cy": 0.5174507582653611,
+   "rw": 0.523522747960834,
+   "rh": 0.8260025578937602,
+   "M": 4.0,
+   "zoom_max": 4.0,
+   "name": "edificio",
+   "px_w": 3351,
+   "px_h": 2379
+  },
+  "T2": {
+   "cx": 0.7251147816231586,
+   "cy": 0.3371262561899628,
+   "rw": 0.523522747960834,
+   "rh": 0.16287374381003727,
+   "M": 8.0,
+   "zoom_max": 8.0,
+   "name": "azotea",
+   "px_w": 6701,
+   "px_h": 938
+  },
+  "T3": {
+   "cx": 0.6714536999571731,
+   "cy": 0.6628737438100372,
+   "rw": 0.15967443812805437,
+   "rh": 0.18614142149718538,
+   "M": 12.0,
+   "zoom_max": 12.0,
+   "name": "ventana",
+   "px_w": 3066,
+   "px_h": 1608
+  }
+ },
+ "convenciones": "Blender X,Y,Z \u2192 Godot (x, z, -y); la c\u00e1mara mira a +Y (Blender) = -Z (Godot)",
+ "capas_orden": [
+  "city_background",
+  "city_midground",
+  "target_interior",
+  "target_building",
+  "foreground"
+ ],
+ "estadisticas": {
+  "objetos": 13975,
+  "edificios": 1411,
+  "farolas": 409,
+  "autos": 1007
+ }
+}

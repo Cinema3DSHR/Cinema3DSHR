@@ -879,3 +879,9 @@ publicación y el render son automáticos. Detalle: `docs/FLUJO_DEFINITIVO.md`.
   - bajado en un repo temporal con `git lfs smudge`: idéntico byte a byte.
   - Conectividad, autenticación y permisos OK.
 - No se tocó la escena, no se subió el BLEND de p012, no se publicó nada ni se ejecutó ningún flujo.
+
+## Experimento 001 (Operaci-n-Nexus-1): render distribuido de la ciudad prerenderizada — `render_objx.yml`
+Por orden del dueño (usar los 60 trabajos de este repositorio para el experimento «OPERACIÓN OBJETIVO X» del proyecto del juego). Los scripts de Blender
+de la escena (`pruebas/objx_render/scripts`) se copiaron desde `Operaci-n-Nexus-1/experimentos/objetivo_x/blender/scripts` (esa es la fuente). El flujo no
+toca ninguna producción de este repositorio: construye la escena (determinista, ~5 s), renderiza 60 trabajos (14 capas/niveles; los grandes en mosaicos
+con margen), los une y publica el artefacto `objx-final`. Sin videos ni .blend en Git (regla 5): sólo scripts y dos JSON chicos.

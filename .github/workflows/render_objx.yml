@@ -1,0 +1,116 @@
+name: "Render OBJX (Experimento 001 - ciudad prerenderizada, 60 trabajos en paralelo)"
+
+# Renderiza con Blender 4.2.3 (Cycles, CPU) las 14 capas/niveles de la escena «OPERACIÓN OBJETIVO X» del repositorio Operaci-n-Nexus-1
+# (los scripts están copiados en pruebas/objx_render). 60 trabajos: las imágenes grandes se reparten en mosaicos con margen y se unen
+# al final. Sólo a mano, por orden del dueño (pidió usar los 60 trabajos de este repositorio para ese experimento).
+# Resultado: artefacto «objx-final» = renders unidos + texturas y datos para Godot (compose.py).
+on:
+  workflow_dispatch:
+    inputs:
+      muestras: {description: "Muestras de Cycles por mosaico", required: false, default: "192"}
+      margen: {description: "Margen de cada mosaico en píxeles (se descarta al unir)", required: false, default: "96"}
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: "4.2.3"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      items: ${{ steps.p.outputs.items }}
+    steps:
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          items = []
+          def add(tier, job, cols, rows):
+              n = cols * rows
+              for i in range(n):
+                  items.append({"id": f"{tier}-{job}-{i:02d}", "tier": tier, "job": job, "tile": i, "cols": cols, "rows": rows})
+          for l in ["bg", "mid", "interior", "building", "fg"]:
+              add("T0", l, 3, 2)
+          add("T1", "full", 5, 2); add("T2", "full", 8, 1); add("T3", "full", 3, 2)
+          for tier, job in [("T0", "roof_front"), ("T0", "win_front"), ("T1", "roof_front"), ("T1", "win_front"), ("T2", "roof_front"), ("T3", "win_front")]:
+              items.append({"id": f"{tier}-{job}", "tier": tier, "job": job, "tile": -1, "cols": 1, "rows": 1})
+          print("items=" + json.dumps(items))
+          print("TRABAJOS", len(items), file=__import__("sys").stderr)
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        item: ${{ fromJSON(needs.plan.outputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cb
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          if [ ! -x "$HOME/blender/blender" ]; then
+            curl -sSL "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" | tar -xJ -C "$HOME"
+            mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
+          fi
+          "$HOME/blender/blender" --version | head -1
+      - name: Construir la escena (determinista)
+        run: |
+          cd pruebas/objx_render
+          "$HOME/blender/blender" -b --python scripts/build_city.py 2>&1 | grep -E "BUILD OK|Error|Traceback"
+      - name: Renderizar ${{ matrix.item.id }}
+        run: |
+          cd pruebas/objx_render
+          mkdir -p out
+          if [ "${{ matrix.item.tile }}" -ge 0 ]; then
+            ARGS="${{ matrix.item.job }} ${{ matrix.item.tier }} ${{ inputs.muestras }} 100 ${{ matrix.item.tile }} ${{ matrix.item.cols }} ${{ matrix.item.rows }} ${{ inputs.margen }} 20261206"
+          else
+            ARGS="${{ matrix.item.job }} ${{ matrix.item.tier }} 256 100"
+          fi
+          OBJX_OUT=out "$HOME/blender/blender" -b city_scene.blend -P scripts/render_job.py -- $ARGS 2>&1 | grep -E "RENDER OK|JOB sin|Error|Traceback"
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: objx-${{ matrix.item.id }}
+          path: pruebas/objx_render/out/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  montar:
+    needs: render
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: objx-*
+          path: piezas
+          merge-multiple: true
+      - name: Unir mosaicos y componer las texturas de Godot
+        run: |
+          pip install -q pillow
+          cd pruebas/objx_render
+          python3 scripts/compose_tiles.py ../../piezas renders
+          python3 scripts/compose.py renders ../../final/godot
+          mkdir -p ../../final/renders && cp renders/*.png ../../final/renders/
+          ls -la ../../final/renders ../../final/godot/textures | head -60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: objx-final
+          path: final
+          compression-level: 0
+          retention-days: 30
