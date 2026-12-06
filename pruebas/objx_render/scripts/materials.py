@@ -69,7 +69,7 @@ def facade(name, seed=None, lit_base=0.10, lit_span=0.55, haze_strength=0.9, wal
     link(nt, fv, cf.inputs[1])
     link(nt, h2, cf.inputs[2])
     link(nt, cf.outputs[0], nf.inputs["Vector"])
-    furn = M(nt, "SUBTRACT", 1.0, M(nt, "MULTIPLY", 0.5, M(nt, "MULTIPLY", M(nt, "LESS_THAN", fv, 0.4), M(nt, "LESS_THAN", nf.outputs["Fac"], 0.5))))
+    furn = M(nt, "SUBTRACT", 1.0, M(nt, "MULTIPLY", 0.35, M(nt, "LESS_THAN", fv, 0.22)))      # base de los muebles: sombra suave abajo (sin manchas)
     grad = M(nt, "ADD", 0.45, M(nt, "MULTIPLY", fv, 0.9))
     strength = M(nt, "MULTIPLY", M(nt, "MULTIPLY", M(nt, "ADD", 0.7, M(nt, "MULTIPLY", M(nt, "MULTIPLY", h2, h2), 3.4)), grad), furn)
     em = emission(nt, ramp.outputs[0], strength)
