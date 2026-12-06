@@ -1,0 +1,2266 @@
+{
+ "formato": "nexus.mapa/1",
+ "id": "mansion",
+ "nombre": "THE ESTATE · La mansión",
+ "version": 1,
+ "unidades": "metros; Godot: X este, Y arriba, Z sur; yaw 0 mira a -Z",
+ "fuente": {
+  "geometria_godot": "game/maps/estate.json + game/maps/estate/c_*.json (generados por tools/world_builder/estate.py)",
+  "red_navegacion": "game/data/blackveil/estate_layout.json (nodes, edges, spots)",
+  "glb": "mapas/mansion/fuente/mansion.glb",
+  "glb_sha256": "6797bf3abc1d5279f32a313e02605c8498dcc2bb3b847e0ea60fd68703ecfc8f",
+  "colisiones": "mapas/mansion/fuente/colisiones.json",
+  "luces": "mapas/mansion/fuente/luces.json",
+  "layout": "mapas/mansion/fuente/layout.json",
+  "exportador": "tools/mapas/exportar_mapa.gd"
+ },
+ "teselas": {
+  "lado_px": 1024,
+  "margen_render_px": 48,
+  "formato_fuente": "png",
+  "ventana_carga": [
+   3,
+   3
+  ],
+  "reserva": 3
+ },
+ "variantes": [
+  {
+   "id": "noche",
+   "descripcion": "Noche despejada con luna (contratos 001, 004, 005)",
+   "reloj": "23:40"
+  },
+  {
+   "id": "atardecer",
+   "descripcion": "Atardecer (contrato 002)",
+   "reloj": "19:55"
+  }
+ ],
+ "efectos_en_godot": [
+  "lluvia (contrato 003: partículas + mojado, sin re-renderizar)",
+  "apagón (luces apagadas: capa multiplicativa por zona)"
+ ],
+ "zonas": [
+  {
+   "id": "mansion.living",
+   "nombre": "Living",
+   "piso": 0,
+   "rect_xz": [
+    -16.7,
+    -18.43,
+    -4.07,
+    -10.3
+   ],
+   "y": 14.62,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 3,
+   "navegable": true
+  },
+  {
+   "id": "mansion.dining",
+   "nombre": "Comedor",
+   "piso": 0,
+   "rect_xz": [
+    -3.93,
+    -18.43,
+    5.93,
+    -10.3
+   ],
+   "y": 14.62,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 4,
+   "navegable": true
+  },
+  {
+   "id": "mansion.lounge",
+   "nombre": "Bar",
+   "piso": 0,
+   "rect_xz": [
+    6.07,
+    -18.43,
+    16.7,
+    -10.3
+   ],
+   "y": 14.62,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 3,
+   "navegable": true
+  },
+  {
+   "id": "mansion.study",
+   "nombre": "Estudio",
+   "piso": 0,
+   "rect_xz": [
+    -16.7,
+    -25.7,
+    -7.57,
+    -18.57
+   ],
+   "y": 14.62,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 1,
+   "navegable": true
+  },
+  {
+   "id": "mansion.hall",
+   "nombre": "Hall",
+   "piso": 0,
+   "rect_xz": [
+    -7.43,
+    -25.7,
+    2.43,
+    -18.57
+   ],
+   "y": 14.62,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 3,
+   "navegable": true
+  },
+  {
+   "id": "mansion.kitchen",
+   "nombre": "Cocina",
+   "piso": 0,
+   "rect_xz": [
+    2.57,
+    -25.7,
+    16.7,
+    -18.57
+   ],
+   "y": 14.62,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 2,
+   "navegable": true
+  },
+  {
+   "id": "mansion.bedroom",
+   "nombre": "Dormitorio principal",
+   "piso": 1,
+   "rect_xz": [
+    -16.7,
+    -18.43,
+    -6.07,
+    -10.3
+   ],
+   "y": 18.02,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 2,
+   "navegable": true
+  },
+  {
+   "id": "mansion.office",
+   "nombre": "Oficina",
+   "piso": 1,
+   "rect_xz": [
+    -5.93,
+    -18.43,
+    5.93,
+    -10.3
+   ],
+   "y": 18.02,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 5,
+   "navegable": true
+  },
+  {
+   "id": "mansion.ulounge",
+   "nombre": "Sala alta",
+   "piso": 1,
+   "rect_xz": [
+    6.07,
+    -18.43,
+    16.7,
+    -10.3
+   ],
+   "y": 18.02,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 2,
+   "navegable": true
+  },
+  {
+   "id": "mansion.guest",
+   "nombre": "Habitación de huéspedes",
+   "piso": 1,
+   "rect_xz": [
+    -16.7,
+    -25.7,
+    -7.57,
+    -18.57
+   ],
+   "y": 18.02,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 0,
+   "navegable": false
+  },
+  {
+   "id": "mansion.landing",
+   "nombre": "Pasillo alto",
+   "piso": 1,
+   "rect_xz": [
+    -7.43,
+    -25.7,
+    2.43,
+    -18.57
+   ],
+   "y": 18.02,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 5,
+   "navegable": true
+  },
+  {
+   "id": "mansion.bath",
+   "nombre": "Baño",
+   "piso": 1,
+   "rect_xz": [
+    2.57,
+    -25.7,
+    8.43,
+    -18.57
+   ],
+   "y": 18.02,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 1,
+   "navegable": true
+  },
+  {
+   "id": "mansion.store",
+   "nombre": "Vestidor",
+   "piso": 1,
+   "rect_xz": [
+    8.57,
+    -25.7,
+    16.7,
+    -18.57
+   ],
+   "y": 18.02,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 0,
+   "navegable": false
+  },
+  {
+   "id": "mansion.garage",
+   "nombre": "Garaje",
+   "piso": 0,
+   "rect_xz": [
+    -37.7,
+    -22.2,
+    -24.3,
+    -11.8
+   ],
+   "y": 14.62,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 2,
+   "navegable": true
+  },
+  {
+   "id": "mansion.security",
+   "nombre": "Sala de seguridad",
+   "piso": 0,
+   "rect_xz": [
+    22.3,
+    -16.93,
+    35.7,
+    -11.3
+   ],
+   "y": 14.62,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 3,
+   "navegable": true
+  },
+  {
+   "id": "mansion.staff",
+   "nombre": "Sala del personal",
+   "piso": 0,
+   "rect_xz": [
+    22.3,
+    -22.7,
+    35.7,
+    -17.07
+   ],
+   "y": 14.62,
+   "circuito": "house",
+   "tipo": "interior",
+   "nodos_nav": 3,
+   "navegable": true
+  },
+  {
+   "id": "mansion.gatehouse",
+   "nombre": "Casilla de guardia",
+   "piso": 0,
+   "rect_xz": [
+    -64.9,
+    -17.2,
+    -61.1,
+    -12.8
+   ],
+   "y": 14.62,
+   "circuito": "gate",
+   "tipo": "interior",
+   "nodos_nav": 0,
+   "navegable": false
+  },
+  {
+   "id": "mansion.exterior",
+   "nombre": "Exterior (predio)",
+   "piso": 0,
+   "rect_xz": [
+    -76.0,
+    -62.0,
+    76.0,
+    54.0
+   ],
+   "y": 14.5,
+   "circuito": "exterior",
+   "tipo": "exterior",
+   "nodos_nav": 76,
+   "navegable": true
+  }
+ ],
+ "pasajes": [
+  {
+   "id": "p01",
+   "entre": [
+    "mansion.exterior",
+    "mansion.living"
+   ],
+   "nodos": [
+    "m_door_l",
+    "m_living"
+   ],
+   "centro": [
+    -9.75,
+    14.62,
+    -11.2
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p02",
+   "entre": [
+    "mansion.living",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "m_living_w",
+    "m_side_w"
+   ],
+   "centro": [
+    -16.05,
+    14.62,
+    -13.9
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p03",
+   "entre": [
+    "mansion.living",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "m_living",
+    "m_ld"
+   ],
+   "centro": [
+    -6.75,
+    14.62,
+    -13.65
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p04",
+   "entre": [
+    "mansion.exterior",
+    "mansion.dining"
+   ],
+   "nodos": [
+    "m_ld",
+    "m_dining"
+   ],
+   "centro": [
+    -3.3,
+    14.62,
+    -13.65
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p05",
+   "entre": [
+    "mansion.dining",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "m_dining_s",
+    "m_dl"
+   ],
+   "centro": [
+    3.5,
+    14.62,
+    -13.25
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p06",
+   "entre": [
+    "mansion.exterior",
+    "mansion.lounge"
+   ],
+   "nodos": [
+    "m_dl",
+    "m_lounge"
+   ],
+   "centro": [
+    8.25,
+    14.62,
+    -13.75
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p07",
+   "entre": [
+    "mansion.exterior",
+    "mansion.lounge"
+   ],
+   "nodos": [
+    "m_dl",
+    "m_bar"
+   ],
+   "centro": [
+    8.5,
+    14.62,
+    -14.75
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p08",
+   "entre": [
+    "mansion.exterior",
+    "mansion.dining"
+   ],
+   "nodos": [
+    "m_door_d",
+    "m_dining_s"
+   ],
+   "centro": [
+    1.0,
+    14.62,
+    -10.8
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p09",
+   "entre": [
+    "mansion.exterior",
+    "mansion.lounge"
+   ],
+   "nodos": [
+    "m_door_r",
+    "m_lounge"
+   ],
+   "centro": [
+    11.0,
+    14.62,
+    -11.3
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p10",
+   "entre": [
+    "mansion.dining",
+    "mansion.hall"
+   ],
+   "nodos": [
+    "m_hall_s",
+    "m_hall"
+   ],
+   "centro": [
+    -1.5,
+    14.62,
+    -19.1
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p11",
+   "entre": [
+    "mansion.hall",
+    "mansion.landing"
+   ],
+   "nodos": [
+    "m_stair_a",
+    "m_stair_l"
+   ],
+   "centro": [
+    -6.5,
+    15.47,
+    -22.2
+   ],
+   "tipo": "escalera",
+   "estado": "habilitado",
+   "cerrable": false
+  },
+  {
+   "id": "p12",
+   "entre": [
+    "mansion.living",
+    "mansion.study"
+   ],
+   "nodos": [
+    "m_study_d",
+    "m_study"
+   ],
+   "centro": [
+    -12.0,
+    14.62,
+    -19.65
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p13",
+   "entre": [
+    "mansion.hall",
+    "mansion.kitchen"
+   ],
+   "nodos": [
+    "m_hall",
+    "m_kitchen_d"
+   ],
+   "centro": [
+    1.05,
+    14.62,
+    -20.8
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p14",
+   "entre": [
+    "mansion.kitchen",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "m_kitchen",
+    "m_kit_door"
+   ],
+   "centro": [
+    13.55,
+    14.62,
+    -22.1
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p15",
+   "entre": [
+    "mansion.lounge",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "m_bar",
+    "m_lk"
+   ],
+   "centro": [
+    10.5,
+    14.62,
+    -16.75
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p16",
+   "entre": [
+    "mansion.exterior",
+    "mansion.kitchen"
+   ],
+   "nodos": [
+    "m_lk",
+    "m_kitchen"
+   ],
+   "centro": [
+    9.75,
+    14.62,
+    -20.35
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p17",
+   "entre": [
+    "mansion.landing",
+    "mansion.office"
+   ],
+   "nodos": [
+    "u_landing",
+    "u_office_d"
+   ],
+   "centro": [
+    0.0,
+    18.02,
+    -19.05
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p18",
+   "entre": [
+    "mansion.office",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "u_office_s",
+    "u_balc_c"
+   ],
+   "centro": [
+    0.0,
+    18.02,
+    -10.2
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p19",
+   "entre": [
+    "mansion.exterior",
+    "mansion.ulounge"
+   ],
+   "nodos": [
+    "u_balc_e",
+    "u_ulounge"
+   ],
+   "centro": [
+    10.5,
+    18.02,
+    -11.3
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p20",
+   "entre": [
+    "mansion.ulounge",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "u_ulounge",
+    "u_ulounge_d"
+   ],
+   "centro": [
+    8.0,
+    18.02,
+    -14.3
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p21",
+   "entre": [
+    "mansion.exterior",
+    "mansion.office"
+   ],
+   "nodos": [
+    "u_ulounge_d",
+    "u_office"
+   ],
+   "centro": [
+    4.1,
+    18.02,
+    -13.9
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p22",
+   "entre": [
+    "mansion.landing",
+    "mansion.bedroom"
+   ],
+   "nodos": [
+    "u_land_w",
+    "u_bed_d"
+   ],
+   "centro": [
+    -6.8,
+    18.02,
+    -18.33
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p23",
+   "entre": [
+    "mansion.landing",
+    "mansion.bath"
+   ],
+   "nodos": [
+    "u_landing",
+    "u_bath"
+   ],
+   "centro": [
+    2.75,
+    18.02,
+    -21.0
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p24",
+   "entre": [
+    "mansion.ulounge",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "u_ulounge_n",
+    "u_ulounge_d"
+   ],
+   "centro": [
+    7.5,
+    18.02,
+    -15.75
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p25",
+   "entre": [
+    "mansion.exterior",
+    "mansion.garage"
+   ],
+   "nodos": [
+    "g_door",
+    "g_in"
+   ],
+   "centro": [
+    -27.6,
+    14.62,
+    -13.8
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p26",
+   "entre": [
+    "mansion.garage",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "g_side_in",
+    "g_side"
+   ],
+   "centro": [
+    -24.2,
+    14.62,
+    -20.0
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p27",
+   "entre": [
+    "mansion.exterior",
+    "mansion.security"
+   ],
+   "nodos": [
+    "s_door",
+    "s_in"
+   ],
+   "centro": [
+    24.4,
+    14.62,
+    -11.9
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p28",
+   "entre": [
+    "mansion.security",
+    "mansion.staff"
+   ],
+   "nodos": [
+    "s_mid",
+    "s_staff"
+   ],
+   "centro": [
+    26.5,
+    14.62,
+    -18.1
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  },
+  {
+   "id": "p29",
+   "entre": [
+    "mansion.staff",
+    "mansion.exterior"
+   ],
+   "nodos": [
+    "s_staff",
+    "s_side"
+   ],
+   "centro": [
+    24.2,
+    14.62,
+    -19.9
+   ],
+   "tipo": "abertura",
+   "estado": "habilitado",
+   "cerrable": true
+  }
+ ],
+ "ventanas": [
+  {
+   "id": "v001",
+   "centro": [
+    -35.67,
+    16.17,
+    -22.35
+   ],
+   "ancho": 1.3,
+   "alto": 1.2,
+   "rot": 0.0,
+   "zona_interior": "mansion.garage",
+   "interior_id": null
+  },
+  {
+   "id": "v002",
+   "centro": [
+    -65.05,
+    16.17,
+    -15.0
+   ],
+   "ancho": 1.3,
+   "alto": 1.2,
+   "rot": -1.5708,
+   "zona_interior": "mansion.gatehouse",
+   "interior_id": null
+  },
+  {
+   "id": "v003",
+   "centro": [
+    -63.0,
+    16.17,
+    -12.65
+   ],
+   "ancho": 1.3,
+   "alto": 1.2,
+   "rot": 3.1416,
+   "zona_interior": "mansion.gatehouse",
+   "interior_id": null
+  },
+  {
+   "id": "v004",
+   "centro": [
+    -63.0,
+    16.17,
+    -17.35
+   ],
+   "ancho": 1.3,
+   "alto": 1.2,
+   "rot": 3.1416,
+   "zona_interior": "mansion.gatehouse",
+   "interior_id": null
+  },
+  {
+   "id": "v005",
+   "centro": [
+    -13.75,
+    16.18,
+    -10.15
+   ],
+   "ancho": 5.3,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.living",
+   "interior_id": null
+  },
+  {
+   "id": "v006",
+   "centro": [
+    -6.6,
+    16.18,
+    -10.15
+   ],
+   "ancho": 4.6,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.living",
+   "interior_id": null
+  },
+  {
+   "id": "v007",
+   "centro": [
+    -2.0,
+    16.18,
+    -10.15
+   ],
+   "ancho": 3.4,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.dining",
+   "interior_id": null
+  },
+  {
+   "id": "v008",
+   "centro": [
+    4.0,
+    16.18,
+    -10.15
+   ],
+   "ancho": 3.4,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.dining",
+   "interior_id": null
+  },
+  {
+   "id": "v009",
+   "centro": [
+    8.35,
+    16.18,
+    -10.15
+   ],
+   "ancho": 4.1,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.lounge",
+   "interior_id": null
+  },
+  {
+   "id": "v010",
+   "centro": [
+    14.5,
+    16.18,
+    -10.15
+   ],
+   "ancho": 3.8,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.lounge",
+   "interior_id": null
+  },
+  {
+   "id": "v011",
+   "centro": [
+    -15.11,
+    16.37,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": "mansion.guest",
+   "interior_id": null
+  },
+  {
+   "id": "v012",
+   "centro": [
+    -11.33,
+    16.37,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": "mansion.guest",
+   "interior_id": null
+  },
+  {
+   "id": "v013",
+   "centro": [
+    -7.56,
+    16.37,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v014",
+   "centro": [
+    -3.78,
+    16.37,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": "mansion.landing",
+   "interior_id": null
+  },
+  {
+   "id": "v015",
+   "centro": [
+    0.0,
+    16.37,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": "mansion.landing",
+   "interior_id": null
+  },
+  {
+   "id": "v016",
+   "centro": [
+    3.78,
+    16.37,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": "mansion.bath",
+   "interior_id": null
+  },
+  {
+   "id": "v017",
+   "centro": [
+    7.56,
+    16.37,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": "mansion.bath",
+   "interior_id": null
+  },
+  {
+   "id": "v018",
+   "centro": [
+    11.33,
+    16.37,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": "mansion.store",
+   "interior_id": null
+  },
+  {
+   "id": "v019",
+   "centro": [
+    15.11,
+    16.37,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": "mansion.store",
+   "interior_id": null
+  },
+  {
+   "id": "v020",
+   "centro": [
+    -16.85,
+    16.37,
+    -16.07
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": "mansion.bedroom",
+   "interior_id": null
+  },
+  {
+   "id": "v021",
+   "centro": [
+    -16.85,
+    16.37,
+    -19.92
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": "mansion.guest",
+   "interior_id": null
+  },
+  {
+   "id": "v022",
+   "centro": [
+    -16.85,
+    16.37,
+    -23.77
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": "mansion.guest",
+   "interior_id": null
+  },
+  {
+   "id": "v023",
+   "centro": [
+    16.85,
+    16.37,
+    -12.23
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": "mansion.ulounge",
+   "interior_id": null
+  },
+  {
+   "id": "v024",
+   "centro": [
+    16.85,
+    16.37,
+    -16.07
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": "mansion.ulounge",
+   "interior_id": null
+  },
+  {
+   "id": "v025",
+   "centro": [
+    16.85,
+    16.37,
+    -19.92
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": "mansion.store",
+   "interior_id": null
+  },
+  {
+   "id": "v026",
+   "centro": [
+    -11.35,
+    19.59,
+    -10.15
+   ],
+   "ancho": 10.1,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.bedroom",
+   "interior_id": null
+  },
+  {
+   "id": "v027",
+   "centro": [
+    -3.35,
+    19.59,
+    -10.15
+   ],
+   "ancho": 4.7,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.office",
+   "interior_id": null
+  },
+  {
+   "id": "v028",
+   "centro": [
+    3.35,
+    19.59,
+    -10.15
+   ],
+   "ancho": 4.7,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.office",
+   "interior_id": null
+  },
+  {
+   "id": "v029",
+   "centro": [
+    8.15,
+    19.59,
+    -10.15
+   ],
+   "ancho": 3.7,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.ulounge",
+   "interior_id": null
+  },
+  {
+   "id": "v030",
+   "centro": [
+    14.2,
+    19.59,
+    -10.15
+   ],
+   "ancho": 4.4,
+   "alto": 2.97,
+   "rot": 0.0,
+   "zona_interior": "mansion.ulounge",
+   "interior_id": null
+  },
+  {
+   "id": "v031",
+   "centro": [
+    -15.11,
+    19.77,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v032",
+   "centro": [
+    -11.33,
+    19.77,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v033",
+   "centro": [
+    -7.56,
+    19.77,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v034",
+   "centro": [
+    -3.78,
+    19.77,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v035",
+   "centro": [
+    0.0,
+    19.77,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v036",
+   "centro": [
+    3.78,
+    19.77,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v037",
+   "centro": [
+    7.56,
+    19.77,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v038",
+   "centro": [
+    11.33,
+    19.77,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v039",
+   "centro": [
+    15.11,
+    19.77,
+    -25.85
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v040",
+   "centro": [
+    -16.85,
+    19.77,
+    -12.23
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v041",
+   "centro": [
+    -16.85,
+    19.77,
+    -16.07
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v042",
+   "centro": [
+    -16.85,
+    19.77,
+    -19.92
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v043",
+   "centro": [
+    -16.85,
+    19.77,
+    -23.77
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v044",
+   "centro": [
+    16.85,
+    19.77,
+    -12.23
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v045",
+   "centro": [
+    16.85,
+    19.77,
+    -16.07
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v046",
+   "centro": [
+    16.85,
+    19.77,
+    -19.92
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v047",
+   "centro": [
+    16.85,
+    19.77,
+    -23.77
+   ],
+   "ancho": 1.6,
+   "alto": 2.3,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v048",
+   "centro": [
+    -15.45,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v049",
+   "centro": [
+    -12.36,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v050",
+   "centro": [
+    -9.27,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v051",
+   "centro": [
+    -6.18,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v052",
+   "centro": [
+    -3.09,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v053",
+   "centro": [
+    -0.0,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v054",
+   "centro": [
+    3.09,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v055",
+   "centro": [
+    6.18,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v056",
+   "centro": [
+    9.27,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v057",
+   "centro": [
+    12.36,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v058",
+   "centro": [
+    15.45,
+    18.54,
+    -7.08
+   ],
+   "ancho": 3.01,
+   "alto": 1.05,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v059",
+   "centro": [
+    -31.0,
+    16.17,
+    -22.35
+   ],
+   "ancho": 1.3,
+   "alto": 1.2,
+   "rot": 0.0,
+   "zona_interior": "mansion.garage",
+   "interior_id": null
+  },
+  {
+   "id": "v060",
+   "centro": [
+    -26.33,
+    16.17,
+    -22.35
+   ],
+   "ancho": 1.3,
+   "alto": 1.2,
+   "rot": 0.0,
+   "zona_interior": "mansion.garage",
+   "interior_id": null
+  },
+  {
+   "id": "v061",
+   "centro": [
+    27.25,
+    16.32,
+    -11.15
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v062",
+   "centro": [
+    30.75,
+    16.32,
+    -11.15
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v063",
+   "centro": [
+    23.75,
+    16.32,
+    -22.85
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v064",
+   "centro": [
+    27.25,
+    16.32,
+    -22.85
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v065",
+   "centro": [
+    30.75,
+    16.32,
+    -22.85
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v066",
+   "centro": [
+    34.25,
+    16.32,
+    -11.15
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v067",
+   "centro": [
+    34.25,
+    16.32,
+    -22.85
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": 0.0,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v068",
+   "centro": [
+    35.85,
+    16.32,
+    -13.2
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v069",
+   "centro": [
+    35.85,
+    16.32,
+    -17.0
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  },
+  {
+   "id": "v070",
+   "centro": [
+    35.85,
+    16.32,
+    -20.8
+   ],
+   "ancho": 1.8,
+   "alto": 1.8,
+   "rot": -1.5708,
+   "zona_interior": null,
+   "interior_id": null
+  }
+ ],
+ "camaras": [
+  {
+   "id": "op1",
+   "puntos_control": [
+    {
+     "id": "casa_esq_so",
+     "mundo": [
+      -16.7,
+      14.62,
+      -10.3
+     ],
+     "uv": [
+      0.481101,
+      0.504681
+     ],
+     "profundidad_m": 170.631
+    },
+    {
+     "id": "casa_esq_se",
+     "mundo": [
+      16.7,
+      14.62,
+      -10.3
+     ],
+     "uv": [
+      0.633865,
+      0.522611
+     ],
+     "profundidad_m": 164.64
+    },
+    {
+     "id": "casa_techo_ne",
+     "mundo": [
+      16.7,
+      21.5,
+      -25.7
+     ],
+     "uv": [
+      0.63678,
+      0.417105
+     ],
+     "profundidad_m": 177.302
+    },
+    {
+     "id": "piscina_o",
+     "mundo": [
+      -9.0,
+      14.22,
+      9.5
+     ],
+     "uv": [
+      0.498379,
+      0.574739
+     ],
+     "profundidad_m": 150.653
+    },
+    {
+     "id": "piscina_e",
+     "mundo": [
+      13.0,
+      14.22,
+      9.5
+     ],
+     "uv": [
+      0.611768,
+      0.589877
+     ],
+     "profundidad_m": 146.707
+    },
+    {
+     "id": "garaje",
+     "mundo": [
+      -31.0,
+      14.62,
+      -17.0
+     ],
+     "uv": [
+      0.427145,
+      0.48027
+     ],
+     "profundidad_m": 179.526
+    },
+    {
+     "id": "caseta_guardia",
+     "mundo": [
+      -63.0,
+      14.62,
+      -15.0
+     ],
+     "uv": [
+      0.295111,
+      0.470436
+     ],
+     "profundidad_m": 183.377
+    },
+    {
+     "id": "seguridad",
+     "mundo": [
+      29.0,
+      14.62,
+      -14.0
+     ],
+     "uv": [
+      0.6921,
+      0.518643
+     ],
+     "profundidad_m": 165.929
+    },
+    {
+     "id": "generador",
+     "mundo": [
+      -47.0,
+      14.5,
+      -25.4
+     ],
+     "uv": [
+      0.374055,
+      0.454728
+     ],
+     "profundidad_m": 190.365
+    }
+   ],
+   "nombre": "COLINA SUR",
+   "camara": {
+    "pos": [
+     18.0,
+     61.87,
+     150.0
+    ],
+    "yaw_deg": 10.751,
+    "pitch_deg": -15.9192,
+    "hfov_deg": 66.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 32.58,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 3200,
+     "alto_px": 1440,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 1.65
+    },
+    {
+     "nivel": 1,
+     "ancho_px": 6400,
+     "alto_px": 2880,
+     "region": "predio",
+     "rect_norm": [
+      0.0,
+      0.17637,
+      1.0,
+      0.93366
+     ],
+     "aumento_desde": 1.65,
+     "aumento_hasta": 3.3
+    },
+    {
+     "nivel": 2,
+     "ancho_px": 12800,
+     "alto_px": 5760,
+     "region": "casa_y_anexos",
+     "rect_norm": [
+      0.20846,
+      0.32934,
+      0.76579,
+      0.6307
+     ],
+     "aumento_desde": 3.3,
+     "aumento_hasta": 6.6
+    },
+    {
+     "nivel": 3,
+     "ancho_px": 25600,
+     "alto_px": 11520,
+     "region": "casa",
+     "rect_norm": [
+      0.43449,
+      0.35674,
+      0.65779,
+      0.61623
+     ],
+     "aumento_desde": 6.6,
+     "aumento_hasta": 13.2
+    }
+   ],
+   "aumento_max": 12.0,
+   "limites_mira": {
+    "yaw_rango_deg": 38.0,
+    "pitch_min": -32.0,
+    "pitch_max": 6.0
+   }
+  },
+  {
+   "id": "op2",
+   "puntos_control": [
+    {
+     "id": "casa_esq_so",
+     "mundo": [
+      -16.7,
+      14.62,
+      -10.3
+     ],
+     "uv": [
+      0.497624,
+      0.544383
+     ],
+     "profundidad_m": 155.315
+    },
+    {
+     "id": "casa_esq_se",
+     "mundo": [
+      16.7,
+      14.62,
+      -10.3
+     ],
+     "uv": [
+      0.499851,
+      0.469917
+     ],
+     "profundidad_m": 188.015
+    },
+    {
+     "id": "casa_techo_ne",
+     "mundo": [
+      16.7,
+      21.5,
+      -25.7
+     ],
+     "uv": [
+      0.431253,
+      0.402656
+     ],
+     "profundidad_m": 186.802
+    },
+    {
+     "id": "piscina_o",
+     "mundo": [
+      -9.0,
+      14.22,
+      9.5
+     ],
+     "uv": [
+      0.599477,
+      0.529599
+     ],
+     "profundidad_m": 162.697
+    },
+    {
+     "id": "piscina_e",
+     "mundo": [
+      13.0,
+      14.22,
+      9.5
+     ],
+     "uv": [
+      0.589066,
+      0.481272
+     ],
+     "profundidad_m": 184.236
+    },
+    {
+     "id": "garaje",
+     "mundo": [
+      -31.0,
+      14.62,
+      -17.0
+     ],
+     "uv": [
+      0.456929,
+      0.586534
+     ],
+     "profundidad_m": 141.395
+    },
+    {
+     "id": "caseta_guardia",
+     "mundo": [
+      -63.0,
+      14.62,
+      -15.0
+     ],
+     "uv": [
+      0.456811,
+      0.720537
+     ],
+     "profundidad_m": 110.04
+    },
+    {
+     "id": "seguridad",
+     "mundo": [
+      29.0,
+      14.62,
+      -14.0
+     ],
+     "uv": [
+      0.485102,
+      0.448553
+     ],
+     "profundidad_m": 200.102
+    },
+    {
+     "id": "generador",
+     "mundo": [
+      -47.0,
+      14.5,
+      -25.4
+     ],
+     "uv": [
+      0.394777,
+      0.646404
+     ],
+     "profundidad_m": 125.855
+    }
+   ],
+   "nombre": "CRESTA OESTE",
+   "camara": {
+    "pos": [
+     -168.0,
+     49.83,
+     -8.0
+    ],
+    "yaw_deg": -89.297,
+    "pitch_deg": -11.7242,
+    "hfov_deg": 62.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 30.261,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 3200,
+     "alto_px": 1440,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 1.65
+    },
+    {
+     "nivel": 1,
+     "ancho_px": 6400,
+     "alto_px": 2880,
+     "region": "predio",
+     "rect_norm": [
+      0.01553,
+      0.1831,
+      1.0,
+      0.82667
+     ],
+     "aumento_desde": 1.65,
+     "aumento_hasta": 3.3
+    },
+    {
+     "nivel": 2,
+     "ancho_px": 12800,
+     "alto_px": 5760,
+     "region": "casa_y_anexos",
+     "rect_norm": [
+      0.32553,
+      0.32387,
+      0.67927,
+      0.75921
+     ],
+     "aumento_desde": 3.3,
+     "aumento_hasta": 6.6
+    },
+    {
+     "nivel": 3,
+     "ancho_px": 25600,
+     "alto_px": 11520,
+     "region": "casa",
+     "rect_norm": [
+      0.38998,
+      0.35518,
+      0.63053,
+      0.56874
+     ],
+     "aumento_desde": 6.6,
+     "aumento_hasta": 13.2
+    }
+   ],
+   "aumento_max": 12.0,
+   "limites_mira": {
+    "yaw_rango_deg": 40.0,
+    "pitch_min": -30.0,
+    "pitch_max": 6.0
+   }
+  }
+ ],
+ "puestos_npc": [
+  "balcony_c",
+  "balcony_w",
+  "bar_stool0",
+  "bar_stool1",
+  "bar_tender_in",
+  "bbq",
+  "bedroom_bed",
+  "car_check",
+  "chat_court_a",
+  "chat_court_b",
+  "chat_lawn_a",
+  "chat_lawn_b",
+  "dining_n0",
+  "dining_n1",
+  "dining_n2",
+  "dining_s0",
+  "dining_s1",
+  "dining_s2",
+  "fountain_n",
+  "fountain_s",
+  "gazebo_a",
+  "gazebo_b",
+  "generator_fix",
+  "kitchen_work",
+  "lean_sec",
+  "living_arm",
+  "living_sofa_a",
+  "living_sofa_b",
+  "office_desk",
+  "office_guest_l",
+  "office_guest_r",
+  "office_safe",
+  "office_window",
+  "phone_lawn",
+  "pool_lounge0",
+  "pool_lounge1",
+  "pool_lounge2",
+  "pool_lounge3",
+  "pool_lounge4",
+  "pool_table",
+  "poolbar_a",
+  "poolbar_b",
+  "poolbar_tender",
+  "post_back",
+  "post_court",
+  "post_gate",
+  "post_gatehouse",
+  "post_gen",
+  "post_lawn_e",
+  "post_pool",
+  "post_service",
+  "post_terrace_e",
+  "post_terrace_w",
+  "sec_monitor_a",
+  "sec_monitor_b",
+  "smoke_garage",
+  "staff_table_a",
+  "staff_table_b",
+  "study_desk",
+  "terrace_table_a",
+  "terrace_table_b",
+  "terrace_table_c",
+  "ulounge_sofa",
+  "van_rest"
+ ],
+ "interiores_biblioteca": [],
+ "notas": "El mapa NO conoce misiones: personajes, rutinas, horarios, objetivos y eventos viven en data/blackveil/contracts.json."
+}

@@ -885,3 +885,6 @@ Por orden del dueño (usar los 60 trabajos de este repositorio para el experimen
 de la escena (`pruebas/objx_render/scripts`) se copiaron desde `Operaci-n-Nexus-1/experimentos/objetivo_x/blender/scripts` (esa es la fuente). El flujo no
 toca ninguna producción de este repositorio: construye la escena (determinista, ~5 s), renderiza 60 trabajos (14 capas/niveles; los grandes en mosaicos
 con margen), los une y publica el artefacto `objx-final`. Sin videos ni .blend en Git (regla 5): sólo scripts y dos JSON chicos.
+
+## 2026-12-06 · Render de mapa prerenderizado (Operación Nexus 1 · mansión)
+Nuevo flujo `render_mapa.yml` + `pruebas/mapas_render/` (scripts, fuente de la mansión: GLB por Git LFS, manifiesto y plan de trabajos). Primer pedido: cámara op1, variantes noche y atardecer, 4 niveles (151 mosaicos de 1024², 192 muestras, hasta 60 máquinas). No toca producciones ni el flujo de «A la deriva».

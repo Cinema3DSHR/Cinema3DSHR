@@ -1,0 +1,167 @@
+name: "Render de mapa prerenderizado (mosaicos, hasta 60 trabajos en paralelo)"
+
+# Renderiza con Blender 4.2.3 (Cycles CPU) los mosaicos de un MAPA de Operaci-n-Nexus-1 (mansión, polígonos…): la escena se arma desde el GLB que exportó
+# Godot (única fuente de verdad), cada trabajo = un LOTE de mosaicos (repartir.py: costo parejo, ningún mosaico en dos lotes) y al final se verifica
+# que estén todos (verificar.py). Sin videos ni .blend en Git: el GLB viaja por Git LFS (sólo puntero en el historial; regla 5) y el resultado sale como artefacto.
+# Lanzar: workflow_dispatch (rama por defecto) o subir pruebas/mapas_render/pedido.json a una rama ccr-* (push).
+on:
+  workflow_dispatch:
+    inputs:
+      fuente: {description: "Carpeta pruebas/mapas_render/fuente/<x> con mansion.glb (LFS), mapa.json, trabajos.json, luces.json, layout.json", required: true, default: "mansion"}
+      filtro: {description: "Sólo trabajos cuyo id contenga esto (vacío = todos). Ej.: .noche.L0.", required: false, default: ""}
+      muestras: {description: "Muestras de Cycles por mosaico", required: false, default: "192"}
+      lotes_max: {description: "Máximo de máquinas en paralelo", required: false, default: "60"}
+  push:
+    branches: ["ccr-*"]
+    paths: ["pruebas/mapas_render/pedido.json"]
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: "4.2.3"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+      fuente: ${{ steps.p.outputs.fuente }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      mapa: ${{ steps.p.outputs.mapa }}
+      total: ${{ steps.p.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_FUENTE: ${{ inputs.fuente }}
+          IN_FILTRO: ${{ inputs.filtro }}
+          IN_MUESTRAS: ${{ inputs.muestras }}
+          IN_LOTES: ${{ inputs.lotes_max }}
+        run: |
+          set -e
+          if [ "${{ github.event_name }}" = "push" ]; then
+            FUENTE=$(jq -r .fuente pruebas/mapas_render/pedido.json); FILTRO=$(jq -r .filtro pruebas/mapas_render/pedido.json)
+            MUESTRAS=$(jq -r .muestras pruebas/mapas_render/pedido.json); LOTES=$(jq -r .lotes_max pruebas/mapas_render/pedido.json)
+          else
+            FUENTE="$IN_FUENTE"; FILTRO="$IN_FILTRO"; MUESTRAS="${IN_MUESTRAS:-192}"; LOTES="${IN_LOTES:-60}"
+          fi
+          mkdir -p fuente
+          cp pruebas/mapas_render/fuente/"$FUENTE"/* fuente/
+          MAPA=$(jq -r .id fuente/mapa.json)
+          # integridad: el GLB de la Release debe ser el que declara el manifiesto
+          SHA=$(sha256sum fuente/$MAPA.glb | cut -d' ' -f1); ESP=$(jq -r .fuente.glb_sha256 fuente/mapa.json)
+          [ "$SHA" = "$ESP" ] || { echo "::error::el GLB ($SHA) no es el del manifiesto ($ESP)"; exit 1; }
+          MATRIZ=$(python3 pruebas/mapas_render/scripts/repartir.py fuente/trabajos.json --max "$LOTES" --filtro "$FILTRO" --matriz)
+          TOTAL=$(jq -r .total fuente/trabajos.json)
+          echo "matriz=$MATRIZ" >> "$GITHUB_OUTPUT"; echo "fuente=$FUENTE" >> "$GITHUB_OUTPUT"
+          echo "muestras=$MUESTRAS" >> "$GITHUB_OUTPUT"; echo "mapa=$MAPA" >> "$GITHUB_OUTPUT"; echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
+          echo "### Plan: $(echo "$MATRIZ" | jq length) lotes de render (fuente $FUENTE, $MUESTRAS muestras, filtro «$FILTRO»)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuente-mapa
+          path: fuente
+          compression-level: 0
+          retention-days: 14
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        lote: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          if [ ! -x "$HOME/blender/blender" ]; then
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              for URL in "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"; do
+                curl -sSL --retry 3 -o /tmp/b.tar.xz "$URL" && xz -t /tmp/b.tar.xz 2>/dev/null && ok=1 && break
+              done
+              [ $ok = 1 ] && break
+              sleep $((RANDOM % 20 + 10))
+            done
+            [ $ok = 1 ] || { echo "::error::no se pudo bajar Blender"; exit 1; }
+            tar -xJ -C "$HOME" -f /tmp/b.tar.xz
+            mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
+          fi
+          "$HOME/blender/blender" --version | head -1
+      - uses: actions/download-artifact@v4
+        with:
+          name: fuente-mapa
+          path: mapa/fuente
+      - name: Fuente del mapa (${{ needs.plan.outputs.fuente }})
+        run: |
+          set -e
+          mv mapa/fuente/mapa.json mapa/mapa.json; mv mapa/fuente/trabajos.json mapa/trabajos.json
+      - name: Renderizar el lote ${{ matrix.lote.lote }} (${{ matrix.lote.n }} mosaicos)
+        run: |
+          set -e
+          B="$HOME/blender/blender"; S=pruebas/mapas_render/scripts
+          mkdir -p out escenas
+          for ID in ${{ matrix.lote.jobs }}; do
+            VAR=$(echo "$ID" | cut -d. -f3); CAM=$(echo "$ID" | cut -d. -f2)
+            if [ ! -f "escenas/$CAM-$VAR.blend" ]; then
+              "$B" -b -P $S/armar_escena.py -- mapa/mapa.json "$CAM" "$VAR" "escenas/$CAM-$VAR.blend" ${{ needs.plan.outputs.muestras }} 2>&1 | grep -E "MATERIALES|ESCENA LISTA|Error|Traceback"
+            fi
+            ARCH=$(jq -r --arg id "$ID" '.trabajos[]|select(.id==$id)|.archivo' mapa/trabajos.json)
+            mkdir -p "out/$(dirname "$ARCH")"
+            "$B" -b "escenas/$CAM-$VAR.blend" -P $S/render_trabajo.py -- mapa/trabajos.json "$ID" "out/$ARCH" ${{ needs.plan.outputs.muestras }} 2>&1 | grep -E "^TESELA|ERROR|Traceback" || { echo "::error::falló $ID"; exit 1; }
+          done
+          find out -name '*.png' | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teselas-${{ matrix.lote.lote }}
+          path: out
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  montaje:
+    needs: [plan, render]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: teselas-*
+          path: teselas
+          merge-multiple: true
+      - name: Verificar contra el plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_FILTRO: ${{ inputs.filtro }}
+        run: |
+          cp pruebas/mapas_render/fuente/"${{ needs.plan.outputs.fuente }}"/trabajos.json .
+          # el filtro del pedido deja fuera trabajos a propósito: verificar sólo los que se pidieron
+          FILTRO="${IN_FILTRO}"
+          if [ "${{ github.event_name }}" = "push" ]; then FILTRO=$(jq -r .filtro pruebas/mapas_render/pedido.json); fi
+          jq --arg f "$FILTRO" '.trabajos |= map(select(.id|contains($f))) | .total = (.trabajos|length)' trabajos.json > plan_pedido.json
+          python3 pruebas/mapas_render/scripts/verificar.py plan_pedido.json teselas --salida teselas/estado.json | tee resumen.txt || true
+          { echo "### Verificación"; echo '```'; cat resumen.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          python3 pruebas/mapas_render/scripts/verificar.py plan_pedido.json teselas --salida teselas/estado.json >/dev/null
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: mapa-${{ needs.plan.outputs.mapa }}-teselas
+          path: teselas
+          compression-level: 0
+          retention-days: 30
