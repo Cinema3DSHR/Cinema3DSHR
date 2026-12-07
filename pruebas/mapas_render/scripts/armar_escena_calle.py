@@ -89,18 +89,196 @@ def es_transparente(mat):
     return False
 
 
-reemplazados = {"pbr": 0, "vidrio": 0, "conservado": 0}
+# ------------------------------------------------------------------ materiales realistas de calle en ruinas (procedurales, coordenadas de MUNDO: triplanar por normal)
+import random as _rnd
+
+def _n(nt, tipo, **kw):
+    n = nt.nodes.new(tipo)
+    for k, v in kw.items():
+        if k.startswith("i_"):
+            n.inputs[k[2:].replace("_", " ")].default_value = v
+        else:
+            setattr(n, k, v)
+    return n
+
+
+def _mat(nt, a, b, op, clamp=False):
+    n = nt.nodes.new("ShaderNodeMath"); n.operation = op; n.use_clamp = clamp
+    for i, v in enumerate((a, b)):
+        if v is None: continue
+        if hasattr(v, "node"): nt.links.new(v, n.inputs[i])
+        else: n.inputs[i].default_value = v
+    return n.outputs[0]
+
+
+def material_calle(mat, kind, hexcol):
+    """kind: brick, plaster, concrete, dirt, soot, rust, dark, rubble. Rugosidad, grietas, desgaste, manchas y relieve por bump."""
+    mat.use_nodes = True
+    nt = mat.node_tree; nt.nodes.clear()
+    L = nt.links.new
+    out = _n(nt, "ShaderNodeOutputMaterial"); bsdf = _n(nt, "ShaderNodeBsdfPrincipled")
+    geo = _n(nt, "ShaderNodeNewGeometry")
+    sep = _n(nt, "ShaderNodeSeparateXYZ"); L(geo.outputs["Position"], sep.inputs[0])
+    sn = _n(nt, "ShaderNodeSeparateXYZ"); L(geo.outputs["Normal"], sn.inputs[0])
+    # proyección según la cara: paredes E/O -> (z,y); paredes N/S -> (x,y); suelo/techo -> (x,z)
+    ax_ = _n(nt, "ShaderNodeMath", operation="ABSOLUTE"); L(sn.outputs[0], ax_.inputs[0])
+    ay_ = _n(nt, "ShaderNodeMath", operation="ABSOLUTE"); L(sn.outputs[1], ay_.inputs[0])
+    wx = _mat(nt, ax_.outputs[0], 0.6, "GREATER_THAN"); wy = _mat(nt, ay_.outputs[0], 0.6, "GREATER_THAN")
+    xy = _n(nt, "ShaderNodeCombineXYZ"); L(sep.outputs[0], xy.inputs[0]); L(sep.outputs[1], xy.inputs[1])
+    zy = _n(nt, "ShaderNodeCombineXYZ"); L(sep.outputs[2], zy.inputs[0]); L(sep.outputs[1], zy.inputs[1])
+    xz = _n(nt, "ShaderNodeCombineXYZ"); L(sep.outputs[0], xz.inputs[0]); L(sep.outputs[2], xz.inputs[1])
+    m1 = _n(nt, "ShaderNodeMix", data_type="VECTOR"); L(wx, m1.inputs[0]); L(xy.outputs[0], m1.inputs[4]); L(zy.outputs[0], m1.inputs[5])
+    m2 = _n(nt, "ShaderNodeMix", data_type="VECTOR"); L(wy, m2.inputs[0]); L(m1.outputs[1], m2.inputs[4]); L(xz.outputs[0], m2.inputs[5])
+    P2 = m2.outputs[1]                       # coordenadas 2D del plano de la cara
+    pos = geo.outputs["Position"]
+
+    def ruido(esc, det=6, rug=0.55, vec=None):
+        r = _n(nt, "ShaderNodeTexNoise", noise_dimensions="3D", i_Scale=esc, i_Detail=det, i_Roughness=rug)
+        L(vec or pos, r.inputs["Vector"]); return r.outputs["Fac"]
+
+    def rampa(fac, a, b, pa=0.0, pb=1.0):
+        r = _n(nt, "ShaderNodeValToRGB"); r.color_ramp.elements[0].position = pa; r.color_ramp.elements[1].position = pb
+        r.color_ramp.elements[0].color = a; r.color_ramp.elements[1].color = b; L(fac, r.inputs[0]); return r.outputs[0]
+
+    def mascara(fac, lo, hi):
+        r = _n(nt, "ShaderNodeMapRange", clamp=True, i_From_Min=lo, i_From_Max=hi); L(fac, r.inputs[0]); return r.outputs[0]
+
+    def mezcla(f, a, b):
+        m = _n(nt, "ShaderNodeMix", data_type="RGBA"); L(f, m.inputs[0]); L(a, m.inputs[6]) if hasattr(a, "node") else None
+        if not hasattr(a, "node"): m.inputs[6].default_value = a
+        if hasattr(b, "node"): L(b, m.inputs[7])
+        else: m.inputs[7].default_value = b
+        return m.outputs[2]
+
+    def grietas(esc, ancho):
+        v = _n(nt, "ShaderNodeTexVoronoi", voronoi_dimensions="3D", feature="DISTANCE_TO_EDGE", i_Scale=esc, i_Randomness=1.0)
+        w = _n(nt, "ShaderNodeTexNoise", noise_dimensions="3D", i_Scale=esc * 2.2, i_Detail=3)
+        L(pos, w.inputs["Vector"])
+        mv = _n(nt, "ShaderNodeVectorMath", operation="ADD"); L(pos, mv.inputs[0])
+        sc = _n(nt, "ShaderNodeVectorMath", operation="SCALE", i_Scale=0.35); L(w.outputs["Color"], sc.inputs[0]); L(sc.outputs[0], mv.inputs[1])
+        L(mv.outputs[0], v.inputs["Vector"])
+        r = _n(nt, "ShaderNodeMapRange", clamp=True, i_From_Min=0.0, i_From_Max=ancho, i_To_Min=1.0, i_To_Max=0.0); L(v.outputs["Distance"], r.inputs[0])
+        return r.outputs[0]                  # 1 = dentro de la grieta
+
+    def srgb(h): return hex_a_color(h)
+    rug_v = 0.9; met = 0.0; rug_link = None
+    if kind == "brick":
+        b = _n(nt, "ShaderNodeTexBrick", i_Scale=1.0, i_Mortar_Size=0.012, i_Mortar_Smooth=0.1, i_Bias=0.0, i_Brick_Width=0.24, i_Row_Height=0.075,
+               i_Color1=(0.34, 0.12, 0.07, 1), i_Color2=(0.22, 0.08, 0.05, 1), i_Mortar=(0.42, 0.40, 0.36, 1))
+        b.offset = 0.5; b.offset_frequency = 2; L(P2, b.inputs["Vector"])
+        var = ruido(9.0, 5)
+        col = mezcla(mascara(var, 0.35, 0.75), b.outputs["Color"], (0.16, 0.06, 0.04, 1))   # ladrillos más quemados / sucios
+        hollin = mascara(ruido(1.6, 5), 0.45, 0.8)
+        col = mezcla(_mat(nt, hollin, 0.7, "MULTIPLY"), col, (0.04, 0.035, 0.03, 1))
+        cr = grietas(0.9, 0.035); col = mezcla(cr, col, (0.015, 0.012, 0.01, 1))
+        h = _mat(nt, b.outputs["Fac"], ruido(40.0, 8), "ADD")
+        bump_h = _mat(nt, h, cr, "SUBTRACT"); rug_v = 0.92
+    elif kind in ("plaster", "white"):
+        base = srgb(hexcol)
+        v = ruido(3.0, 6); col = mezcla(mascara(v, 0.3, 0.7), tuple(c * 0.78 for c in base[:3]) + (1,), tuple(min(1, c * 1.08) for c in base[:3]) + (1,))
+        # desprendimientos: el revoque cae y deja ver el ladrillo
+        b = _n(nt, "ShaderNodeTexBrick", i_Scale=1.0, i_Mortar_Size=0.012, i_Brick_Width=0.24, i_Row_Height=0.075, i_Color1=(0.30, 0.11, 0.07, 1), i_Color2=(0.2, 0.07, 0.05, 1), i_Mortar=(0.4, 0.38, 0.34, 1))
+        b.offset = 0.5; b.offset_frequency = 2; L(P2, b.inputs["Vector"])
+        caida = mascara(_mat(nt, ruido(1.3, 5), ruido(7.0, 4), "ADD"), 1.0, 1.12)
+        col = mezcla(caida, col, b.outputs["Color"])
+        hum = mascara(ruido(0.9, 4), 0.5, 0.85)                        # manchas de humedad / hollín
+        col = mezcla(_mat(nt, hum, 0.8, "MULTIPLY"), col, (0.05, 0.045, 0.04, 1))
+        cr = grietas(1.1, 0.03); col = mezcla(cr, col, (0.02, 0.018, 0.016, 1))
+        bump_h = _mat(nt, _mat(nt, ruido(30.0, 8), _mat(nt, caida, -0.6, "MULTIPLY"), "ADD"), cr, "SUBTRACT"); rug_v = 0.95
+    elif kind == "concrete":
+        v = ruido(2.5, 7); col = rampa(v, (0.28, 0.28, 0.27, 1), (0.52, 0.51, 0.49, 1), 0.3, 0.7)
+        hum = mascara(ruido(0.8, 5), 0.5, 0.8); col = mezcla(_mat(nt, hum, 0.7, "MULTIPLY"), col, (0.06, 0.055, 0.05, 1))
+        cr = grietas(0.8, 0.03); col = mezcla(cr, col, (0.02, 0.02, 0.02, 1))
+        herr = mascara(ruido(5.0, 3), 0.62, 0.7); col = mezcla(_mat(nt, herr, 0.5, "MULTIPLY"), col, (0.24, 0.1, 0.05, 1))   # armadura oxidada
+        bump_h = _mat(nt, ruido(25.0, 9), cr, "SUBTRACT"); rug_v = 0.97
+    elif kind == "dirt":
+        v = ruido(1.2, 7); col = rampa(v, (0.16, 0.12, 0.085, 1), (0.30, 0.235, 0.17, 1), 0.3, 0.75)
+        seco = mascara(ruido(0.35, 4), 0.5, 0.65); col = mezcla(seco, col, (0.38, 0.31, 0.23, 1))        # polvo seco
+        # BARRO: manchones húmedos oscuros, charcos brillosos con reflejo y surcos de rueda/botas
+        zona = ruido(0.5, 4); barro = mascara(zona, 0.50, 0.62); charco = mascara(zona, 0.60, 0.64)
+        col = mezcla(_mat(nt, barro, 0.92, "MULTIPLY"), col, (0.055, 0.04, 0.028, 1))
+        col = mezcla(charco, col, (0.03, 0.026, 0.022, 1))
+        gr = _n(nt, "ShaderNodeTexVoronoi", voronoi_dimensions="3D", i_Scale=60.0, i_Randomness=1.0); L(pos, gr.inputs["Vector"])
+        piedras = mascara(gr.outputs["Distance"], 0.5, 0.2)
+        col = mezcla(_mat(nt, _mat(nt, piedras, mascara(ruido(3.0, 3), 0.5, 0.7), "MULTIPLY"), _mat(nt, barro, -1.0, "MULTIPLY", True), "SUBTRACT", True), col, (0.42, 0.40, 0.36, 1))   # grava (tapada por el barro)
+        cr = grietas(0.6, 0.03); col = mezcla(_mat(nt, _mat(nt, cr, 0.6, "MULTIPLY"), _mat(nt, barro, -1.0, "MULTIPLY", True), "SUBTRACT", True), col, (0.08, 0.06, 0.045, 1))
+        sur = _n(nt, "ShaderNodeTexWave", wave_type="BANDS", bands_direction="Y", i_Scale=0.9, i_Distortion=6.0, i_Detail=2); L(pos, sur.inputs["Vector"])
+        surcos = _mat(nt, sur.outputs["Fac"], barro, "MULTIPLY")
+        base_h = _mat(nt, ruido(45.0, 9), _mat(nt, piedras, _mat(nt, barro, -1.0, "MULTIPLY", True), "SUBTRACT", True), "ADD")
+        bump_h = _mat(nt, _mat(nt, base_h, _mat(nt, surcos, 0.6, "MULTIPLY"), "ADD"), _mat(nt, charco, 1.2, "MULTIPLY"), "SUBTRACT")
+        rug_link = _mat(nt, _mat(nt, 1.0, _mat(nt, barro, 0.35, "MULTIPLY"), "SUBTRACT"), _mat(nt, charco, 0.7, "MULTIPLY"), "SUBTRACT", True); rug_v = 1.0
+    elif kind == "rust":
+        v = ruido(6.0, 8); col = rampa(v, (0.15, 0.05, 0.02, 1), (0.45, 0.2, 0.08, 1), 0.3, 0.8); met = 0.5; rug_v = 0.75
+        bump_h = ruido(30.0, 6)
+    elif kind in ("soot", "dark"):
+        v = ruido(4.0, 6); col = rampa(v, (0.012, 0.011, 0.01, 1), (0.07, 0.065, 0.06, 1)); rug_v = 0.9
+        bump_h = ruido(28.0, 7)
+    else:                                         # rubble: bloques rotos de hormigón y ladrillo
+        vr = _n(nt, "ShaderNodeTexVoronoi", voronoi_dimensions="3D", i_Scale=4.0, i_Randomness=1.0); L(pos, vr.inputs["Vector"])
+        ladr = mascara(ruido(2.0, 2), 0.45, 0.55)
+        col = mezcla(ladr, rampa(vr.outputs["Distance"], (0.25, 0.24, 0.22, 1), (0.50, 0.48, 0.44, 1)), (0.30, 0.1, 0.06, 1))
+        cr = grietas(2.5, 0.05); col = mezcla(cr, col, (0.02, 0.02, 0.02, 1))
+        bump_h = _mat(nt, ruido(22.0, 8), vr.outputs["Distance"], "ADD"); rug_v = 0.95
+    L(col, bsdf.inputs["Base Color"])
+    bp = _n(nt, "ShaderNodeBump", i_Strength=0.35 if kind != "dirt" else 0.6, i_Distance=0.05); L(bump_h, bp.inputs["Height"]); L(bp.outputs[0], bsdf.inputs["Normal"])
+    bsdf.inputs["Roughness"].default_value = rug_v; bsdf.inputs["Metallic"].default_value = met
+    if rug_link is not None: L(rug_link, bsdf.inputs["Roughness"])
+    L(bsdf.outputs[0], out.inputs[0])
+
+
+def esparcir_suelo(sc):
+    """Piedras y ladrillos rotos sobre la calzada y las veredas. Semilla fija: todos los lotes del render arman exactamente lo mismo."""
+    import bmesh
+    R = _rnd.Random(20261207)
+    def pieza(bm, c, s, rot, tipo):
+        if tipo == "ladrillo":                      # ladrillo entero o partido, algo torcido
+            sx, sy, sz = s * 0.24, s * 0.115, s * R.choice((0.075, 0.075, 0.075, 0.04))
+            g = bmesh.ops.create_cube(bm, size=1.0)
+        else:                                       # piedra: icosaedro deformado
+            sx, sy, sz = s * R.uniform(0.7, 1.3), s * R.uniform(0.7, 1.3), s * R.uniform(0.45, 0.8)
+            g = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.5)
+        vs = g["verts"]
+        for v in vs:
+            v.co.x *= sx; v.co.y *= sy; v.co.z *= sz
+            if tipo != "ladrillo":
+                v.co += mathutils.Vector((R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(-1, 1))) * s * 0.08
+        M = mathutils.Matrix.Translation(c) @ mathutils.Euler((R.uniform(-0.25, 0.25), R.uniform(-0.25, 0.25), rot)).to_matrix().to_4x4()
+        bmesh.ops.transform(bm, matrix=M, verts=vs)
+    def punto():
+        r = R.random()
+        if r < 0.55:   x = R.uniform(-10.6, 10.6)          # calzada
+        elif r < 0.8:  x = R.choice((-1, 1)) * R.uniform(10.6, 14.9)   # veredas
+        else:          x = R.gauss(0, 3.0)                  # más denso en el eje
+        z = R.uniform(-618.0, -92.0)
+        y = 0.03 if abs(x) < 11.0 else 0.2
+        return x, z, y
+    objs = []
+    for nombre, tipo, n, rango, hexc in (("ladrillos_rotos", "ladrillo", 9000, (0.5, 1.6), "stone_8a5040"), ("piedras", "piedra", 9000, (0.06, 0.38), "stone_7c7468")):
+        bm = bmesh.new()
+        for _ in range(n):
+            x, z, y = punto()
+            s = R.uniform(*rango) if tipo == "piedra" else R.uniform(*rango)
+            if tipo == "piedra" and R.random() < 0.04: s *= 2.2            # alguna piedra grande
+            pieza(bm, mathutils.Vector((x, -z, y + (s * 0.1 if tipo == "piedra" else 0.03))), s, R.uniform(0, 6.283), tipo)   # Blender: (x, -z, y) -> y=-z; altura = z
+        me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free()
+        ob = bpy.data.objects.new(nombre, me); sc.collection.objects.link(ob)
+        mt = bpy.data.materials.new(nombre); material_calle(mt, "brick" if tipo == "ladrillo" else "rubble", None); me.materials.append(mt)
+        objs.append(ob)
+
+reemplazados = {"calle": 0, "vidrio": 0, "conservado": 0}
+TIPO = {"concrete": "concrete", "stone_8a5040": "brick", "stone_7c7468": "rubble", "stone_5e5040": "dirt", "paint_262320": "soot", "paint_1c1a18": "dark", "sheet_7a4526": "rust",
+        "plaster_9a8b73": "plaster", "plaster_c9c6bd": "plaster"}
 for mat in bpy.data.materials:
     nombre = mat.name.split(".")[0]
-    pref, _, col = nombre.partition("_")
-    if pref in PRESETS and (pref in ("concrete", "metal", "asphalt") or len(col) == 6):
-        material_pbr(mat, pref, col if len(col) == 6 else None)
-        reemplazados["pbr"] += 1
-    elif es_transparente(mat):
+    if nombre in TIPO:
+        material_calle(mat, TIPO[nombre], nombre.partition("_")[2] or None)
+        reemplazados["calle"] += 1
+    elif es_transparente(mat) or nombre == "glass":
         material_vidrio(mat)
         reemplazados["vidrio"] += 1
     else:
         reemplazados["conservado"] += 1
+esparcir_suelo(sc)
 print("MATERIALES", reemplazados)
 
 # ------------------------------------------------------------------ cielo y ambiente (atardecer: sol bajo desde el oeste, cielo cálido)
