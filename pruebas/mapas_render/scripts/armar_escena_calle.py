@@ -120,15 +120,15 @@ def material_calle(mat, kind, hexcol, tinte=None):
     geo = _n(nt, "ShaderNodeNewGeometry")
     sep = _n(nt, "ShaderNodeSeparateXYZ"); L(geo.outputs["Position"], sep.inputs[0])
     sn = _n(nt, "ShaderNodeSeparateXYZ"); L(geo.outputs["Normal"], sn.inputs[0])
-    # proyección según la cara: paredes E/O -> (z,y); paredes N/S -> (x,y); suelo/techo -> (x,z)
+    # Blender: X este, Y = -Z de Godot (a lo largo de la calle), Z arriba. Paredes E/O -> (Y,Z); paredes N/S -> (X,Z); suelo/techo -> (X,Y)
     ax_ = _n(nt, "ShaderNodeMath", operation="ABSOLUTE"); L(sn.outputs[0], ax_.inputs[0])
-    ay_ = _n(nt, "ShaderNodeMath", operation="ABSOLUTE"); L(sn.outputs[1], ay_.inputs[0])
+    ay_ = _n(nt, "ShaderNodeMath", operation="ABSOLUTE"); L(sn.outputs[2], ay_.inputs[0])
     wx = _mat(nt, ax_.outputs[0], 0.6, "GREATER_THAN"); wy = _mat(nt, ay_.outputs[0], 0.6, "GREATER_THAN")
     xy = _n(nt, "ShaderNodeCombineXYZ"); L(sep.outputs[0], xy.inputs[0]); L(sep.outputs[1], xy.inputs[1])
-    zy = _n(nt, "ShaderNodeCombineXYZ"); L(sep.outputs[2], zy.inputs[0]); L(sep.outputs[1], zy.inputs[1])
+    zy = _n(nt, "ShaderNodeCombineXYZ"); L(sep.outputs[1], zy.inputs[0]); L(sep.outputs[2], zy.inputs[1])   # (Y,Z): paredes E/O
     xz = _n(nt, "ShaderNodeCombineXYZ"); L(sep.outputs[0], xz.inputs[0]); L(sep.outputs[2], xz.inputs[1])
-    m1 = _n(nt, "ShaderNodeMix", data_type="VECTOR"); L(wx, m1.inputs[0]); L(xy.outputs[0], m1.inputs[4]); L(zy.outputs[0], m1.inputs[5])
-    m2 = _n(nt, "ShaderNodeMix", data_type="VECTOR"); L(wy, m2.inputs[0]); L(m1.outputs[1], m2.inputs[4]); L(xz.outputs[0], m2.inputs[5])
+    m1 = _n(nt, "ShaderNodeMix", data_type="VECTOR"); L(wx, m1.inputs[0]); L(xz.outputs[0], m1.inputs[4]); L(zy.outputs[0], m1.inputs[5])
+    m2 = _n(nt, "ShaderNodeMix", data_type="VECTOR"); L(wy, m2.inputs[0]); L(m1.outputs[1], m2.inputs[4]); L(xy.outputs[0], m2.inputs[5])
     P2 = m2.outputs[1]                       # coordenadas 2D del plano de la cara
     pos = geo.outputs["Position"]
 
@@ -199,7 +199,7 @@ def material_calle(mat, kind, hexcol, tinte=None):
         pos = wp.outputs[0]
         macro = ruido(0.05, 3); medio = ruido(0.6, 6); grano = ruido(9.0, 8); fino = ruido(80.0, 4)
         arcilla = rampa(macro, (0.30, 0.17, 0.09, 1), (0.47, 0.34, 0.21, 1), 0.25, 0.75)      # arcilla rojiza ↔ limo claro
-        seca = (0.52, 0.42, 0.30, 1); oscura = (0.14, 0.09, 0.055, 1)
+        seca = (0.52, 0.42, 0.30, 1); oscura = (0.27, 0.18, 0.105, 1)
         col = mezcla(mascara(medio, 0.30, 0.70), arcilla, oscura)
         col = mezcla(mascara(_mat(nt, medio, macro, "MULTIPLY"), 0.38, 0.62), col, seca)        # costras de polvo seco
         col = mezcla(_mat(nt, mascara(grano, 0.35, 0.65), 0.35, "MULTIPLY"), col, (0.60, 0.50, 0.38, 1))   # arena clara en el grano
@@ -208,7 +208,18 @@ def material_calle(mat, kind, hexcol, tinte=None):
         col = mezcla(_mat(nt, mascara(fino, 0.55, 0.75), 0.4, "MULTIPLY"), col, (0.10, 0.07, 0.05, 1))          # motas de materia oscura
         v = grano
         # BARRO: manchones húmedos oscuros, charcos brillosos con reflejo y surcos de rueda/botas
-        zona = ruido(0.45, 4); barro = mascara(zona, 0.40, 0.52); charco = mascara(zona, 0.52, 0.56)
+        # huellas de ruedas: 6 surcos paralelos a la calle, ondulados, a tramos (se cortan y reaparecen); charquitos sólo dentro de los surcos
+        zs = _n(nt, "ShaderNodeMath", operation="SINE"); zm = _n(nt, "ShaderNodeMath", operation="MULTIPLY"); zm.inputs[1].default_value = 0.17; L(sep.outputs[1], zm.inputs[0]); L(zm.outputs[0], zs.inputs[0])
+        ond = _mat(nt, zs.outputs[0], 0.45, "MULTIPLY"); desv = _mat(nt, ruido(0.12, 2, vec=pos), 1.6, "MULTIPLY")
+        xo = _mat(nt, _mat(nt, sep.outputs[0], ond, "ADD"), desv, "ADD")
+        huella = None
+        for cx in (-5.0, -3.2, -0.9, 0.9, 3.2, 5.0):
+            d = _mat(nt, _mat(nt, xo, cx, "SUBTRACT"), None, "ABSOLUTE")
+            m = _n(nt, "ShaderNodeMapRange", clamp=True, i_From_Min=0.10, i_From_Max=0.34, i_To_Min=1.0, i_To_Max=0.0); L(d, m.inputs[0])
+            huella = m.outputs[0] if huella is None else _mat(nt, huella, m.outputs[0], "MAXIMUM")
+        tramo = mascara(ruido(0.09, 3, vec=geo.outputs["Position"]), 0.42, 0.55)
+        barro = _mat(nt, huella, tramo, "MULTIPLY")
+        charco = _mat(nt, mascara(barro, 0.7, 0.95), mascara(ruido(0.35, 3, vec=geo.outputs["Position"]), 0.58, 0.64), "MULTIPLY")
         col = mezcla(_mat(nt, barro, 0.95, "MULTIPLY"), col, (0.075, 0.048, 0.027, 1))
         col = mezcla(charco, col, (0.035, 0.027, 0.02, 1))
         gr = _n(nt, "ShaderNodeTexVoronoi", voronoi_dimensions="3D", i_Scale=60.0, i_Randomness=1.0); L(pos, gr.inputs["Vector"])
