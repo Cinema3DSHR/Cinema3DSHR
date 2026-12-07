@@ -888,3 +888,6 @@ con margen), los une y publica el artefacto `objx-final`. Sin videos ni .blend e
 
 ## 2026-12-06 · Render de mapa prerenderizado (Operación Nexus 1 · mansión)
 Nuevo flujo `render_mapa.yml` + `pruebas/mapas_render/` (scripts, fuente de la mansión: GLB por Git LFS, manifiesto y plan de trabajos). Primer pedido: cámara op1, variantes noche y atardecer, 4 niveles (151 mosaicos de 1024², 192 muestras, hasta 60 máquinas). No toca producciones ni el flujo de «A la deriva».
+
+## 07/12/2026 — Render de «CALLE EN RUINAS» (Operación Nexus)
+`pruebas/mapas_render/fuente/calle_ruinas/` (GLB por LFS, `mapa.json`, `trabajos.json`) + `scripts/armar_escena_calle.py` (armador propio: sin mansión; el flujo lo elige con el campo `armador` del manifiesto, por defecto `armar_escena.py`). Cámara `ruinas1`, variante atardecer, 4 niveles (101 mosaicos de 1024², hasta 60 máquinas). Primera tanda: sólo L0 para revisar la luz antes de gastar el resto. No toca producciones.

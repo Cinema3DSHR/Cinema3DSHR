@@ -1,2 +1,1 @@
-{"_doc": "Pedido de render. El flujo render_mapa.yml lo lee cuando se sube este archivo a una rama ccr-* (o a mano con workflow_dispatch).",
- "mapa": "mansion", "fuente": "mansion", "filtro": ".op1.", "muestras": 192, "lotes_max": 60}
+{"_doc": "Pedido de render. El flujo render_mapa.yml lo lee cuando se sube este archivo a una rama ccr-* (o a mano con workflow_dispatch).", "mapa": "calle_ruinas", "fuente": "calle_ruinas", "filtro": ".L0.", "muestras": 192, "lotes_max": 60}

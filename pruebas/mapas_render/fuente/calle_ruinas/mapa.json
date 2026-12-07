@@ -1,0 +1,159 @@
+{
+ "formato": "nexus.mapa/1",
+ "id": "calle_ruinas",
+ "nombre": "CALLE EN RUINAS",
+ "version": 1,
+ "armador": "armar_escena_calle.py",
+ "unidades": "metros; Godot: X este, Y arriba, Z sur; yaw 0 mira a -Z",
+ "fuente": {
+  "geometria_godot": "game/maps/calle_ruinas.json (tools/mapas/calle_generar.py)",
+  "glb": "mapas/calle_ruinas/fuente/calle_ruinas.glb",
+  "glb_sha256": "86e1d42a2b8c0bf9c9118dc8b9aa2ce09eba69f5f59519e224d9b13009d190ea",
+  "exportador": "tools/mapas/calle_exportar_glb.py",
+  "excluye": [
+   "puesto",
+   "npc"
+  ]
+ },
+ "teselas": {
+  "lado_px": 1024,
+  "margen_render_px": 48,
+  "formato_fuente": "png",
+  "ventana_carga": [
+   3,
+   3
+  ],
+  "reserva": 3
+ },
+ "variantes": [
+  {
+   "id": "atardecer",
+   "descripcion": "Atardecer, sol bajo desde el oeste",
+   "reloj": "18:40"
+  }
+ ],
+ "camaras": [
+  {
+   "id": "ruinas1",
+   "nombre": "PUESTO SUR",
+   "puntos_control": [
+    {
+     "id": "encuentro",
+     "mundo": [
+      0.0,
+      0.0,
+      -452.0
+     ],
+     "uv": [
+      0.5,
+      0.494941
+     ],
+     "profundidad_m": 443.449
+    },
+    {
+     "id": "calle_fondo",
+     "mundo": [
+      0.0,
+      0.0,
+      -620.0
+     ],
+     "uv": [
+      0.5,
+      0.473732
+     ],
+     "profundidad_m": 611.255
+    },
+    {
+     "id": "calle_300",
+     "mundo": [
+      0.0,
+      0.0,
+      -300.0
+     ],
+     "uv": [
+      0.5,
+      0.535161
+     ],
+     "profundidad_m": 291.625
+    }
+   ],
+   "camara": {
+    "pos": [
+     0.0,
+     20.0,
+     -9.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -2.7544,
+    "hfov_deg": 66.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 32.58,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 3200,
+     "alto_px": 1440,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 1.65
+    },
+    {
+     "nivel": 1,
+     "ancho_px": 6400,
+     "alto_px": 2880,
+     "region": "corredor",
+     "rect_norm": [
+      0.10477,
+      0.0,
+      0.89523,
+      0.84615
+     ],
+     "aumento_desde": 1.65,
+     "aumento_hasta": 3.3
+    },
+    {
+     "nivel": 2,
+     "ancho_px": 12800,
+     "alto_px": 5760,
+     "region": "corredor",
+     "rect_norm": [
+      0.10477,
+      0.0,
+      0.89523,
+      0.84615
+     ],
+     "aumento_desde": 3.3,
+     "aumento_hasta": 6.6
+    },
+    {
+     "nivel": 3,
+     "ancho_px": 25600,
+     "alto_px": 11520,
+     "region": "tramo_lejano",
+     "rect_norm": [
+      0.41034,
+      0.31907,
+      0.58966,
+      0.54516
+     ],
+     "aumento_desde": 6.6,
+     "aumento_hasta": 13.2
+    }
+   ],
+   "aumento_max": 12.0,
+   "limites_mira": {
+    "yaw_rango_deg": 30.0,
+    "pitch_min": -20.0,
+    "pitch_max": 8.0
+   }
+  }
+ ],
+ "notas": "El mapa no conoce misiones (contracts.json). Interiores de ventanas: PNG de baja resolución en game/maps/calle_ruinas_tex."
+}

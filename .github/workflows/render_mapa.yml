@@ -118,7 +118,7 @@ jobs:
           for ID in ${{ matrix.lote.jobs }}; do
             VAR=$(echo "$ID" | cut -d. -f3); CAM=$(echo "$ID" | cut -d. -f2)
             if [ ! -f "escenas/$CAM-$VAR.blend" ]; then
-              "$B" -b -P $S/armar_escena.py -- mapa/mapa.json "$CAM" "$VAR" "escenas/$CAM-$VAR.blend" ${{ needs.plan.outputs.muestras }} 2>&1 | grep -E "MATERIALES|ESCENA LISTA|Error|Traceback"
+              "$B" -b -P $S/$(jq -r '.armador // "armar_escena.py"' mapa/mapa.json) -- mapa/mapa.json "$CAM" "$VAR" "escenas/$CAM-$VAR.blend" ${{ needs.plan.outputs.muestras }} 2>&1 | grep -E "MATERIALES|ESCENA LISTA|Error|Traceback"
             fi
             ARCH=$(jq -r --arg id "$ID" '.trabajos[]|select(.id==$id)|.archivo' mapa/trabajos.json)
             mkdir -p "out/$(dirname "$ARCH")"
