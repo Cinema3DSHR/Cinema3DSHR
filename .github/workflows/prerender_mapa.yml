@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
-        env: {PRUEBA: "${{ inputs.prueba }}", TAG: "${{ needs.plan.outputs.tag }}", MUESTRAS: "${{ inputs.muestras }}"}
+        env: {PRUEBA: "${{ inputs.prueba }}", TAG: "${{ inputs.tag }}", MUESTRAS: "${{ inputs.muestras }}"}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
