@@ -1,0 +1,214 @@
+{
+  "alto_piso": 4.5,
+  "ancho": 84.0,
+  "ascensor": {
+    "stops": [
+      0,
+      1
+    ],
+    "width": 2.4,
+    "x": 52.0
+  },
+  "azotea": {
+    "extraction": [
+      64.0,
+      "Nave de evacuación (llega a los 3 min)",
+      180.0
+    ],
+    "holes": [
+      [
+        75.55,
+        76.45
+      ]
+    ],
+    "y": 9.0
+  },
+  "escaleras": [
+    [
+      24.0,
+      30.6,
+      0
+    ]
+  ],
+  "escaleras_mano": [
+    [
+      8.0,
+      0.0,
+      4.5,
+      1.0
+    ],
+    [
+      78.0,
+      0.0,
+      4.5,
+      -1.0
+    ],
+    [
+      76.0,
+      4.5,
+      9.0,
+      -1.0
+    ]
+  ],
+  "losa": 0.3,
+  "mosaicos": {
+    "cols": 11,
+    "filas": 2,
+    "margen_px": 64,
+    "ppm": 247.5,
+    "prefijo": "aurora",
+    "rect": [
+      -2.0,
+      -3.0,
+      86.0,
+      13.4
+    ],
+    "tile_m": 8.27474747474747,
+    "tile_px": 2048
+  },
+  "nombre": "aurora",
+  "pisos": [
+    {
+      "huecos": [],
+      "id": 0,
+      "lamparas": [
+        6.0,
+        21.0,
+        37.0,
+        50.0,
+        66.0,
+        78.0
+      ],
+      "nombre": "P0 · Atrio y laboratorios",
+      "plataformas": [
+        [
+          8.8,
+          11.6,
+          1.0,
+          "consola"
+        ],
+        [
+          22.0,
+          25.0,
+          1.0,
+          "mesa de laboratorio"
+        ],
+        [
+          36.0,
+          38.8,
+          1.1,
+          "servidores"
+        ],
+        [
+          64.0,
+          67.2,
+          1.2,
+          "banco de robots"
+        ]
+      ],
+      "tabiques": [
+        [
+          16.0,
+          "door"
+        ],
+        [
+          32.0,
+          "door"
+        ],
+        [
+          44.0,
+          "door"
+        ],
+        [
+          60.0,
+          "door"
+        ],
+        [
+          72.0,
+          "duct"
+        ]
+      ],
+      "tag": "A0"
+    },
+    {
+      "huecos": [
+        [
+          7.55,
+          8.45
+        ],
+        [
+          50.75,
+          53.25
+        ],
+        [
+          27.3,
+          30.6
+        ],
+        [
+          75.55,
+          76.45
+        ],
+        [
+          77.55,
+          78.45
+        ]
+      ],
+      "id": 1,
+      "lamparas": [
+        6.0,
+        24.0,
+        41.0,
+        56.0,
+        72.0
+      ],
+      "nombre": "P1 · Mando y observatorio",
+      "plataformas": [
+        [
+          10.0,
+          13.0,
+          1.0,
+          "literas"
+        ],
+        [
+          22.0,
+          26.0,
+          1.1,
+          "mesa de mando"
+        ],
+        [
+          38.0,
+          41.0,
+          1.0,
+          "consola del observatorio"
+        ],
+        [
+          66.0,
+          70.0,
+          1.2,
+          "maceteros"
+        ]
+      ],
+      "tabiques": [
+        [
+          18.0,
+          "door"
+        ],
+        [
+          34.0,
+          "door"
+        ],
+        [
+          48.0,
+          "door"
+        ],
+        [
+          62.0,
+          "door"
+        ]
+      ],
+      "tag": "A1"
+    }
+  ],
+  "z_fondo": -1.25,
+  "z_frente": 0.7
+}
