@@ -7,6 +7,7 @@ import bpy, mathutils
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 MAPA, CAM_ID, VARIANTE, SALIDA = ARGS[:4]
+MARCO = "marco" in VARIANTE          # capa RGBA de la habitación/ventana del tirador (sólo se ve sin zoom)
 MUESTRAS = int(ARGS[4]) if len(ARGS) > 4 else 192
 RAIZ = os.path.dirname(os.path.abspath(MAPA))
 M = json.load(open(MAPA))
@@ -18,7 +19,7 @@ def g2b(p):                       # Godot (x, y, z) -> Blender (x, -z, y)
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=os.path.join(RAIZ, "fuente", M["id"] + ".glb"))
+bpy.ops.import_scene.gltf(filepath=os.path.join(RAIZ, "fuente", ("torre_marco" if MARCO else M["id"]) + ".glb"))
 sc = bpy.context.scene
 FUENTE = os.path.join(RAIZ, "fuente")
 
@@ -104,6 +105,39 @@ def textura_real(mat, nombre, escala_m=1.6, tinte=(1.0, 1.0, 1.0), rug_mult=1.0,
     nm = N(nt, "ShaderNodeNormalMap", i_Strength=fuerza_normal)
     nt.links.new(n.outputs["Color"], nm.inputs["Color"])
     nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+
+
+def vidrio_capa(mat):
+    """Vidrio para la capa RGBA: transparente (alfa 0) salvo el reflejo de Fresnel, para no tapar el escenario con el cielo refractado."""
+    nt, bsdf, out = base_nodes(mat)
+    nt.nodes.remove(bsdf)
+    tr = N(nt, "ShaderNodeBsdfTransparent"); gl = N(nt, "ShaderNodeBsdfGlossy", i_Roughness=0.03)
+    fr = N(nt, "ShaderNodeFresnel", i_IOR=1.5)
+    mx = N(nt, "ShaderNodeMixShader")
+    nt.links.new(fr.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(gl.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs[0])
+
+
+def follaje(mat):
+    """Hoja densa: verde con variación por objeto, relieve de celdas (hojas) y algo de translucidez (contraluz del sol bajo)."""
+    nt, bsdf, out = base_nodes(mat)
+    oi = N(nt, "ShaderNodeObjectInfo")
+    ramp = N(nt, "ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.035, 0.10, 0.02, 1); ramp.color_ramp.elements[1].color = (0.16, 0.24, 0.045, 1)
+    nt.links.new(oi.outputs["Random"], ramp.inputs[0])
+    vo = N(nt, "ShaderNodeTexVoronoi", voronoi_dimensions="3D", i_Scale=90.0)
+    geo = N(nt, "ShaderNodeNewGeometry")
+    nt.links.new(geo.outputs["Position"], vo.inputs["Vector"])
+    mc = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); mc.inputs[0].default_value = 0.6
+    nt.links.new(ramp.outputs[0], mc.inputs[6]); nt.links.new(vo.outputs["Distance"], mc.inputs[7])
+    nt.links.new(mc.outputs[2], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.55
+    bump = N(nt, "ShaderNodeBump", i_Strength=0.9, i_Distance=0.05)
+    nt.links.new(vo.outputs["Distance"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    tl = N(nt, "ShaderNodeBsdfTranslucent"); nt.links.new(mc.outputs[2], tl.inputs["Color"])
+    mx = N(nt, "ShaderNodeMixShader"); mx.inputs[0].default_value = 0.35
+    nt.links.new(bsdf.outputs[0], mx.inputs[1]); nt.links.new(tl.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs[0])
 
 
 def emision(mat, color, fuerza):
@@ -197,12 +231,16 @@ TIPOS = {
     "m_soil": lambda m: pbr(m, (0.07, 0.05, 0.03), 1.0, escala=60.0, relieve=0.6, var=0.5),
     "m_tarp": lambda m: pbr(m, (0.06, 0.08, 0.04), 0.9, escala=90.0, relieve=0.3, var=0.3),
     "m_sand": lambda m: pbr(m, (0.30, 0.25, 0.16), 0.95, escala=120.0, relieve=0.5, var=0.4),
+    "m_plaster": lambda m: textura_real(m, "hormigon", 1.2, tinte=(1.55, 1.5, 1.4), rug_mult=1.05, fuerza_normal=0.35),
+    "m_stone": lambda m: textura_real(m, "hormigon", 0.5, tinte=(1.05, 0.98, 0.88), rug_mult=0.95, fuerza_normal=1.2),
+    "m_frame": lambda m: pbr(m, (0.80, 0.79, 0.75), 0.38, escala=140.0, relieve=0.04, var=0.05, spec=0.5),
     "m_solar": solar,
     "m_led": lambda m: emision(m, (1.0, 0.90, 0.72), 70.0),
     "m_led_g": lambda m: emision(m, (0.2, 1.0, 0.4), 6.0),
     "m_led_r": lambda m: emision(m, (1.0, 0.1, 0.05), 40.0),
-    "m_glass": lambda m: vidrio(m),
+    "m_glass": (lambda m: vidrio_capa(m)) if MARCO else (lambda m: vidrio(m)),
     "m_glass_o": lambda m: vidrio(m, oscuro=True),
+    "m_follaje": lambda m: follaje(m),
     "m_citya": lambda m: ciudad(m, (0.20, 0.17, 0.14)),
     "m_cityb": lambda m: ciudad(m, (0.14, 0.15, 0.18)),
 }
@@ -246,7 +284,7 @@ def cargar_modelo(mid):
     return base, mn, mx
 
 
-props = json.load(open(os.path.join(FUENTE, "props.json"))) if os.path.exists(os.path.join(FUENTE, "props.json")) else []
+props = json.load(open(os.path.join(FUENTE, "props.json"))) if (os.path.exists(os.path.join(FUENTE, "props.json")) and not MARCO) else []
 modelos = {}
 for p in props:
     if p["m"] not in modelos:
@@ -267,6 +305,91 @@ for i, p in enumerate(props):
     ob.location = pos - rot @ ctr
     col.objects.link(ob)
 print("MUEBLES", len(props), "modelos", len(modelos))
+
+# ------------------------------------------------------------------ follaje denso de los árboles (copas de hojas sobre los modelos de la galería)
+if not MARCO:
+    import bmesh
+    mf = bpy.data.materials.new("m_follaje"); follaje(mf)
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    for v in bm.verts:                                  # copa irregular, no esfera perfecta
+        v.co *= 0.82 + 0.36 * (hash((round(v.co.x, 2), round(v.co.y, 2), round(v.co.z, 2))) % 100) / 100.0
+    malla_hoja = bpy.data.meshes.new("copa"); bm.to_mesh(malla_hoja); bm.free(); malla_hoja.materials.append(mf)
+    colf = bpy.data.collections.new("follaje"); sc.collection.children.link(colf)
+    nfol = 0
+    for p in props:
+        if not p["m"].startswith("tree_") or "palm" in p["m"] or "christmas" in p["m"]:
+            continue
+        h = p["h"]; rad = max(p["w"], p["d"]) * 0.5
+        base = mathutils.Vector(g2b(p["p"]))
+        for k in range(16):
+            ang = R.uniform(0, 2 * math.pi); rr = rad * R.uniform(0.0, 0.85) ** 0.7
+            zz = h * R.uniform(0.50, 0.92) if "poplar" not in p["m"] else h * R.uniform(0.25, 0.95)
+            if "poplar" in p["m"]: rr *= 0.45
+            ob = bpy.data.objects.new("hoja", malla_hoja)
+            ob.location = base + mathutils.Vector((math.cos(ang) * rr, math.sin(ang) * rr, zz))
+            t = R.uniform(0.13, 0.22) * h * (0.6 if "poplar" in p["m"] else 1.0)
+            ob.scale = (t * R.uniform(0.9, 1.3), t * R.uniform(0.9, 1.3), t * R.uniform(0.7, 1.0))
+            ob.rotation_euler = (R.uniform(0, 3), R.uniform(0, 3), R.uniform(0, 3))
+            colf.objects.link(ob); nfol += 1
+    print("FOLLAJE copas", nfol)
+
+# ------------------------------------------------------------------ capa de la ventana: municiones sueltas, cargador y luz de la habitación
+if MARCO:
+    def metal(nombre, col, rug, met=1.0):
+        m = bpy.data.materials.new(nombre); m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = col + (1,); b.inputs["Roughness"].default_value = rug; b.inputs["Metallic"].default_value = met
+        return m
+    latón = metal("latón", (0.80, 0.56, 0.20), 0.22); cobre = metal("cobre", (0.72, 0.36, 0.20), 0.3)
+    acero = metal("acero_cargador", (0.05, 0.055, 0.06), 0.35, 0.8); plomo = metal("plomo", (0.45, 0.45, 0.47), 0.4)
+    SILL_Y = 89.95
+    def torno(nombre, perfil, mat, seg=40):
+        """Sólido de revolución (eje Z) a partir de un perfil [(radio, z), ...]: vaina y proyectil reales, sin conos de juguete."""
+        import bmesh
+        bm = bmesh.new()
+        vs = [bm.verts.new((r, 0.0, z)) for r, z in perfil]
+        for i in range(len(vs) - 1):
+            bm.edges.new((vs[i], vs[i + 1]))
+        bmesh.ops.spin(bm, geom=bm.verts[:] + bm.edges[:], cent=(0, 0, 0), axis=(0, 0, 1), angle=2 * math.pi, steps=seg)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free(); me.materials.append(mat)
+        for pl in me.polygons: pl.use_smooth = True
+        return me
+    # 7,62×51 OTAN: vaina con reborde, cuerpo cónico, hombro y cuello; proyectil con ojiva redondeada (punta no demasiado fina)
+    me_vaina = torno("vaina", [(0.0, 0.0), (0.0062, 0.0), (0.0062, 0.0014), (0.0050, 0.0016), (0.0050, 0.0030), (0.0058, 0.0034), (0.0058, 0.0285), (0.0047, 0.0345), (0.0043, 0.0350), (0.0043, 0.0440), (0.0, 0.0440)], latón)
+    me_bala = torno("proyectil", [(0.0, 0.0), (0.0039, 0.0), (0.0039, 0.0120), (0.0036, 0.0165), (0.0029, 0.0205), (0.0018, 0.0236), (0.0008, 0.0250), (0.0, 0.0254)], cobre)
+    def cartucho(x, zg, yaw, tendido=True):
+        """(x, zg) en Godot; tendido sobre el alféizar o de pie. La vaina mide 44 mm y el proyectil asoma 25 mm."""
+        bx, by = x, -zg
+        for me, dz in ((me_vaina, 0.0), (me_bala, 0.0440 - 0.0125)):
+            o = bpy.data.objects.new("c", me); sc.collection.objects.link(o)
+            if tendido:
+                # eje Z de la malla -> horizontal (yaw), apoyado por el costado
+                o.rotation_euler = (0, math.pi / 2, yaw)
+                ex, ey = math.cos(yaw), math.sin(yaw)
+                c0 = -0.0220 + dz
+                o.location = (bx + ex * c0 + ex * 0.0, by + ey * c0, SILL_Y + 0.0059)
+                o.location = (bx + ex * c0, by + ey * c0, SILL_Y + 0.0059)
+            else:
+                o.location = (bx, by, SILL_Y + dz)
+    for x, zg, yaw in [(-0.50, -1.60, 0.3), (-0.42, -1.55, 1.7), (-0.34, -1.62, 2.9), (-0.22, -1.57, 0.1), (-0.12, -1.63, 3.3), (-0.02, -1.55, 6.0), (0.10, -1.60, 2.5)]:
+        cartucho(x, zg, yaw)
+    cartucho(0.20, -1.52, 0, tendido=False); cartucho(0.25, -1.56, 0, tendido=False)
+    # cargador de serie del fusil del juego (rpr_mag_10.glb), de pie sobre el alféizar, con sus proyectiles asomando
+    antes = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(FUENTE, "extra", "rpr_mag_10.glb"))
+    nuevos = [o for o in bpy.data.objects if o not in antes]
+    mallas = [o for o in nuevos if o.type == "MESH"]
+    mn = [min((o.matrix_world @ mathutils.Vector(c))[i] for o in mallas for c in o.bound_box) for i in range(3)]
+    mxv = [max((o.matrix_world @ mathutils.Vector(c))[i] for o in mallas for c in o.bound_box) for i in range(3)]
+    dx_, dy_, dz_ = 0.42 - (mn[0] + mxv[0]) / 2, 1.56 - (mn[1] + mxv[1]) / 2, SILL_Y - mn[2]
+    for o in nuevos:
+        if o.parent is None:
+            o.location = o.location + mathutils.Vector((dx_, dy_, dz_))
+            o.rotation_euler[2] += math.radians(8)
+    # luz de relleno de la habitación (el interior sólo recibe el cielo por la ventana)
+    bpy.ops.object.light_add(type="AREA", location=(0.0, -0.4, 92.2)); lz = bpy.context.active_object
+    lz.data.energy = 260.0; lz.data.size = 2.4; lz.data.color = (1.0, 0.92, 0.80); lz.rotation_euler = (0, 0, 0)
 
 # ------------------------------------------------------------------ cielo y ambiente (atardecer dorado)
 w = bpy.data.worlds.new("cielo"); w.use_nodes = True
@@ -311,7 +434,7 @@ sc.view_settings.view_transform = "Filmic"
 sc.view_settings.look = "Medium High Contrast"
 sc.view_settings.exposure = -0.7
 sc.render.image_settings.file_format = "PNG"
-sc.render.image_settings.color_mode = "RGB"
-sc.render.film_transparent = False
+sc.render.image_settings.color_mode = "RGBA" if MARCO else "RGB"
+sc.render.film_transparent = MARCO
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(SALIDA))
 print("ESCENA LISTA", SALIDA, "variante", VARIANTE, "camara", CAM_ID)
