@@ -43,7 +43,10 @@ cy_top = ry0 + (ih) - 0                # fila superior del recorte en coordenada
 # fila arriba-izquierda del mosaico dentro de la imagen renderizada = y0 - ry0 (contando desde arriba)
 t0 = y0 - ry0
 crop = px[ih - (t0 + h): ih - t0, cx0:cx1, :]
-out = bpy.data.images.new("t", w, h, alpha=False)
+CON_ALFA = "_marco" in os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(SALIDA))))   # capas RGBA (variante *_marco)
+out = bpy.data.images.new("t", w, h, alpha=CON_ALFA)
+if CON_ALFA:
+    out.alpha_mode = "STRAIGHT"
 out.pixels.foreach_set(crop.reshape(-1))
 out.filepath_raw = os.path.abspath(SALIDA)
 out.file_format = "PNG"
