@@ -1,0 +1,183 @@
+{
+ "formato": "nexus.mapa/1",
+ "id": "torre_meridiano",
+ "nombre": "TORRE MERIDIANO",
+ "version": 1,
+ "armador": "armar_escena_torre.py",
+ "unidades": "metros; Godot: X este, Y arriba, Z sur; yaw 0 mira a -Z",
+ "fuente": {
+  "geometria_godot": "game/maps/torre.json (tools/mapas/torre_generar.py)",
+  "glb": "mapas/torre_meridiano/fuente/torre_meridiano.glb",
+  "glb_sha256": "3a952b2cc696e042a07757ce3f1cd52ace1544a6f841330389482ad28da5a853",
+  "exportador": "tools/mapas/torre_exportar_glb.py",
+  "props": "mapas/torre_meridiano/fuente/props.json + props/*.glb (galería Sweet Home 3D)",
+  "excluye": [
+   "puesto",
+   "npc",
+   "hidden"
+  ]
+ },
+ "teselas": {
+  "lado_px": 1024,
+  "margen_render_px": 48,
+  "formato_fuente": "png",
+  "ventana_carga": [
+   3,
+   3
+  ],
+  "reserva": 3
+ },
+ "variantes": [
+  {
+   "id": "atardecer",
+   "descripcion": "Atardecer dorado, sol bajo del oeste, luces interiores encendidas",
+   "reloj": "18:25"
+  },
+  {
+   "id": "atardecer_marco",
+   "descripcion": "Capa RGBA de la habitación del tirador: ventana, alféizar, municiones y cargador. Sólo nivel L0 (se muestra sin zoom)",
+   "reloj": "18:25",
+   "capa": "marco",
+   "solo_niveles": [
+    0
+   ]
+  }
+ ],
+ "camaras": [
+  {
+   "id": "torre1",
+   "nombre": "PUESTO NORTE-ALTO",
+   "puntos_control": [
+    {
+     "id": "azotea",
+     "mundo": [
+      0.0,
+      53.2,
+      -243.0
+     ],
+     "uv": [
+      0.5,
+      0.102291
+     ],
+     "profundidad_m": 243.345
+    },
+    {
+     "id": "piso6_caja",
+     "mundo": [
+      19.0,
+      22.8,
+      -241.0
+     ],
+     "uv": [
+      0.593933,
+      0.439186
+     ],
+     "profundidad_m": 250.321
+    },
+    {
+     "id": "escalera_o",
+     "mundo": [
+      -16.5,
+      30.0,
+      -233.0
+     ],
+     "uv": [
+      0.415119,
+      0.384749
+     ],
+     "profundidad_m": 240.566
+    },
+    {
+     "id": "plaza",
+     "mundo": [
+      0.0,
+      0.0,
+      -215.0
+     ],
+     "uv": [
+      0.5,
+      0.782805
+     ],
+     "profundidad_m": 232.124
+    }
+   ],
+   "camara": {
+    "pos": [
+     0.0,
+     90.7,
+     0.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -17.0016,
+    "hfov_deg": 44.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 20.609,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 3200,
+     "alto_px": 1440,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 1.65
+    },
+    {
+     "nivel": 1,
+     "ancho_px": 6400,
+     "alto_px": 2880,
+     "region": "podio_torre",
+     "rect_norm": [
+      0.1101,
+      0.0,
+      0.8899,
+      0.8937
+     ],
+     "aumento_desde": 1.65,
+     "aumento_hasta": 3.3
+    },
+    {
+     "nivel": 2,
+     "ancho_px": 12800,
+     "alto_px": 5760,
+     "region": "torre",
+     "rect_norm": [
+      0.34761,
+      0.02684,
+      0.65239,
+      0.74409
+     ],
+     "aumento_desde": 3.3,
+     "aumento_hasta": 6.6
+    },
+    {
+     "nivel": 3,
+     "ancho_px": 25600,
+     "alto_px": 11520,
+     "region": "torre",
+     "rect_norm": [
+      0.34761,
+      0.02684,
+      0.65239,
+      0.74409
+     ],
+     "aumento_desde": 6.6,
+     "aumento_hasta": 13.2
+    }
+   ],
+   "aumento_max": 12.0,
+   "limites_mira": {
+    "yaw_rango_deg": 14.0,
+    "pitch_min": -28.0,
+    "pitch_max": 4.0
+   }
+  }
+ ],
+ "notas": "El mapa no conoce misiones (contracts.json). Interiores amoblados con la galería Sweet Home 3D; el render los ilumina con GI."
+}

@@ -50,7 +50,7 @@ jobs:
             FUENTE="$IN_FUENTE"; FILTRO="$IN_FILTRO"; MUESTRAS="${IN_MUESTRAS:-192}"; LOTES="${IN_LOTES:-60}"
           fi
           mkdir -p fuente
-          cp pruebas/mapas_render/fuente/"$FUENTE"/* fuente/
+          cp -r pruebas/mapas_render/fuente/"$FUENTE"/* fuente/
           MAPA=$(jq -r .id fuente/mapa.json)
           # integridad: el GLB de la Release debe ser el que declara el manifiesto
           SHA=$(sha256sum fuente/$MAPA.glb | cut -d' ' -f1); ESP=$(jq -r .fuente.glb_sha256 fuente/mapa.json)

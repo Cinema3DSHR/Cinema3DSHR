@@ -891,3 +891,7 @@ Nuevo flujo `render_mapa.yml` + `pruebas/mapas_render/` (scripts, fuente de la m
 
 ## 07/12/2026 — Render de «CALLE EN RUINAS» (Operación Nexus)
 `pruebas/mapas_render/fuente/calle_ruinas/` (GLB por LFS, `mapa.json`, `trabajos.json`) + `scripts/armar_escena_calle.py` (armador propio: sin mansión; el flujo lo elige con el campo `armador` del manifiesto, por defecto `armar_escena.py`). Cámara `ruinas1`, variante atardecer, 4 niveles (101 mosaicos de 1024², hasta 60 máquinas). Primera tanda: sólo L0 para revisar la luz antes de gastar el resto. No toca producciones.
+
+## 07/12/2026 — Render de «TORRE MERIDIANO» (Operación Nexus · misión de infiltración)
+`pruebas/mapas_render/fuente/torre_meridiano/` (GLB por LFS, `mapa.json`, `trabajos.json` de 140 mosaicos, `props.json` + `props/` de la galería Sweet Home 3D, `texturas/` CC0 de ambientCG «Concrete034», `extra/` con el cargador del fusil) y armador propio `scripts/armar_escena_torre.py`.
+Dos variantes: `atardecer` (escenario limpio, L0–L3, 132 mosaicos) y `atardecer_marco` (capa RGBA de la ventana del tirador, sólo L0, 8 mosaicos). `render_mapa.yml`: `cp` → `cp -r` (la fuente ahora tiene subcarpetas). Sin videos ni .blend en Git.
