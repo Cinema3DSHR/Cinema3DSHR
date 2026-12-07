@@ -10,6 +10,11 @@ on:
       muestras: {description: "Muestras de Cycles por mosaico", required: false, default: "256"}
       prueba: {description: "Sólo un mosaico (col,fila) a baja resolución para probar; vacío = todos", required: false, default: ""}
 
+  # Ejecución desde la rama de trabajo sin tocar la rama principal: cambiar prerender/aurora/orden.json (tag, muestras, prueba).
+  push:
+    branches: ['ccr-8c5f228f-ssghme']
+    paths: ['prerender/aurora/orden.json']
+
 permissions:
   contents: write
 
@@ -18,13 +23,20 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       mosaicos: ${{ steps.p.outputs.mosaicos }}
+      tag: ${{ steps.p.outputs.tag }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      prueba: ${{ steps.p.outputs.prueba }}
     steps:
       - uses: actions/checkout@v4
       - id: p
-        env: {PRUEBA: "${{ inputs.prueba }}"}
+        env: {PRUEBA: "${{ inputs.prueba }}", TAG: "${{ needs.plan.outputs.tag }}", MUESTRAS: "${{ inputs.muestras }}"}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
+          if not os.environ["TAG"]:   # disparo por push: lo pide orden.json
+              o = json.load(open("prerender/aurora/orden.json"))
+              os.environ["TAG"] = o["tag"]; os.environ["MUESTRAS"] = str(o.get("muestras", 256)); os.environ["PRUEBA"] = o.get("prueba", "")
+          print("tag=" + os.environ["TAG"]); print("muestras=" + os.environ["MUESTRAS"]); print("prueba=" + os.environ["PRUEBA"])
           L = json.load(open("prerender/aurora/nivel.json"))["mosaicos"]
           t = [{"c": c, "f": f} for f in range(L["filas"]) for c in range(L["cols"])]
           p = os.environ["PRUEBA"].strip()
@@ -61,11 +73,11 @@ jobs:
         env: {TEX_DIR: texturas}
         run: |
           cd prerender/aurora && mkdir -p salida
-          ESC=1.0; [ -n "${{ inputs.prueba }}" ] && ESC=0.25
+          ESC=1.0; [ -n "${{ needs.plan.outputs.prueba }}" ] && ESC=0.25
           python3 - <<PY
           import sys, bpy, runpy
           bpy.ops.wm.open_mainfile(filepath="aurora.blend")
-          sys.argv = ["x", "--", "nivel.json", "${{ matrix.m.c }}", "${{ matrix.m.f }}", "salida/aurora_${{ matrix.m.c }}_${{ matrix.m.f }}.png", "${{ inputs.muestras }}", "$ESC"]
+          sys.argv = ["x", "--", "nivel.json", "${{ matrix.m.c }}", "${{ matrix.m.f }}", "salida/aurora_${{ matrix.m.c }}_${{ matrix.m.f }}.png", "${{ needs.plan.outputs.muestras }}", "$ESC"]
           runpy.run_path("render_mosaico.py", run_name="__main__")
           PY
       - uses: actions/upload-artifact@v4
@@ -75,8 +87,8 @@ jobs:
           retention-days: 7
 
   publicar:
-    needs: render
-    if: ${{ inputs.prueba == '' }}
+    needs: [plan, render]
+    if: ${{ needs.plan.outputs.prueba == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -85,5 +97,5 @@ jobs:
       - name: Manifiesto y Release
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          python3 prerender/aurora/ensamblar.py prerender/aurora/nivel.json mosaicos "${{ inputs.tag }}"
-          gh release create "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Mapa Aurora (prerender)" --notes "Mosaicos de Aurora (Extracción Vertical). Texturas Poly Haven CC0." mosaicos/*.png mosaicos/manifiesto.json
+          python3 prerender/aurora/ensamblar.py prerender/aurora/nivel.json mosaicos "${{ needs.plan.outputs.tag }}"
+          gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Mapa Aurora (prerender)" --notes "Mosaicos de Aurora (Extracción Vertical). Texturas Poly Haven CC0." mosaicos/*.png mosaicos/manifiesto.json
