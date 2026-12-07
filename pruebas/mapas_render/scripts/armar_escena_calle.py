@@ -111,7 +111,7 @@ def _mat(nt, a, b, op, clamp=False):
     return n.outputs[0]
 
 
-def material_calle(mat, kind, hexcol):
+def material_calle(mat, kind, hexcol, tinte=None):
     """kind: brick, plaster, concrete, dirt, soot, rust, dark, rubble. Rugosidad, grietas, desgaste, manchas y relieve por bump."""
     mat.use_nodes = True
     nt = mat.node_tree; nt.nodes.clear()
@@ -170,7 +170,7 @@ def material_calle(mat, kind, hexcol):
         col = mezcla(mascara(var, 0.35, 0.75), b.outputs["Color"], (0.16, 0.06, 0.04, 1))   # ladrillos más quemados / sucios
         hollin = mascara(ruido(1.6, 5), 0.45, 0.8)
         col = mezcla(_mat(nt, hollin, 0.7, "MULTIPLY"), col, (0.04, 0.035, 0.03, 1))
-        cr = grietas(0.9, 0.035); col = mezcla(cr, col, (0.015, 0.012, 0.01, 1))
+        cr = grietas(0.55, 0.014); col = mezcla(cr, col, (0.015, 0.012, 0.01, 1))
         h = _mat(nt, b.outputs["Fac"], ruido(40.0, 8), "ADD")
         bump_h = _mat(nt, h, cr, "SUBTRACT"); rug_v = 0.92
     elif kind in ("plaster", "white"):
@@ -183,29 +183,42 @@ def material_calle(mat, kind, hexcol):
         col = mezcla(caida, col, b.outputs["Color"])
         hum = mascara(ruido(0.9, 4), 0.5, 0.85)                        # manchas de humedad / hollín
         col = mezcla(_mat(nt, hum, 0.8, "MULTIPLY"), col, (0.05, 0.045, 0.04, 1))
-        cr = grietas(1.1, 0.03); col = mezcla(cr, col, (0.02, 0.018, 0.016, 1))
+        cr = grietas(0.6, 0.012); col = mezcla(cr, col, (0.02, 0.018, 0.016, 1))
         bump_h = _mat(nt, _mat(nt, ruido(30.0, 8), _mat(nt, caida, -0.6, "MULTIPLY"), "ADD"), cr, "SUBTRACT"); rug_v = 0.95
     elif kind == "concrete":
         v = ruido(2.5, 7); col = rampa(v, (0.28, 0.28, 0.27, 1), (0.52, 0.51, 0.49, 1), 0.3, 0.7)
         hum = mascara(ruido(0.8, 5), 0.5, 0.8); col = mezcla(_mat(nt, hum, 0.7, "MULTIPLY"), col, (0.06, 0.055, 0.05, 1))
-        cr = grietas(0.8, 0.03); col = mezcla(cr, col, (0.02, 0.02, 0.02, 1))
+        cr = grietas(0.5, 0.012); col = mezcla(cr, col, (0.02, 0.02, 0.02, 1))
         herr = mascara(ruido(5.0, 3), 0.62, 0.7); col = mezcla(_mat(nt, herr, 0.5, "MULTIPLY"), col, (0.24, 0.1, 0.05, 1))   # armadura oxidada
         bump_h = _mat(nt, ruido(25.0, 9), cr, "SUBTRACT"); rug_v = 0.97
     elif kind == "dirt":
-        v = ruido(1.2, 7); col = rampa(v, (0.16, 0.12, 0.085, 1), (0.30, 0.235, 0.17, 1), 0.3, 0.75)
-        seco = mascara(ruido(0.35, 4), 0.5, 0.65); col = mezcla(seco, col, (0.38, 0.31, 0.23, 1))        # polvo seco
+        # deformación de coordenadas (rompe cualquier repetición) + 4 escalas de color: parches enormes, manchas, grano y moteado
+        wv = _n(nt, "ShaderNodeTexNoise", noise_dimensions="3D", i_Scale=0.07, i_Detail=4); L(pos, wv.inputs["Vector"])
+        wp = _n(nt, "ShaderNodeVectorMath", operation="ADD"); L(pos, wp.inputs[0])
+        ws = _n(nt, "ShaderNodeVectorMath", operation="SCALE", i_Scale=14.0); L(wv.outputs["Color"], ws.inputs[0]); L(ws.outputs[0], wp.inputs[1])
+        pos = wp.outputs[0]
+        macro = ruido(0.05, 3); medio = ruido(0.6, 6); grano = ruido(9.0, 8); fino = ruido(80.0, 4)
+        arcilla = rampa(macro, (0.30, 0.17, 0.09, 1), (0.47, 0.34, 0.21, 1), 0.25, 0.75)      # arcilla rojiza ↔ limo claro
+        seca = (0.52, 0.42, 0.30, 1); oscura = (0.14, 0.09, 0.055, 1)
+        col = mezcla(mascara(medio, 0.30, 0.70), arcilla, oscura)
+        col = mezcla(mascara(_mat(nt, medio, macro, "MULTIPLY"), 0.38, 0.62), col, seca)        # costras de polvo seco
+        col = mezcla(_mat(nt, mascara(grano, 0.35, 0.65), 0.35, "MULTIPLY"), col, (0.60, 0.50, 0.38, 1))   # arena clara en el grano
+        spk = _n(nt, "ShaderNodeTexVoronoi", voronoi_dimensions="3D", i_Scale=220.0, i_Randomness=1.0); L(pos, spk.inputs["Vector"])
+        col = mezcla(_mat(nt, mascara(spk.outputs["Distance"], 0.28, 0.12), 0.55, "MULTIPLY"), col, (0.68, 0.64, 0.58, 1))   # granitos de cuarzo
+        col = mezcla(_mat(nt, mascara(fino, 0.55, 0.75), 0.4, "MULTIPLY"), col, (0.10, 0.07, 0.05, 1))          # motas de materia oscura
+        v = grano
         # BARRO: manchones húmedos oscuros, charcos brillosos con reflejo y surcos de rueda/botas
-        zona = ruido(0.5, 4); barro = mascara(zona, 0.50, 0.62); charco = mascara(zona, 0.60, 0.64)
-        col = mezcla(_mat(nt, barro, 0.92, "MULTIPLY"), col, (0.055, 0.04, 0.028, 1))
-        col = mezcla(charco, col, (0.03, 0.026, 0.022, 1))
+        zona = ruido(0.45, 4); barro = mascara(zona, 0.40, 0.52); charco = mascara(zona, 0.52, 0.56)
+        col = mezcla(_mat(nt, barro, 0.95, "MULTIPLY"), col, (0.075, 0.048, 0.027, 1))
+        col = mezcla(charco, col, (0.035, 0.027, 0.02, 1))
         gr = _n(nt, "ShaderNodeTexVoronoi", voronoi_dimensions="3D", i_Scale=60.0, i_Randomness=1.0); L(pos, gr.inputs["Vector"])
         piedras = mascara(gr.outputs["Distance"], 0.5, 0.2)
         col = mezcla(_mat(nt, _mat(nt, piedras, mascara(ruido(3.0, 3), 0.5, 0.7), "MULTIPLY"), _mat(nt, barro, -1.0, "MULTIPLY", True), "SUBTRACT", True), col, (0.42, 0.40, 0.36, 1))   # grava (tapada por el barro)
-        cr = grietas(0.6, 0.03); col = mezcla(_mat(nt, _mat(nt, cr, 0.6, "MULTIPLY"), _mat(nt, barro, -1.0, "MULTIPLY", True), "SUBTRACT", True), col, (0.08, 0.06, 0.045, 1))
-        sur = _n(nt, "ShaderNodeTexWave", wave_type="BANDS", bands_direction="Y", i_Scale=0.9, i_Distortion=6.0, i_Detail=2); L(pos, sur.inputs["Vector"])
-        surcos = _mat(nt, sur.outputs["Fac"], barro, "MULTIPLY")
+        cr = grietas(0.35, 0.012); col = mezcla(_mat(nt, _mat(nt, cr, 0.4, "MULTIPLY"), _mat(nt, barro, -1.0, "MULTIPLY", True), "SUBTRACT", True), col, (0.08, 0.06, 0.045, 1))
+        sur = _n(nt, "ShaderNodeTexWave", wave_type="BANDS", bands_direction="Y", i_Scale=0.7, i_Distortion=5.0, i_Detail=2); L(pos, sur.inputs["Vector"])
+        surcos = _mat(nt, sur.outputs["Fac"], _mat(nt, barro, 1.5, "MULTIPLY", True), "MULTIPLY")
         base_h = _mat(nt, ruido(45.0, 9), _mat(nt, piedras, _mat(nt, barro, -1.0, "MULTIPLY", True), "SUBTRACT", True), "ADD")
-        bump_h = _mat(nt, _mat(nt, base_h, _mat(nt, surcos, 0.6, "MULTIPLY"), "ADD"), _mat(nt, charco, 1.2, "MULTIPLY"), "SUBTRACT")
+        bump_h = _mat(nt, _mat(nt, base_h, _mat(nt, surcos, 1.4, "MULTIPLY"), "ADD"), _mat(nt, charco, 1.5, "MULTIPLY"), "SUBTRACT")
         rug_link = _mat(nt, _mat(nt, 1.0, _mat(nt, barro, 0.35, "MULTIPLY"), "SUBTRACT"), _mat(nt, charco, 0.7, "MULTIPLY"), "SUBTRACT", True); rug_v = 1.0
     elif kind == "rust":
         v = ruido(6.0, 8); col = rampa(v, (0.15, 0.05, 0.02, 1), (0.45, 0.2, 0.08, 1), 0.3, 0.8); met = 0.5; rug_v = 0.75
@@ -219,6 +232,8 @@ def material_calle(mat, kind, hexcol):
         col = mezcla(ladr, rampa(vr.outputs["Distance"], (0.25, 0.24, 0.22, 1), (0.50, 0.48, 0.44, 1)), (0.30, 0.1, 0.06, 1))
         cr = grietas(2.5, 0.05); col = mezcla(cr, col, (0.02, 0.02, 0.02, 1))
         bump_h = _mat(nt, ruido(22.0, 8), vr.outputs["Distance"], "ADD"); rug_v = 0.95
+    if tinte is not None:                         # tinte propio de cada lote de piezas: ninguna piedra ni ladrillo es igual a otro
+        tm = _n(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY", i_Factor=1.0); L(col, tm.inputs[6]); tm.inputs[7].default_value = tinte; col = tm.outputs[2]
     L(col, bsdf.inputs["Base Color"])
     bp = _n(nt, "ShaderNodeBump", i_Strength=0.35 if kind != "dirt" else 0.6, i_Distance=0.05); L(bump_h, bp.inputs["Height"]); L(bp.outputs[0], bsdf.inputs["Normal"])
     bsdf.inputs["Roughness"].default_value = rug_v; bsdf.inputs["Metallic"].default_value = met
@@ -231,39 +246,54 @@ def esparcir_suelo(sc):
     import bmesh
     R = _rnd.Random(20261207)
     def pieza(bm, c, s, rot, tipo):
-        if tipo == "ladrillo":                      # ladrillo entero o partido, algo torcido
-            sx, sy, sz = s * 0.24, s * 0.115, s * R.choice((0.075, 0.075, 0.075, 0.04))
-            g = bmesh.ops.create_cube(bm, size=1.0)
-        else:                                       # piedra: icosaedro deformado
-            sx, sy, sz = s * R.uniform(0.7, 1.3), s * R.uniform(0.7, 1.3), s * R.uniform(0.45, 0.8)
-            g = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.5)
+        if tipo == "ladrillo":                      # ladrillo entero, partido en trozo o astillado: vértices desparejos
+            sx, sy, sz = s * 0.24 * R.uniform(0.3, 1.0), s * 0.115 * R.uniform(0.55, 1.0), s * R.choice((0.075, 0.075, 0.06, 0.04))
+            g = bmesh.ops.create_cube(bm, size=1.0); jit = R.uniform(0.04, 0.16)
+        else:
+            k = R.random()
+            if k < 0.35:   g = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.5); sx, sy, sz = R.uniform(0.7, 1.4), R.uniform(0.6, 1.2), R.uniform(0.4, 0.8); jit = R.uniform(0.05, 0.15)   # canto rodado
+            elif k < 0.7:  g = bmesh.ops.create_cube(bm, size=1.0);                        sx, sy, sz = R.uniform(0.5, 1.5), R.uniform(0.5, 1.2), R.uniform(0.3, 0.9); jit = R.uniform(0.15, 0.32)  # piedra angulosa
+            else:          g = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.5); sx, sy, sz = R.uniform(1.0, 1.8), R.uniform(0.8, 1.5), R.uniform(0.2, 0.45); jit = R.uniform(0.04, 0.12)   # laja chata
+            sx, sy, sz = sx * s, sy * s, sz * s
         vs = g["verts"]
         for v in vs:
             v.co.x *= sx; v.co.y *= sy; v.co.z *= sz
-            if tipo != "ladrillo":
-                v.co += mathutils.Vector((R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(-1, 1))) * s * 0.08
-        M = mathutils.Matrix.Translation(c) @ mathutils.Euler((R.uniform(-0.25, 0.25), R.uniform(-0.25, 0.25), rot)).to_matrix().to_4x4()
+            v.co += mathutils.Vector((R.uniform(-1, 1) * sx, R.uniform(-1, 1) * sy, R.uniform(-1, 1) * sz)) * jit
+        M = mathutils.Matrix.Translation(c) @ mathutils.Euler((R.uniform(-0.3, 0.3), R.uniform(-0.3, 0.3), rot)).to_matrix().to_4x4()
         bmesh.ops.transform(bm, matrix=M, verts=vs)
-    def punto():
-        r = R.random()
-        if r < 0.55:   x = R.uniform(-10.6, 10.6)          # calzada
-        elif r < 0.8:  x = R.choice((-1, 1)) * R.uniform(10.6, 14.9)   # veredas
-        else:          x = R.gauss(0, 3.0)                  # más denso en el eje
+    def en_calle(bordes=False):
+        x = R.gauss(0, 4.2)                                   # más piedritas en el eje de la calle, ralas hacia los costados
+        if abs(x) > 14.5: x = R.uniform(-9, 9)
         z = R.uniform(-618.0, -92.0)
-        y = 0.03 if abs(x) < 11.0 else 0.2
-        return x, z, y
+        return x, z, (0.03 if abs(x) < 11.0 else 0.2)
+    # montoncitos de escombro: 70 grupos al azar (lejos de las paredes), 2 a 6 piezas, tamaños y giros distintos
+    grupos = []
+    for _ in range(70):
+        x = R.uniform(-8.0, 8.0); z = R.uniform(-610.0, -95.0)
+        grupos.append((x, z, R.randint(2, 6)))
     objs = []
-    for nombre, tipo, n, rango, hexc in (("ladrillos_rotos", "ladrillo", 9000, (0.5, 1.6), "stone_8a5040"), ("piedras", "piedra", 9000, (0.06, 0.38), "stone_7c7468")):
-        bm = bmesh.new()
-        for _ in range(n):
-            x, z, y = punto()
-            s = R.uniform(*rango) if tipo == "piedra" else R.uniform(*rango)
-            if tipo == "piedra" and R.random() < 0.04: s *= 2.2            # alguna piedra grande
-            pieza(bm, mathutils.Vector((x, -z, y + (s * 0.1 if tipo == "piedra" else 0.03))), s, R.uniform(0, 6.283), tipo)   # Blender: (x, -z, y) -> y=-z; altura = z
-        me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free()
-        ob = bpy.data.objects.new(nombre, me); sc.collection.objects.link(ob)
-        mt = bpy.data.materials.new(nombre); material_calle(mt, "brick" if tipo == "ladrillo" else "rubble", None); me.materials.append(mt)
-        objs.append(ob)
+    TINTES = {"ladrillos_rotos": [(1.0, 1.0, 1.0), (1.3, 0.9, 0.8), (0.7, 0.55, 0.5), (1.15, 1.0, 0.7), (0.5, 0.42, 0.4)],
+              "piedras": [(1.0, 1.0, 1.0), (1.25, 1.15, 0.95), (0.7, 0.72, 0.78), (1.1, 0.95, 0.8), (0.55, 0.5, 0.46)],
+              "piedritas": [(1.0, 1.0, 1.0), (1.3, 1.2, 1.0), (0.75, 0.7, 0.65), (1.15, 1.0, 0.85), (0.6, 0.58, 0.55)]}
+    for nombre in ("ladrillos_rotos", "piedras", "piedritas"):
+        for lote in range(5):
+            bm = bmesh.new()
+            if nombre == "ladrillos_rotos":
+                for gx, gz, k in grupos[lote::5]:
+                    for _ in range(k):
+                        pieza(bm, mathutils.Vector((gx + R.gauss(0, 0.9), -(gz + R.gauss(0, 0.9)), 0.04)), R.uniform(0.35, 1.1), R.uniform(0, 6.283), "ladrillo")
+            elif nombre == "piedras":
+                for _ in range(440):
+                    x, z, y = en_calle(); s_ = R.uniform(0.07, 0.30) * (2.0 if R.random() < 0.03 else 1.0)
+                    pieza(bm, mathutils.Vector((x, -z, y + s_ * 0.1)), s_, R.uniform(0, 6.283), "piedra")
+            else:
+                for _ in range(2800):
+                    x, z, y = en_calle(); s_ = R.uniform(0.02, 0.09)
+                    pieza(bm, mathutils.Vector((x, -z, y + s_ * 0.1)), s_, R.uniform(0, 6.283), "piedra")
+            me = bpy.data.meshes.new("%s_%d" % (nombre, lote)); bm.to_mesh(me); bm.free()
+            ob = bpy.data.objects.new(me.name, me); sc.collection.objects.link(ob)
+            mt = bpy.data.materials.new(me.name); material_calle(mt, "brick" if nombre == "ladrillos_rotos" else "rubble", None, TINTES[nombre][lote] + (1.0,)); me.materials.append(mt)
+            objs.append(ob)
 
 reemplazados = {"calle": 0, "vidrio": 0, "conservado": 0}
 TIPO = {"concrete": "concrete", "stone_8a5040": "brick", "stone_7c7468": "rubble", "stone_5e5040": "dirt", "paint_262320": "soot", "paint_1c1a18": "dark", "sheet_7a4526": "rust",
