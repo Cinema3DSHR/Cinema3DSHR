@@ -1,0 +1,101 @@
+name: Prerender de mapa (Aurora) — mosaicos en paralelo → Release
+
+# Orden del dueño en el chat (renderizar el edificio «Aurora» de Extracción Vertical). Cada trabajo arma la escena (Blender/bpy),
+# descarga las texturas CC0 de Poly Haven y renderiza UN mosaico con Cycles CPU + OIDN. El último trabajo publica los PNG en una
+# Release (nunca en el historial de Git). No toca los flujos de película (1280×720).
+on:
+  workflow_dispatch:
+    inputs:
+      tag: {description: "Tag de la Release destino (p. ej. mapa-aurora-v1)", required: true}
+      muestras: {description: "Muestras de Cycles por mosaico", required: false, default: "256"}
+      prueba: {description: "Sólo un mosaico (col,fila) a baja resolución para probar; vacío = todos", required: false, default: ""}
+
+  # Ejecución desde la rama de trabajo sin tocar la rama principal: cambiar prerender/aurora/orden.json (tag, muestras, prueba).
+  push:
+    branches: ['ccr-8c5f228f-ssghme']
+    paths: ['prerender/aurora/orden.json']
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mosaicos: ${{ steps.p.outputs.mosaicos }}
+      tag: ${{ steps.p.outputs.tag }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      prueba: ${{ steps.p.outputs.prueba }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: {PRUEBA: "${{ inputs.prueba }}", TAG: "${{ inputs.tag }}", MUESTRAS: "${{ inputs.muestras }}"}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          if not os.environ["TAG"]:   # disparo por push: lo pide orden.json
+              o = json.load(open("prerender/aurora/orden.json"))
+              os.environ["TAG"] = o["tag"]; os.environ["MUESTRAS"] = str(o.get("muestras", 256)); os.environ["PRUEBA"] = o.get("prueba", "")
+          print("tag=" + os.environ["TAG"]); print("muestras=" + os.environ["MUESTRAS"]); print("prueba=" + os.environ["PRUEBA"])
+          L = json.load(open("prerender/aurora/nivel.json"))["mosaicos"]
+          t = [{"c": c, "f": f} for f in range(L["filas"]) for c in range(L["cols"])]
+          p = os.environ["PRUEBA"].strip()
+          if p:
+              c, f = [int(x) for x in p.split(",")]; t = [{"c": c, "f": f}]
+          print("mosaicos=" + json.dumps(t))
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        m: ${{ fromJSON(needs.plan.outputs.mosaicos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Blender como módulo (bpy) + Pillow
+        run: pip install bpy==5.3.0 pillow
+      - name: Texturas CC0 (Poly Haven, 2K)
+        run: python3 prerender/aurora/fetch_textures.py prerender/aurora/texturas 2k
+      - name: Escena
+        run: |
+          cd prerender/aurora
+          python3 - <<'PY'
+          import sys; sys.argv = ["x", "--", "nivel.json", "aurora.blend"]
+          import runpy; runpy.run_path("escena.py", run_name="__main__")
+          PY
+      - name: Mosaico ${{ matrix.m.c }},${{ matrix.m.f }}
+        env: {TEX_DIR: texturas}
+        run: |
+          cd prerender/aurora && mkdir -p salida
+          ESC=1.0; [ -n "${{ needs.plan.outputs.prueba }}" ] && ESC=0.25
+          python3 - <<PY
+          import sys, bpy, runpy
+          bpy.ops.wm.open_mainfile(filepath="aurora.blend")
+          sys.argv = ["x", "--", "nivel.json", "${{ matrix.m.c }}", "${{ matrix.m.f }}", "salida/aurora_${{ matrix.m.c }}_${{ matrix.m.f }}.png", "${{ needs.plan.outputs.muestras }}", "$ESC"]
+          runpy.run_path("render_mosaico.py", run_name="__main__")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mosaico-${{ matrix.m.c }}-${{ matrix.m.f }}
+          path: prerender/aurora/salida/*.png
+          retention-days: 7
+
+  publicar:
+    needs: [plan, render]
+    if: ${{ needs.plan.outputs.prueba == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: mosaicos, pattern: "mosaico-*", merge-multiple: true}
+      - name: Manifiesto y Release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          python3 prerender/aurora/ensamblar.py prerender/aurora/nivel.json mosaicos "${{ needs.plan.outputs.tag }}"
+          gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Mapa Aurora (prerender)" --notes "Mosaicos de Aurora (Extracción Vertical). Texturas Poly Haven CC0." mosaicos/*.png mosaicos/manifiesto.json
