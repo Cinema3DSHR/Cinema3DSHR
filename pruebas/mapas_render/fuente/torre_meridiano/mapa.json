@@ -8,7 +8,7 @@
  "fuente": {
   "geometria_godot": "game/maps/torre.json (tools/mapas/torre_generar.py)",
   "glb": "mapas/torre_meridiano/fuente/torre_meridiano.glb",
-  "glb_sha256": "3a952b2cc696e042a07757ce3f1cd52ace1544a6f841330389482ad28da5a853",
+  "glb_sha256": "c65abff2fd74257eddf044bf2b38c0fa5c9e50b46c92cc0e77d721ada169bfd3",
   "exportador": "tools/mapas/torre_exportar_glb.py",
   "props": "mapas/torre_meridiano/fuente/props.json + props/*.glb (galería Sweet Home 3D)",
   "excluye": [
