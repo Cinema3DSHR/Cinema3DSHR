@@ -895,3 +895,6 @@ Nuevo flujo `render_mapa.yml` + `pruebas/mapas_render/` (scripts, fuente de la m
 ## 07/12/2026 — Render de «TORRE MERIDIANO» (Operación Nexus · misión de infiltración)
 `pruebas/mapas_render/fuente/torre_meridiano/` (GLB por LFS, `mapa.json`, `trabajos.json` de 140 mosaicos, `props.json` + `props/` de la galería Sweet Home 3D, `texturas/` CC0 de ambientCG «Concrete034», `extra/` con el cargador del fusil) y armador propio `scripts/armar_escena_torre.py`.
 Dos variantes: `atardecer` (escenario limpio, L0–L3, 132 mosaicos) y `atardecer_marco` (capa RGBA de la ventana del tirador, sólo L0, 8 mosaicos). `render_mapa.yml`: `cp` → `cp -r` (la fuente ahora tiene subcarpetas). Sin videos ni .blend en Git.
+
+### 8/12/2026 — Render del fusil en primera persona (BLACK VEIL)
+- Nuevo `render_fusil.yml` + `pruebas/fusil_render/` (fuente `rpr`: GLB por Git LFS y `camara.json`, que exporta Operación Nexus 1 con `tools/fusil/exportar_fusil.gd`). Blender 4.2.3, Cycles CPU, OIDN, fondo transparente. Solo lectura de las demás producciones.

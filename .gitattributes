@@ -2,3 +2,4 @@
 producciones/*/blend/*.blend filter=lfs diff=lfs merge=lfs -text
 pruebas/mapas_render/fuente/*/*.glb filter=lfs diff=lfs merge=lfs -text
 pruebas/mapas_render/fuente/*/autos/*.glb filter=lfs diff=lfs merge=lfs -text
+pruebas/fusil_render/fuente/**/*.glb filter=lfs diff=lfs merge=lfs -text
