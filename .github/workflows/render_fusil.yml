@@ -7,6 +7,9 @@ on:
     inputs:
       fuente: {description: "Carpeta pruebas/fusil_render/fuente/<x> con fusil.glb (LFS) y camara.json", required: true, default: "rpr"}
       muestras: {description: "Muestras de Cycles", required: false, default: "512"}
+  push:
+    branches: ["claude/**", "ccr-*"]
+    paths: ["pruebas/fusil_render/pedido.json"]
 
 permissions:
   contents: read
@@ -47,10 +50,15 @@ jobs:
           fi
       - name: Renderizar
         env:
-          FUENTE: ${{ inputs.fuente }}
-          MUESTRAS: ${{ inputs.muestras }}
+          IN_FUENTE: ${{ inputs.fuente }}
+          IN_MUESTRAS: ${{ inputs.muestras }}
         run: |
           set -e
+          if [ "${{ github.event_name }}" = "push" ]; then
+            FUENTE=$(jq -r .fuente pruebas/fusil_render/pedido.json); MUESTRAS=$(jq -r .muestras pruebas/fusil_render/pedido.json)
+          else
+            FUENTE="$IN_FUENTE"; MUESTRAS="${IN_MUESTRAS:-512}"
+          fi
           mkdir -p out
           "$HOME/blender/blender" -b -P pruebas/fusil_render/scripts/armar_fusil.py -- \
             pruebas/fusil_render/fuente/"$FUENTE"/fusil.glb pruebas/fusil_render/fuente/"$FUENTE"/camara.json out/fusil_ojo.png "$MUESTRAS" 2>&1 | grep -v "^Fra:" | tail -20
