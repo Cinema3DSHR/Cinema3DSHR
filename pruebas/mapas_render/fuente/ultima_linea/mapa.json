@@ -8,7 +8,7 @@
  "fuente": {
   "geometria_godot": "game/maps/ultima_linea.json (tools/mapas/ultima_generar.py)",
   "glb": "mapas/ultima_linea/fuente/ultima_linea.glb",
-  "glb_sha256": "1d94d568eefce98aae41d4f2caf50712ab16212a9f18d432a43fbfcac8b05b0a",
+  "glb_sha256": "56d732989a5ccd0763419912c3b79c527451f13a098a7020e113d45f3a86d104",
   "exportador": "tools/mapas/ultima_exportar_glb.py",
   "props": "mapas/ultima_linea/fuente/props.json + props/ (assets/ultima: Blender; galería Sweet Home 3D)",
   "excluye": [

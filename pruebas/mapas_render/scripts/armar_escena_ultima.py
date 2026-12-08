@@ -224,8 +224,8 @@ TIPOS = {
     "m_adobe2": lambda m: adobe(m, (0.50, 0.38, 0.26)),
     "m_wall": lambda m: adobe(m, (0.52, 0.42, 0.30)),
     "m_roof": lambda m: pbr(m, (0.32, 0.26, 0.19), 0.95, escala=18.0, relieve=0.3, var=0.4),
-    "m_concrete": lambda m: pbr(m, (0.46, 0.44, 0.40), 0.95, escala=14.0, relieve=0.25, var=0.4),
-    "m_sandbag": lambda m: pbr(m, (0.50, 0.42, 0.28), 1.0, escala=40.0, relieve=0.6, var=0.4),
+    "m_concrete": lambda m: pbr(m, (0.30, 0.28, 0.25) if MARCO else (0.46, 0.44, 0.40), 0.95, escala=14.0, relieve=0.35, var=0.5),
+    "m_sandbag": lambda m: pbr(m, (0.36, 0.30, 0.20) if MARCO else (0.50, 0.42, 0.28), 1.0, escala=40.0, relieve=0.6, var=0.4),
     "m_metal": lambda m: pbr(m, (0.30, 0.31, 0.32), 0.5, metal=0.7, escala=30.0, relieve=0.05, var=0.3),
     "m_rust": lambda m: pbr(m, (0.30, 0.13, 0.06), 0.9, metal=0.3, escala=12.0, var=0.5),
     "m_dark": lambda m: pbr(m, (0.03, 0.025, 0.02), 0.8, escala=30.0),
@@ -298,8 +298,10 @@ print("MUEBLES", len(props), "modelos", len(modelos))
 
 # ------------------------------------------------------------------ capa del marco (RGBA): luz de relleno del búnker
 if MARCO:
-    bpy.ops.object.light_add(type="AREA", location=(0.0, -0.4, 31.4)); lz = bpy.context.active_object
-    lz.data.energy = 160.0; lz.data.size = 2.4; lz.data.color = (1.0, 0.85, 0.65)
+    bpy.ops.object.light_add(type="AREA", location=(0.0, -0.3, 30.1)); lz = bpy.context.active_object
+    lz.data.energy = 300.0; lz.data.size = 4.0; lz.data.color = (1.0, 0.82, 0.58)
+    bpy.ops.object.light_add(type="AREA", location=(0.0, 1.8, 28.2)); lf = bpy.context.active_object     # relleno bajo (rebote del suelo)
+    lf.data.energy = 90.0; lf.data.size = 3.0; lf.data.color = (1.0, 0.7, 0.45)
 
 # ------------------------------------------------------------------ terreno lejano: cordilleras y dunas (malla desplazada; el campo de juego |x|<330, z>-760 queda plano y = 0)
 if not MARCO:
@@ -325,14 +327,25 @@ if not MARCO:
             v.co.z = 0.0; continue
         suave = min(d / 350.0, 1.0) ** 1.6
         dunas = (mn.fractal((x * 0.004, zg * 0.004, 1.0), 0.5, 2.0, 5) * 0.5 + 0.5) * 38.0 * suave
-        ridge = 1.0 - abs(mn.fractal((x * 0.0016 + 5, zg * 0.0016 + 9, 0.0), 0.55, 2.1, 7))
+        ridge = 1.0 - abs(mn.fractal((x * 0.0013 + 5, zg * 0.0013 + 9, 0.0), 0.9, 2.0, 4))
         lejos = min(max((-zg - 1000.0) / 1000.0, 0.0), 1.0) + min(max((abs(x) - 700.0) / 1500.0, 0.0), 1.0) * 0.8
-        monte = (max(ridge, 0.0) ** 1.7) * 300.0 * min(lejos * 1.4, 1.0)
+        monte = (max(ridge, 0.0) ** 1.4) * 340.0 * min(lejos * 1.4, 1.0)
         v.co.z = dunas + monte
     ob = bpy.data.objects.new("terreno", me); sc.collection.objects.link(ob); ob.location.z = -0.02
     for p_ in me.polygons: p_.use_smooth = True
     mt = bpy.data.materials.new("m_terreno")
     pbr(mt, (0.46, 0.35, 0.22), 1.0, escala=6.0, relieve=0.6, var=0.5)
+    # perspectiva atmosférica: con la distancia al puesto el color se funde con el polvo del horizonte
+    nt_t = mt.node_tree
+    bs = [n for n in nt_t.nodes if n.type == "BSDF_PRINCIPLED"][0]
+    lk = [l for l in nt_t.links if l.to_socket == bs.inputs["Base Color"]][0]
+    prev = lk.from_socket
+    geo_t = N(nt_t, "ShaderNodeNewGeometry")
+    dist = N(nt_t, "ShaderNodeVectorMath", operation="DISTANCE")
+    nt_t.links.new(geo_t.outputs["Position"], dist.inputs[0]); dist.inputs[1].default_value = (0.0, 0.0, 28.7)
+    fac = math_(nt_t, "DIVIDE", math_(nt_t, "SUBTRACT", dist.outputs["Value"], 700.0), 3200.0, clamp=True)
+    hz = N(nt_t, "ShaderNodeMix", data_type="RGBA"); hz.inputs[7].default_value = (0.74, 0.58, 0.42, 1)
+    nt_t.links.new(fac, hz.inputs[0]); nt_t.links.new(prev, hz.inputs[6]); nt_t.links.new(hz.outputs[2], bs.inputs["Base Color"])
     me.materials.append(mt)
     print("TERRENO", len(me.vertices), "vértices")
 
