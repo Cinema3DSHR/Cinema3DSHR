@@ -1,6 +1,6 @@
 {
   "nombre": "Alfa Full",
   "pitch": 10.0,
-  "mosaicos": {"prefijo": "alfa", "ppm": 144.0, "tile_px": 1296, "tile_m": 9.0, "margen_px": 24,
-    "rect": [-6.0, -5.5, 72.0, 36.0], "cols": 8, "filas": 4}
+  "mosaicos": {"prefijo": "alfa", "ppm": 144.0, "tile_px": 864, "tile_m": 6.0, "margen_px": 24,
+    "rect": [-6.0, -5.5, 72.0, 36.0], "cols": 12, "filas": 6}
 }
