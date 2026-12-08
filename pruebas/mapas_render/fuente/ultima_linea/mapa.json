@@ -1,0 +1,183 @@
+{
+ "formato": "nexus.mapa/1",
+ "id": "ultima_linea",
+ "nombre": "ÚLTIMA LÍNEA",
+ "version": 1,
+ "armador": "armar_escena_ultima.py",
+ "unidades": "metros; Godot: X este, Y arriba, Z sur; yaw 0 mira a -Z",
+ "fuente": {
+  "geometria_godot": "game/maps/ultima_linea.json (tools/mapas/ultima_generar.py)",
+  "glb": "mapas/ultima_linea/fuente/ultima_linea.glb",
+  "glb_sha256": "1d94d568eefce98aae41d4f2caf50712ab16212a9f18d432a43fbfcac8b05b0a",
+  "exportador": "tools/mapas/ultima_exportar_glb.py",
+  "props": "mapas/ultima_linea/fuente/props.json + props/ (assets/ultima: Blender; galería Sweet Home 3D)",
+  "excluye": [
+   "puesto",
+   "npc",
+   "hidden"
+  ]
+ },
+ "teselas": {
+  "lado_px": 1024,
+  "margen_render_px": 48,
+  "formato_fuente": "png",
+  "ventana_carga": [
+   3,
+   3
+  ],
+  "reserva": 3
+ },
+ "variantes": [
+  {
+   "id": "atardecer",
+   "descripcion": "Atardecer ámbar en el desierto, sol bajo del oeste, polvo en suspensión",
+   "reloj": "17:40"
+  },
+  {
+   "id": "atardecer_marco",
+   "descripcion": "Capa RGBA de la habitación del tirador: ventana, alféizar, municiones y cargador. Sólo nivel L0 (se muestra sin zoom)",
+   "reloj": "17:40",
+   "capa": "marco",
+   "solo_niveles": [
+    0
+   ]
+  }
+ ],
+ "camaras": [
+  {
+   "id": "linea1",
+   "nombre": "PUESTO ELEVADO",
+   "puntos_control": [
+    {
+     "id": "linea",
+     "mundo": [
+      0.0,
+      0.0,
+      -70.0
+     ],
+     "uv": [
+      0.5,
+      1.062747
+     ],
+     "profundidad_m": 72.614
+    },
+    {
+     "id": "aldea_o",
+     "mundo": [
+      -150.0,
+      0.0,
+      -255.0
+     ],
+     "uv": [
+      -0.006245,
+      0.514358
+     ],
+     "profundidad_m": 256.603
+    },
+    {
+     "id": "aldea_e",
+     "mundo": [
+      150.0,
+      0.0,
+      -255.0
+     ],
+     "uv": [
+      1.006245,
+      0.514358
+     ],
+     "profundidad_m": 256.603
+    },
+    {
+     "id": "horizonte",
+     "mundo": [
+      0.0,
+      0.0,
+      -600.0
+     ],
+     "uv": [
+      0.5,
+      0.390532
+     ],
+     "profundidad_m": 599.717
+    }
+   ],
+   "camara": {
+    "pos": [
+     0.0,
+     28.7,
+     0.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -5.9941,
+    "hfov_deg": 60.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 29.128,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 3200,
+     "alto_px": 1440,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 2.0
+    },
+    {
+     "nivel": 1,
+     "ancho_px": 6400,
+     "alto_px": 2880,
+     "region": "campo",
+     "rect_norm": [
+      0.0,
+      0.25172,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 2.0,
+     "aumento_hasta": 4.0
+    },
+    {
+     "nivel": 2,
+     "ancho_px": 12800,
+     "alto_px": 5760,
+     "region": "medio",
+     "rect_norm": [
+      0.0,
+      0.30591,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 4.0,
+     "aumento_hasta": 8.0
+    },
+    {
+     "nivel": 3,
+     "ancho_px": 25600,
+     "alto_px": 11520,
+     "region": "cerca",
+     "rect_norm": [
+      0.0,
+      0.33128,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 8.0,
+     "aumento_hasta": 16.0
+    }
+   ],
+   "aumento_max": 16.0,
+   "limites_mira": {
+    "yaw_rango_deg": 24.0,
+    "pitch_min": -20.0,
+    "pitch_max": 8.0
+   }
+  }
+ ],
+ "notas": "El mapa no conoce misiones (contracts.json). Desierto: rocas, vegetación y escombros modelados en Blender (tools/mapas/blender/ultima_assets.py)."
+}
