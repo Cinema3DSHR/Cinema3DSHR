@@ -1,0 +1,143 @@
+name: Prerender de mapa (Alfa Full) — mosaicos en paralelo → Release
+
+# Orden del dueño (Extracción Vertical): prerenderizar el mapa «Alfa Full» como hace Operación Nexus (opción A): Blender/Cycles dibuja
+# todo lo estático en mosaicos y Godot sólo dibuja lo vivo. El trabajo «plan» arma el mapa con el MISMO código del juego (Godot headless)
+# y lo exporta a GLB; cada mosaico se renderiza en su propia máquina (Cycles CPU + OIDN); el último trabajo publica los PNG en una
+# Release (nunca en el historial de Git). No toca los flujos de película.
+on:
+  workflow_dispatch:
+    inputs:
+      tag: {description: "Tag de la Release destino (p. ej. mapa-alfa-full-v1)", required: true}
+      muestras: {description: "Muestras de Cycles por mosaico", required: false, default: "128"}
+      prueba: {description: "Sólo un mosaico (col,fila) a baja resolución; vacío = todos", required: false, default: ""}
+      ref: {description: "Rama/commit de Extracción Vertical con el mapa", required: false, default: "ccr-32edc66f-ej3spe"}
+  push:
+    branches: ['ccr-32edc66f-ej3spe']
+    paths: ['prerender/alfa_full/orden.json']
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mosaicos: ${{ steps.p.outputs.mosaicos }}
+      tag: ${{ steps.p.outputs.tag }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      prueba: ${{ steps.p.outputs.prueba }}
+      ref: ${{ steps.p.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: {PRUEBA: "${{ inputs.prueba }}", TAG: "${{ inputs.tag }}", MUESTRAS: "${{ inputs.muestras }}", REF: "${{ inputs.ref }}"}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          if not os.environ["TAG"]:   # disparo por push: lo pide orden.json
+              o = json.load(open("prerender/alfa_full/orden.json"))
+              os.environ["TAG"] = o["tag"]; os.environ["MUESTRAS"] = str(o.get("muestras", 128))
+              os.environ["PRUEBA"] = o.get("prueba", ""); os.environ["REF"] = o.get("ref", "ccr-32edc66f-ej3spe")
+          print("tag=" + os.environ["TAG"]); print("muestras=" + os.environ["MUESTRAS"]); print("prueba=" + os.environ["PRUEBA"])
+          print("ref=" + (os.environ["REF"] or "ccr-32edc66f-ej3spe"))
+          L = json.load(open("prerender/alfa_full/nivel.json"))["mosaicos"]
+          t = [{"c": c, "f": f} for f in range(L["filas"]) for c in range(L["cols"])]
+          p = os.environ["PRUEBA"].strip()
+          if p:
+              c, f = [int(x) for x in p.split(",")]; t = [{"c": c, "f": f}]
+          print("mosaicos=" + json.dumps(t))
+          PY
+
+  exportar:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: Cinema3DSHR/Extracci-n-Vertical, ref: "${{ needs.plan.outputs.ref }}", path: vertical}
+      - name: Caché de Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with: {path: ~/godot, key: "godot-bin-${{ env.GODOT_VERSION }}"}
+      - name: Instalar Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && rm godot.zip
+      - name: Exportar el mapa (mismo código del juego) a GLB
+        run: |
+          sudo ln -sf ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          cd vertical
+          godot --headless --import >/dev/null 2>&1 || true
+          mkdir -p ../export
+          godot --headless --path . tools/alfa_full/exportar_glb.tscn -- ../export 2>&1 | tee ../export/log.txt | grep -E "EXPORTADO|SCRIPT ERROR" || true
+          grep -q "EXPORTADO" ../export/log.txt
+          ls -la ../export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: escena-alfa-full
+          path: |
+            export/alfa_full.glb
+            export/escena.json
+          retention-days: 7
+
+  render:
+    needs: [plan, exportar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        m: ${{ fromJSON(needs.plan.outputs.mosaicos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: Cinema3DSHR/Extracci-n-Vertical, ref: "${{ needs.plan.outputs.ref }}", path: vertical, sparse-checkout: assets/alfa_full}
+      - uses: actions/download-artifact@v4
+        with: {name: escena-alfa-full, path: export}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Blender como módulo (bpy) + Pillow
+        run: pip install bpy==5.3.0 pillow
+      - name: Armar la escena
+        env: {VERT: "${{ github.workspace }}/vertical"}
+        run: |
+          cd prerender/alfa_full
+          python3 - <<'PY'
+          import sys; sys.argv = ["x", "--", "../../export/alfa_full.glb", "../../export/escena.json", "alfa_full.blend"]
+          import runpy; runpy.run_path("escena.py", run_name="__main__")
+          PY
+      - name: Mosaico ${{ matrix.m.c }},${{ matrix.m.f }}
+        run: |
+          cd prerender/alfa_full && mkdir -p salida
+          ESC=1.0; [ -n "${{ needs.plan.outputs.prueba }}" ] && ESC=0.25
+          python3 - <<PY
+          import sys, bpy, runpy
+          bpy.ops.wm.open_mainfile(filepath="alfa_full.blend")
+          sys.argv = ["x", "--", "nivel.json", "${{ matrix.m.c }}", "${{ matrix.m.f }}", "salida/alfa_${{ matrix.m.c }}_${{ matrix.m.f }}.png", "${{ needs.plan.outputs.muestras }}", "$ESC"]
+          runpy.run_path("render_mosaico.py", run_name="__main__")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mosaico-${{ matrix.m.c }}-${{ matrix.m.f }}
+          path: prerender/alfa_full/salida/*.png
+          retention-days: 7
+
+  publicar:
+    needs: [plan, render]
+    if: ${{ needs.plan.outputs.prueba == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: mosaicos, pattern: "mosaico-*", merge-multiple: true}
+      - name: Manifiesto y Release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          python3 prerender/alfa_full/ensamblar.py prerender/alfa_full/nivel.json mosaicos "${{ needs.plan.outputs.tag }}"
+          gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Mapa Alfa Full (prerender)" --notes "Mosaicos de Alfa Full (Extracción Vertical). Texturas Poly Haven CC0." mosaicos/*.png mosaicos/manifiesto.json
