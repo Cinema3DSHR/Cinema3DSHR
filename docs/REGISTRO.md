@@ -1,5 +1,10 @@
 # Registro
 
+## 8/12/2026 — Prerender de «Alfa Full» (Extracción Vertical)
+Flujo propio `prerender_alfa_full.yml` + `prerender/alfa_full/` (no toca producciones ni flujos de película). Exporta el mapa con el código del
+juego (Godot headless → GLB + JSON), lo arma en Blender (bpy 5.3) y renderiza 72 mosaicos (6 m, 144 px/m, ortográfica con cabeceo 10°, Cycles CPU,
+512 muestras, OIDN) con hasta 60 máquinas. Release `mapa-alfa-full-v1` (72 PNG + manifiesto). Sin GLB/.blend en el historial.
+
 ## 14/11/2026 — Etapas 1 a 4 (primera entrega)
 
 **Etapa 1 — investigación:** `docs/INFORME_ETAPA1.md`. Blender 5.3 (bpy desde PyPI), Cycles CPU + denoise medido
