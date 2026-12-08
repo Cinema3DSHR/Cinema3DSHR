@@ -8,7 +8,7 @@
   "geometria_godot": "game/maps/estate.json + game/maps/estate/c_*.json (generados por tools/world_builder/estate.py)",
   "red_navegacion": "game/data/blackveil/estate_layout.json (nodes, edges, spots)",
   "glb": "mapas/mansion/fuente/mansion.glb",
-  "glb_sha256": "468a8d1f241647c86d637db2ddf049422908d9035e4214e27b7fbf7cee9374b1",
+  "glb_sha256": "e4110098f084cbad7f5b36fb5ad8eb9c7280368d022bdc3e50b69cf98f0f5c74",
   "colisiones": "mapas/mansion/fuente/colisiones.json",
   "luces": "mapas/mansion/fuente/luces.json",
   "layout": "mapas/mansion/fuente/layout.json",

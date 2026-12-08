@@ -156,6 +156,22 @@ for mat in bpy.data.materials:
     elif nm.lower().startswith(("leaves", "grass_shader", "stems")) or nm in ("Material_5", "Material_6"):
         follaje_vivo(mat, 0.05 if nm.lower().startswith("leaves") else (0.1 if nm.startswith("Material_") else 0.12))
 
+
+# ------------------------------------------------------------------ autos terminados (modelos del dueño, con ruedas y puertas arregladas: fuente/autos/*.glb)
+AUTOS_JSON = os.path.join(RAIZ, "fuente", "autos.json")
+MODELO_DE_AUTO = {"escape": "cls63", "guest": "alpha", "security": "huntley"}
+if os.path.exists(AUTOS_JSON):
+    for a in json.load(open(AUTOS_JSON))["autos"]:
+        ruta = os.path.join(RAIZ, "fuente", "autos", MODELO_DE_AUTO.get(a["role"], "alpha") + ".glb")
+        antes = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=ruta)
+        nuevos = [o for o in bpy.data.objects if o not in antes]
+        raiz_a = [o for o in nuevos if o.parent is None][0]
+        raiz_a.name = "auto_" + a["id"]
+        raiz_a.location = g2b(a["pos"])
+        raiz_a.rotation_euler = (0, 0, math.radians(a["yaw"]))      # yaw de Godot sobre Y = giro sobre Z de Blender; el frente del modelo es +Z de Godot
+        print("AUTO", a["id"], MODELO_DE_AUTO.get(a["role"], "alpha"))
+
 # ------------------------------------------------------------------ luces
 LZ = json.load(open(os.path.join(RAIZ, "fuente", "luces.json")))["luces"]
 L = json.load(open(LAYOUT))
