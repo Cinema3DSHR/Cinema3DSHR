@@ -168,7 +168,21 @@ if os.path.exists(AUTOS_JSON):
         nuevos = [o for o in bpy.data.objects if o not in antes]
         raiz_a = [o for o in nuevos if o.parent is None][0]
         raiz_a.name = "auto_" + a["id"]
-        raiz_a.location = g2b(a["pos"])
+        # apoyado de verdad: se busca la superficie (asfalto/pasto) bajo las 4 ruedas con rayos y se apoya sobre la más alta
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        base = g2b(a["pos"])
+        zs = []
+        for dx in (-0.9, 0.9):
+            for dy in (-1.6, 1.6):
+                c, sn = math.cos(math.radians(a["yaw"])), math.sin(math.radians(a["yaw"]))
+                ox, oy = base[0] + dx * c - dy * sn, base[1] + dx * sn + dy * c
+                ok, hit, _n, _i, ob, _m = sc.ray_cast(dg, (ox, oy, base[2] + 2.0), (0, 0, -1), distance=4.0)
+                if ok and not ob.name.startswith("auto_"):
+                    zs.append(hit.z)
+        z_suelo = max(zs) if zs else base[2]
+        print("AUTO suelo", a["id"], "godot y %.3f" % base[2], "superficie %.3f" % z_suelo)
+        raiz_a.location = (base[0], base[1], z_suelo)
         raiz_a.rotation_euler = (0, 0, math.radians(a["yaw"]))      # yaw de Godot sobre Y = giro sobre Z de Blender; el frente del modelo es +Z de Godot
         print("AUTO", a["id"], MODELO_DE_AUTO.get(a["role"], "alpha"))
 
