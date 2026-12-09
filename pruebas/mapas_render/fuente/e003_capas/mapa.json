@@ -8,7 +8,7 @@
  "fuente": {
   "geometria_godot": "game/maps/e003_capas.json (MAPA_ID=e003_capas tools/mapas/e002_generar.py)",
   "glb": "suelo.glb + arq.glb",
-  "glb_sha256": "a5911b72997cdf4809dcda1a758217e779d9e4e5166c71f284c2bc15f1d45cf3",
+  "glb_sha256": "990a863c1a3909ce757788ebf3676777dc08f81be64d15e6ebec426cd71151de",
   "exportador": "tools/mapas/ultima_exportar_glb.py (MAPA_ID=e003_capas GRUPOS=suelo | GRUPOS=casa,edif)",
   "arboles": "mapas/e003_capas/fuente/arboles.json",
   "texturas": "ambientCG (CC0): Asphalt031, Grass004, Plaster001, RoofingTiles006, Bricks029, Concrete034"

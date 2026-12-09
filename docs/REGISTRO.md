@@ -909,3 +909,6 @@ Exp. 003: segunda pasada de render (pasto sin brillo especular para que suelo y 
 
 ## Exp. 002 «ASFALTO» — render de la casa con muebles (9/12/2026)
 Fuente `e002_asfalto` v2: muebles en la casa y el edificio (visibles por las ventanas al hacer zoom), GLB sha256 d2a6a0ea…, 34 trabajos (L0–L3), 192 muestras.
+
+## Mapas · e003_capas v1b — capa de casas con muebles (Operación Nexus)
+`arq.glb` ahora incluye mobiliario (casa y edificio); el suelo no cambia. Se vuelve a renderizar sólo `arq_marco` (filtro `arq_marco`).
