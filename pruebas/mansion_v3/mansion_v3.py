@@ -258,10 +258,10 @@ if TRABAJO == "plan":
 if TRABAJO == "horizonte":
     solo_visible(["terreno", "lejos"]); configurar(MUESTRAS, False)
     cd = bpy.data.cameras.new("h"); cd.type = "PANO"; cd.panorama_type = "EQUIRECTANGULAR"
-    cd.latitude_min, cd.latitude_max = math.radians(-14), math.radians(20); cd.longitude_min, cd.longitude_max = math.radians(-70), math.radians(70)
+    cd.latitude_min, cd.latitude_max = math.radians(-45), math.radians(20); cd.longitude_min, cd.longitude_max = math.radians(-70), math.radians(70)
     cd.clip_end = 8000.0
     c = bpy.data.objects.new("h", cd); sc.collection.objects.link(c); c.location = P; c.rotation_euler = (math.radians(90), 0, 0); sc.camera = c
-    sc.render.resolution_x, sc.render.resolution_y = 5600, 1360
+    sc.render.resolution_x, sc.render.resolution_y = 5600, 2600
 elif TRABAJO == "piso_medio":
     terreno_recortado(); solo_visible(["terreno_piso", "piso"]); configurar(MUESTRAS, True)
     ventana(6144, 3072, 6, 100.0, g2b((0.0, SUELO, 45.0)), IDX)
