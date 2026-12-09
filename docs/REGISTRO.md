@@ -918,3 +918,6 @@ Misma cámara maestra y mismo GLB; se vuelve a renderizar sólo la variante `hor
 
 ## Mapas · e003_capas v1d — casa y edificio a detalle alto (Operación Nexus)
 Dos cámaras nuevas (`casa_hi`, `edif_hi`): misma cámara maestra, región de cada edificio, equivalente a 76800 px de cuadro (≈×24), RGBA, 10 mosaicos cada una. Filtro `_hi.arq_marco`.
+
+## Mapas · e003_capas v1e — detalle alto de las casas a 51200 px
+El intento a 76800 px salió mal (Blender limita a 65536 px por lado: mosaicos recortados/corridos). Se repite a 51200 px (≈×16), filtro `_hi.arq_marco`.

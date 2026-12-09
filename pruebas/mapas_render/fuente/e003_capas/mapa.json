@@ -119,8 +119,8 @@
    "niveles": [
     {
      "nivel": 0,
-     "ancho_px": 76800,
-     "alto_px": 34560,
+     "ancho_px": 51200,
+     "alto_px": 23040,
      "region": "casa",
      "rect_norm": [
       0.47731,
@@ -151,8 +151,8 @@
    "niveles": [
     {
      "nivel": 0,
-     "ancho_px": 76800,
-     "alto_px": 34560,
+     "ancho_px": 51200,
+     "alto_px": 23040,
      "region": "edificio",
      "rect_norm": [
       0.52141,
@@ -250,8 +250,8 @@
     0.52269,
     0.35545
    ],
-   "nivel_ancho_px": 76800,
-   "nivel_alto_px": 34560
+   "nivel_ancho_px": 51200,
+   "nivel_alto_px": 23040
   },
   "edif_hi": {
    "archivo": "edif_hi.png",
@@ -261,8 +261,8 @@
     0.5771,
     0.35525
    ],
-   "nivel_ancho_px": 76800,
-   "nivel_alto_px": 34560
+   "nivel_ancho_px": 51200,
+   "nivel_alto_px": 23040
   }
  },
  "notas": "Prueba de capas separadas: el suelo es un plano 3D real, la arquitectura una malla con relieve y el horizonte un fondo; la cámara de muerte avanza físicamente."
