@@ -1,0 +1,183 @@
+{
+ "formato": "nexus.mapa/1",
+ "id": "e003_capas",
+ "nombre": "EXPERIMENTO 003 · CAPAS",
+ "version": 1,
+ "armador": "armar_escena_e003.py",
+ "unidades": "metros; Godot: X este, Y arriba, Z sur; yaw 0 mira a -Z",
+ "fuente": {
+  "geometria_godot": "game/maps/e003_capas.json (MAPA_ID=e003_capas tools/mapas/e002_generar.py)",
+  "glb": "suelo.glb + arq.glb",
+  "glb_sha256": "a5911b72997cdf4809dcda1a758217e779d9e4e5166c71f284c2bc15f1d45cf3",
+  "exportador": "tools/mapas/ultima_exportar_glb.py (MAPA_ID=e003_capas GRUPOS=suelo | GRUPOS=casa,edif)",
+  "arboles": "mapas/e003_capas/fuente/arboles.json",
+  "texturas": "ambientCG (CC0): Asphalt031, Grass004, Plaster001, RoofingTiles006, Bricks029, Concrete034"
+ },
+ "teselas": {
+  "lado_px": 1024,
+  "margen_render_px": 48,
+  "formato_fuente": "png"
+ },
+ "variantes": [
+  {
+   "id": "horizonte",
+   "descripcion": "Cielo, lomas y campo (todo menos la arquitectura)",
+   "reloj": "18:10"
+  },
+  {
+   "id": "arq_marco",
+   "descripcion": "Capa RGBA: casa, edificio y árboles junto a ellos",
+   "reloj": "18:10",
+   "capa": "marco"
+  },
+  {
+   "id": "suelo",
+   "descripcion": "Suelo cenital con las sombras de todo",
+   "reloj": "18:10"
+  }
+ ],
+ "camaras": [
+  {
+   "id": "e003",
+   "nombre": "MESA DEL PUESTO (horizonte)",
+   "camara": {
+    "pos": [
+     0.0,
+     3.28,
+     0.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -4.0013,
+    "hfov_deg": 50.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 23.702,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 3200,
+     "alto_px": 1440,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 1.0
+    }
+   ]
+  },
+  {
+   "id": "casas",
+   "nombre": "CASAS (arquitectura RGBA ×4)",
+   "camara": {
+    "pos": [
+     0.0,
+     3.28,
+     0.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -4.0013,
+    "hfov_deg": 50.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 23.702,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 12800,
+     "alto_px": 5760,
+     "region": "casas",
+     "rect_norm": [
+      0.34644,
+      0.26523,
+      0.65356,
+      0.36513
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 1.0
+    }
+   ]
+  },
+  {
+   "id": "suelo",
+   "nombre": "SUELO cenital ortogonal",
+   "camara": {
+    "pos": [
+     0.0,
+     3.28,
+     0.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -4.0013,
+    "hfov_deg": 50.0,
+    "aspecto": 2.222222,
+    "ortho": {
+     "ancho_m": 120.0,
+     "alto_m": 450.0,
+     "centro": [
+      0.0,
+      -215.0
+     ],
+     "px_m": 12
+    }
+   },
+   "vfov_deg": 0.0,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 1440,
+     "alto_px": 5400,
+     "region": "suelo",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 1.0
+    }
+   ]
+  }
+ ],
+ "capas": {
+  "suelo": {
+   "archivo": "suelo.png",
+   "ortho": {
+    "ancho_m": 120.0,
+    "alto_m": 450.0,
+    "centro": [
+     0.0,
+     -215.0
+    ],
+    "px_m": 12
+   },
+   "px": [
+    1440,
+    5400
+   ]
+  },
+  "arq": {
+   "archivo": "arq.png",
+   "rect_norm": [
+    0.34644,
+    0.26523,
+    0.65356,
+    0.36513
+   ],
+   "nivel_ancho_px": 12800,
+   "nivel_alto_px": 5760
+  },
+  "horizonte": {
+   "archivo": "horizonte.png",
+   "px": [
+    3200,
+    1440
+   ]
+  }
+ },
+ "notas": "Prueba de capas separadas: el suelo es un plano 3D real, la arquitectura una malla con relieve y el horizonte un fondo; la cámara de muerte avanza físicamente."
+}

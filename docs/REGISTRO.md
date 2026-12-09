@@ -901,3 +901,6 @@ Dos variantes: `atardecer` (escenario limpio, L0–L3, 132 mosaicos) y `atardece
 
 ## Exp. 002 «ASFALTO» — render de la escena con casa centrada (9/12/2026)
 Fuente `e002_asfalto` actualizada (GLB sha256 fd2e2ab1…, 34 trabajos). Render por `render_mapa.yml` con 192 muestras.
+
+## Exp. 003 «CAPAS» — render por pasadas (9/12/2026)
+Fuente `e003_capas`: suelo.glb + arq.glb (LFS), armador `armar_escena_e003.py`, 30 trabajos: suelo cenital ortogonal (12 px/m), arquitectura RGBA (×4) y horizonte. `render_mapa.yml` acepta ahora fuentes por capas (hash de suelo.glb+arq.glb). Resultado: teselas para ensamblar suelo.png / arq.png / horizonte.png.
