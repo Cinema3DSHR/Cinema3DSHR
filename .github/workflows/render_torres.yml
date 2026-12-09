@@ -22,11 +22,14 @@ jobs:
     outputs:
       matriz: ${{ steps.p.outputs.matriz }}
     steps:
+      - uses: actions/checkout@v4
       - id: p
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           m = [{"t": "fachada", "i": i} for i in range(18)] + [{"t": "piso_medio", "i": i} for i in range(12)] + [{"t": "piso_fino", "i": i} for i in range(18)] + [{"t": "horizonte", "i": 0}, {"t": "ref", "i": 0}]
+          solo = json.load(open("pruebas/torres_render/pedido.json")).get("solo")
+          if solo: m = [j for j in m if j["t"] in solo]
           print("matriz=" + json.dumps(m))
           PY
 

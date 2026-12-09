@@ -40,8 +40,12 @@ def tex_mat(nombre, tam, tinte=(1, 1, 1), rough=None, metal=0.0):
     mix.inputs[7].default_value = (*tinte, 1.0)
     nt.links.new(c.outputs["Color"], mix.inputs[6]); nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
     nmap = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(nn.outputs["Color"], nmap.inputs["Color"]); nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
-    nt.links.new(r.outputs["Color"], bsdf.inputs["Roughness"]); bsdf.inputs["Metallic"].default_value = metal
-    bsdf.inputs["Specular IOR Level"].default_value = 0.04 if metal < 0.1 else 0.5      # sin brillo rasante del cielo (como en Godot)
+    if nombre in ("pasto", "asfalto"):      # piso mate total: sin brillo dependiente del ángulo (la foto se proyecta luego desde otras cámaras)
+        bsdf.inputs["Roughness"].default_value = 1.0
+    else:
+        nt.links.new(r.outputs["Color"], bsdf.inputs["Roughness"])
+    bsdf.inputs["Metallic"].default_value = metal
+    bsdf.inputs["Specular IOR Level"].default_value = (0.0 if nombre in ("pasto", "asfalto") else 0.04) if metal < 0.1 else 0.5      # sin brillo rasante del cielo (como en Godot)
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"]); _mats[k] = m; return m
 
 def color_mat(c, rough=0.7, emi=0.0, metal=0.0, alfa=1.0):

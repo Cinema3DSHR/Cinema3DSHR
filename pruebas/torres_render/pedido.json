@@ -1,1 +1,1 @@
-{"muestras": 64, "nota": "v2: piso desde el tirador (medio+fino), cielo corregido", "n": 2}
+{"muestras": 64, "solo": ["piso_medio","piso_fino","horizonte"], "nota": "v3: piso mate"}
