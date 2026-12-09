@@ -29,7 +29,7 @@ jobs:
           import json
           plan = json.load(open("pruebas/mansion_v3/plan.json"))
           m = [{"t": "horizonte", "i": 0}, {"t": "ref", "i": 0}]
-          m += [{"t": "piso_medio", "i": i} for i in range(8)] + [{"t": "piso_fino", "i": i} for i in range(24)] + [{"t": "casa", "i": i} for i in range(18)]
+          m += [{"t": "piso_medio", "i": i} for i in range(18)] + [{"t": "piso_fino", "i": i} for i in range(24)] + [{"t": "casa", "i": i} for i in range(18)]
           m += [{"t": "obj", "i": i} for i in range(len(plan["tarjetas"]))]
           solo = json.load(open("pruebas/mansion_v3/pedido.json")).get("solo")
           if solo: m = [j for j in m if j["t"] in solo]

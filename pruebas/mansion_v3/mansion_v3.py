@@ -240,7 +240,7 @@ def terreno_recortado():
         for f in bm.faces:
             vs = [MW @ v.co for v in f.verts]
             zmax = max(v.z for v in vs); gz = [-v.y for v in vs]
-            if zmax > 19.0 or min(gz) < -100.0 or max(gz) > 70.0 or max(abs(v.x) for v in vs) > 170.0:
+            if zmax > 19.0 or min(gz) < -100.0 or max(gz) > 125.0 or max(abs(v.x) for v in vs) > 170.0:
                 borrar.append(f)
         bmesh.ops.delete(bm, geom=borrar, context="FACES")
         bm.to_mesh(me); bm.free()
@@ -264,7 +264,7 @@ if TRABAJO == "horizonte":
     sc.render.resolution_x, sc.render.resolution_y = 5600, 1360
 elif TRABAJO == "piso_medio":
     terreno_recortado(); solo_visible(["terreno_piso", "piso"]); configurar(MUESTRAS, True)
-    ventana(4096, 2048, 4, 66.0, g2b((CAM["pos"][0] + 6.0, SUELO, -60.0)), IDX)
+    ventana(6144, 3072, 6, 100.0, g2b((0.0, SUELO, 45.0)), IDX)
 elif TRABAJO == "piso_fino":
     terreno_recortado(); solo_visible(["terreno_piso", "piso"]); configurar(MUESTRAS, True)
     ventana(6144, 4096, 6, 30.0, g2b((CAM["pos"][0] - 8.0, SUELO, -25.0)), IDX)
