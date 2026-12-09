@@ -26,7 +26,7 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
-          m = [{"t": "fachada", "i": i} for i in range(18)] + [{"t": "suelo_lejos", "i": i} for i in range(9)] + [{"t": "suelo_cerca", "i": i} for i in range(9)] + [{"t": "horizonte", "i": 0}, {"t": "ref", "i": 0}]
+          m = [{"t": "fachada", "i": i} for i in range(18)] + [{"t": "piso_medio", "i": i} for i in range(12)] + [{"t": "piso_fino", "i": i} for i in range(18)] + [{"t": "horizonte", "i": 0}, {"t": "ref", "i": 0}]
           print("matriz=" + json.dumps(m))
           PY
 

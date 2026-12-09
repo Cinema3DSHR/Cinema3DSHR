@@ -123,8 +123,11 @@ def construir():
 def cielo_y_sol():
     w = bpy.data.worlds.new("w"); w.use_nodes = True; nt = w.node_tree; nt.nodes.clear()
     sk = nt.nodes.new("ShaderNodeTexSky"); sk.sky_type = "NISHITA"; sk.sun_elevation = math.radians(38); sk.sun_rotation = math.radians(180 + 25)
-    sk.sun_disc = False; sk.air_density = 1.0; sk.dust_density = 0.4
-    bg = nt.nodes.new("ShaderNodeBackground"); bg.inputs[1].default_value = 0.55; o = nt.nodes.new("ShaderNodeOutputWorld")
+    sk.sun_disc = False; sk.air_density = 1.2; sk.dust_density = 0.2
+    bg = nt.nodes.new("ShaderNodeBackground"); bg.inputs[1].default_value = 0.55
+    lp = nt.nodes.new("ShaderNodeLightPath"); mt = nt.nodes.new("ShaderNodeMath"); mt.operation = "MULTIPLY_ADD"
+    mt.inputs[1].default_value = -0.38; mt.inputs[2].default_value = 0.55; nt.links.new(lp.outputs["Is Camera Ray"], mt.inputs[0]); nt.links.new(mt.outputs[0], bg.inputs[1])   # el cielo que se VE es más oscuro que el que ilumina
+    o = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(sk.outputs[0], bg.inputs[0]); nt.links.new(bg.outputs[0], o.inputs[0]); sc.world = w
     # sol explícito: la misma dirección que el DirectionalLight3D de Godot (rotación -38°, 25°; detrás del tirador)
     ld = bpy.data.lights.new("sol", "SUN"); ld.energy = 3.0; ld.angle = math.radians(0.6)
@@ -154,27 +157,23 @@ def configurar(muestras, transparente=False):
     if os.environ.get("TORRES_BAJA"): r.resolution_percentage = int(os.environ["TORRES_BAJA"]); sc.cycles.samples = 12
 
 construir(); cielo_y_sol()
-ctr_fachada = Vector((0.0, DIST + 7.0, 5.25))
-if TRABAJO == "fachada":
-    # perspectiva desde el tirador, ventana ajustada al edificio: 6144x3072 en mosaicos de 1024 (+ margen); sólo la arquitectura
-    ocultar({"suelo", "montes"}); configurar(MUESTRAS, True)
-    W, H = 6144, 3072; col, fila = IDX % 6, IDX // 6
-    camara_persp(OJOS, ctr_fachada, HFOV_FACHADA, TILE + 2 * MARGEN, TILE + 2 * MARGEN)
-    # el mosaico es una subventana de la imagen completa: desplazamiento de sensor (en fracción del ancho)
+def ventana(W, H, cols, hfov, mira, idx):
+    """Mosaico idx (de cols columnas) de una imagen completa W x H en perspectiva desde el tirador (subventana por desplazamiento del sensor)."""
+    col, fila = idx % cols, idx // cols
+    camara_persp(OJOS, mira, hfov, TILE + 2 * MARGEN, TILE + 2 * MARGEN)
     cx = (col * TILE + TILE / 2) - W / 2; cy = H / 2 - (fila * TILE + TILE / 2)
-    cam = sc.camera.data
-    # ángulo del mosaico: el campo del mosaico es TILE/W del campo completo (tangente), con margen
-    tw = 2 * math.tan(math.radians(HFOV_FACHADA) / 2); tt = (TILE + 2 * MARGEN) / W * tw
-    cam.angle = 2 * math.atan(tt / 2); cam.shift_x = (cx / W) * tw / tt; cam.shift_y = (cy / W) * tw / tt
-elif TRABAJO in ("suelo_lejos", "suelo_cerca"):
-    ocultar({"edificio", "montes"}); configurar(MUESTRAS, False)
-    cm = 0.10 if TRABAJO == "suelo_lejos" else 0.02; lado = TILE * cm
-    cx0, cy0 = (0.0, 80.0) if TRABAJO == "suelo_lejos" else (0.0, 147.0)         # centro del mosaico central (x, y Blender)
-    col, fila = IDX % 3, IDX // 3
-    x = cx0 + (col - 1) * lado; y = cy0 + (1 - fila) * lado
-    cd = bpy.data.cameras.new("s"); cd.type = "ORTHO"; cd.ortho_scale = lado + 2 * MARGEN * cm; cd.clip_start = 1; cd.clip_end = 400
-    c = bpy.data.objects.new("s", cd); sc.collection.objects.link(c); c.location = (x, y, 100); c.rotation_euler = (0, 0, 0); sc.camera = c
-    sc.render.resolution_x = sc.render.resolution_y = TILE + 2 * MARGEN
+    tw = 2 * math.tan(math.radians(hfov) / 2); tt = (TILE + 2 * MARGEN) / W * tw
+    cam = sc.camera.data; cam.angle = 2 * math.atan(tt / 2); cam.shift_x = (cx / W) * tw / tt; cam.shift_y = (cy / W) * tw / tt
+
+if TRABAJO == "fachada":
+    ocultar({"suelo", "montes"}); configurar(MUESTRAS, True)
+    ventana(6144, 3072, 6, HFOV_FACHADA, Vector((0.0, DIST + 7.0, 5.25)), IDX)
+elif TRABAJO == "piso_medio":      # todo el piso (pasto + calle) desde el tirador, transparente donde no hay piso
+    ocultar({"edificio", "montes"}); configurar(MUESTRAS, True)
+    ventana(4096, 3072, 4, 70.0, g2b((0, 0, -170.0)), IDX)
+elif TRABAJO == "piso_fino":       # detalle fino del piso desde el tirador (ventana de 30°)
+    ocultar({"edificio", "montes"}); configurar(MUESTRAS, True)
+    ventana(6144, 3072, 6, 30.0, g2b((0, 0, -135.0)), IDX)
 elif TRABAJO == "horizonte":
     ocultar({"edificio", "suelo"}); configurar(MUESTRAS, False)
     # panorama equirrectangular: long ±70°, lat -7°..+20° a 40 px/grado (el mismo rango que usa Godot)
