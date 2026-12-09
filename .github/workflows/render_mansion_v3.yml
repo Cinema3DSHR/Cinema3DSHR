@@ -1,0 +1,95 @@
+name: "Render mansión escenario versión 3 (piso, casa, objetos con oclusión y horizonte por separado)"
+
+# Operación Nexus: pruebas/mansion_v3/mansion_v3.py arma la mansión (fuente en pruebas/mapas_render/fuente/mansion) y renderiza por trabajo
+# un mosaico del piso (medio y fino), de la casa, una tarjeta por objeto (autos sueltos, grupos de árboles, etc.), el horizonte y una referencia.
+on:
+  workflow_dispatch:
+    inputs:
+      muestras: {description: "Muestras de Cycles", required: false, default: "64"}
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/mansion_v3/pedido.json"]
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: "4.2.3"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          plan = json.load(open("pruebas/mansion_v3/plan.json"))
+          m = [{"t": "horizonte", "i": 0}, {"t": "ref", "i": 0}]
+          m += [{"t": "piso_medio", "i": i} for i in range(8)] + [{"t": "piso_fino", "i": i} for i in range(24)] + [{"t": "casa", "i": i} for i in range(18)]
+          m += [{"t": "obj", "i": i} for i in range(len(plan["tarjetas"]))]
+          solo = json.load(open("pruebas/mansion_v3/pedido.json")).get("solo")
+          if solo: m = [j for j in m if j["t"] in solo]
+          print("matriz=" + json.dumps(m))
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          if [ ! -x "$HOME/blender/blender" ]; then
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              for URL in "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"; do
+                curl -sSL --retry 3 -o /tmp/b.tar.xz "$URL" && xz -t /tmp/b.tar.xz 2>/dev/null && ok=1 && break
+              done
+              [ $ok = 1 ] && break
+              sleep $((RANDOM % 20 + 10))
+            done
+            [ $ok = 1 ] || { echo "::error::no se pudo bajar Blender"; exit 1; }
+            tar -xJ -C "$HOME" -f /tmp/b.tar.xz
+            mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
+          fi
+          "$HOME/blender/blender" --version | head -1
+      - name: Preparar fuente
+        run: |
+          set -e
+          F=pruebas/mapas_render/fuente/mansion
+          mkdir -p /tmp/mapa/fuente
+          cp $F/mapa.json /tmp/mapa/mapa.json
+          cp -r $F/mansion.glb $F/luces.json $F/layout.json $F/autos.json $F/autos /tmp/mapa/fuente/
+      - name: Renderizar ${{ matrix.job.t }} ${{ matrix.job.i }}
+        run: |
+          set -e
+          mkdir -p out
+          T="${{ matrix.job.t }}"; I="${{ matrix.job.i }}"
+          [ "$T" = obj ] && T="obj_$I"
+          MAPA_DIR=/tmp/mapa "$HOME/blender/blender" -b -P pruebas/mansion_v3/mansion_v3.py -- "$T" "$I" "out/${{ matrix.job.t }}_${{ matrix.job.i }}.png" "${{ inputs.muestras || 64 }}" 2>&1 | grep -E "LISTO|Error|Traceback" || { echo "::error::falló"; exit 1; }
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mv3-${{ matrix.job.t }}-${{ matrix.job.i }}
+          path: out
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
