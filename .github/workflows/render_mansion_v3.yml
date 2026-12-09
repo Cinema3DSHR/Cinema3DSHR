@@ -47,6 +47,8 @@ jobs:
         job: ${{ fromJSON(needs.plan.outputs.matriz) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - uses: actions/cache@v4
         with:
           path: ~/blender
