@@ -912,3 +912,6 @@ Fuente `e002_asfalto` v2: muebles en la casa y el edificio (visibles por las ven
 
 ## Mapas · e003_capas v1b — capa de casas con muebles (Operación Nexus)
 `arq.glb` ahora incluye mobiliario (casa y edificio); el suelo no cambia. Se vuelve a renderizar sólo `arq_marco` (filtro `arq_marco`).
+
+## Mapas · e003_capas v1c — foto del suelo + cielo a 6400 px (Operación Nexus)
+Misma cámara maestra y mismo GLB; se vuelve a renderizar sólo la variante `horizonte` (suelo y fondo vistos desde el puesto, sin arquitectura) a 6400×2880 (21 mosaicos). Se usa como suelo proyectado desde el puesto y como horizonte.

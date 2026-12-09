@@ -55,8 +55,8 @@
    "niveles": [
     {
      "nivel": 0,
-     "ancho_px": 3200,
-     "alto_px": 1440,
+     "ancho_px": 6400,
+     "alto_px": 2880,
      "region": "cuadro",
      "rect_norm": [
       0.0,
