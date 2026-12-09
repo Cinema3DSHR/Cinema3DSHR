@@ -150,7 +150,7 @@ def follaje(mat, claro=(0.17, 0.30, 0.06), oscuro=(0.04, 0.11, 0.02)):
 # ------------------------------------------------------------------ materiales por nombre (los que dejó el exportador)
 TIPOS = {
     "m_road": lambda m: textura_real(m, "asfalto", 3.0, tinte=(0.5, 0.5, 0.53), macro=0.5, macro_escala=0.05, macro_color=(0.55, 0.55, 0.58)),
-    "m_grass": lambda m: textura_real(m, "pasto", 1.8, tinte=(0.55, 0.85, 0.3), macro=1.7, macro_escala=0.02, macro_color=(0.42, 0.5, 0.18), rug_mult=1.0, fuerza_normal=1.4, spec=0.06),
+    "m_grass": lambda m: textura_real(m, "pasto", 1.8, tinte=(0.55, 0.85, 0.3), macro=1.7, macro_escala=0.02, macro_color=(0.42, 0.5, 0.18), rug_mult=1.0, fuerza_normal=1.4, spec=0.0),
     "m_concrete": lambda m: textura_real(m, "hormigon", 2.0, tinte=(0.9, 0.9, 0.88), macro=0.4, macro_escala=0.04),
     "m_plaster": lambda m: textura_real(m, "revoque", 2.6, tinte=(1.0, 0.86, 0.66), macro=0.5, macro_escala=0.08, macro_color=(0.7, 0.62, 0.5)),
     "m_stucco": lambda m: textura_real(m, "revoque2", 2.6, tinte=(0.92, 0.92, 0.9), macro=0.5, macro_escala=0.08, macro_color=(0.65, 0.65, 0.62)),
@@ -269,7 +269,7 @@ ob = bpy.data.objects.new("terreno", me); sc.collection.objects.link(ob); ob.loc
 for p_ in me.polygons:
     p_.use_smooth = True
 mt = bpy.data.materials.new("m_terreno")
-textura_real(mt, "pasto", 6.0, tinte=(0.28, 0.5, 0.18), macro=1.2, macro_escala=0.003, macro_color=(0.5, 0.6, 0.3), spec=0.04)
+textura_real(mt, "pasto", 6.0, tinte=(0.28, 0.5, 0.18), macro=1.2, macro_escala=0.003, macro_color=(0.5, 0.6, 0.3), spec=0.0)
 nt_t = mt.node_tree
 bs = [n for n in nt_t.nodes if n.type == "BSDF_PRINCIPLED"][0]
 lk = [l for l in nt_t.links if l.to_socket == bs.inputs["Base Color"]][0]
@@ -297,6 +297,21 @@ sky = N(nt, "ShaderNodeTexSky", sky_type="NISHITA", sun_elevation=math.radians(1
 nt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
 nt.links.new(bg.outputs[0], sal.inputs[0])
 sc.world = w
+
+# huellas de las construcciones en la pasada del suelo: un piso liso emisivo (la sombra del techo las dejaba negras)
+if VARIANTE == "suelo":
+    AR_J = json.load(open(os.path.join(FUENTE, "arboles.json")))
+    mpad = bpy.data.materials.new("m_huella"); mpad.use_nodes = True
+    ntp = mpad.node_tree; ntp.nodes.clear()
+    em = N(ntp, "ShaderNodeEmission"); em.inputs["Color"].default_value = (0.30, 0.27, 0.22, 1); em.inputs["Strength"].default_value = 1.0
+    sp = N(ntp, "ShaderNodeOutputMaterial"); ntp.links.new(em.outputs[0], sp.inputs[0])
+    for nombre in ("casa", "edificio"):
+        x0, x1, z0, z1 = AR_J[nombre]
+        me_p = bpy.data.meshes.new("huella_" + nombre)
+        vs = [g2b((x0, 0.03, z0)), g2b((x1, 0.03, z0)), g2b((x1, 0.03, z1)), g2b((x0, 0.03, z1))]
+        me_p.from_pydata(vs, [], [(0, 1, 2, 3)]); me_p.materials.append(mpad)
+        ob_p = bpy.data.objects.new("huella_" + nombre, me_p); sc.collection.objects.link(ob_p)
+        OBJ_SUELO.append(ob_p)
 
 # ------------------------------------------------------------------ pasadas (capas): qué ve la cámara en cada una. Lo que queda oculto a la cámara SIGUE proyectando sombra y rebotando luz.
 ARB = list(col_ar.objects)
