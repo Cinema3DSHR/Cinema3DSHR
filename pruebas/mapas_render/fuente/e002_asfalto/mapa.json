@@ -8,7 +8,7 @@
  "fuente": {
   "geometria_godot": "game/maps/e002_asfalto.json (tools/mapas/e002_generar.py)",
   "glb": "mapas/e002_asfalto/fuente/e002_asfalto.glb",
-  "glb_sha256": "fd2e2ab1bfa456487ec68bbc08df8e90dd0d93c42d5a490756aa77ff674e2ec7",
+  "glb_sha256": "d2a6a0eae253197e9593176fdf40934cbfe908a02c8d29708657d99202113f25",
   "exportador": "tools/mapas/ultima_exportar_glb.py (MAPA_ID=e002_asfalto)",
   "arboles": "mapas/e002_asfalto/fuente/arboles.json",
   "texturas": "ambientCG (CC0): Asphalt031, Grass004, Plaster001, RoofingTiles006, Bricks029, Concrete034",

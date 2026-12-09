@@ -151,6 +151,7 @@ TIPOS = {
     "m_brick": lambda m: textura_real(m, "ladrillo", 1.4),
     "m_white": lambda m: pbr(m, (0.78, 0.78, 0.74), 0.7, escala=30.0, relieve=0.15, var=0.3),
     "m_frame": lambda m: pbr(m, (0.82, 0.82, 0.8), 0.6, escala=40.0, relieve=0.02, var=0.1),
+    "m_carpet": lambda m: pbr(m, (0.34, 0.12, 0.10), 0.9, escala=40.0, relieve=0.05, var=0.35),
     "m_wood": lambda m: pbr(m, (0.30, 0.19, 0.10), 0.6, escala=60.0, relieve=0.02, var=0.45),
     "m_metal": lambda m: pbr(m, (0.35, 0.36, 0.38), 0.45, metal=0.7, escala=30.0, relieve=0.05, var=0.3),
 }

@@ -906,3 +906,6 @@ Fuente `e002_asfalto` actualizada (GLB sha256 fd2e2ab1…, 34 trabajos). Render 
 Fuente `e003_capas`: suelo.glb + arq.glb (LFS), armador `armar_escena_e003.py`, 30 trabajos: suelo cenital ortogonal (12 px/m), arquitectura RGBA (×4) y horizonte. `render_mapa.yml` acepta ahora fuentes por capas (hash de suelo.glb+arq.glb). Resultado: teselas para ensamblar suelo.png / arq.png / horizonte.png.
 
 Exp. 003: segunda pasada de render (pasto sin brillo especular para que suelo y horizonte coincidan; piso liso bajo las construcciones en la pasada del suelo).
+
+## Exp. 002 «ASFALTO» — render de la casa con muebles (9/12/2026)
+Fuente `e002_asfalto` v2: muebles en la casa y el edificio (visibles por las ventanas al hacer zoom), GLB sha256 d2a6a0ea…, 34 trabajos (L0–L3), 192 muestras.
