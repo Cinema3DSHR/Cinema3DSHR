@@ -102,6 +102,70 @@
    ]
   },
   {
+   "id": "casa_hi",
+   "nombre": "CASA (detalle alto RGBA)",
+   "camara": {
+    "pos": [
+     0.0,
+     3.28,
+     0.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -4.0013,
+    "hfov_deg": 50.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 23.702,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 76800,
+     "alto_px": 34560,
+     "region": "casa",
+     "rect_norm": [
+      0.47731,
+      0.3054,
+      0.52269,
+      0.35545
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 1.0
+    }
+   ]
+  },
+  {
+   "id": "edif_hi",
+   "nombre": "EDIFICIO (detalle alto RGBA)",
+   "camara": {
+    "pos": [
+     0.0,
+     3.28,
+     0.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -4.0013,
+    "hfov_deg": 50.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 23.702,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 76800,
+     "alto_px": 34560,
+     "region": "edificio",
+     "rect_norm": [
+      0.52141,
+      0.29653,
+      0.5771,
+      0.35525
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 1.0
+    }
+   ]
+  },
+  {
    "id": "suelo",
    "nombre": "SUELO cenital ortogonal",
    "camara": {
@@ -174,9 +238,31 @@
   "horizonte": {
    "archivo": "horizonte.png",
    "px": [
-    3200,
-    1440
+    6400,
+    2880
    ]
+  },
+  "casa_hi": {
+   "archivo": "casa_hi.png",
+   "rect_norm": [
+    0.47731,
+    0.3054,
+    0.52269,
+    0.35545
+   ],
+   "nivel_ancho_px": 76800,
+   "nivel_alto_px": 34560
+  },
+  "edif_hi": {
+   "archivo": "edif_hi.png",
+   "rect_norm": [
+    0.52141,
+    0.29653,
+    0.5771,
+    0.35525
+   ],
+   "nivel_ancho_px": 76800,
+   "nivel_alto_px": 34560
   }
  },
  "notas": "Prueba de capas separadas: el suelo es un plano 3D real, la arquitectura una malla con relieve y el horizonte un fondo; la cámara de muerte avanza físicamente."

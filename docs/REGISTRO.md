@@ -915,3 +915,6 @@ Fuente `e002_asfalto` v2: muebles en la casa y el edificio (visibles por las ven
 
 ## Mapas · e003_capas v1c — foto del suelo + cielo a 6400 px (Operación Nexus)
 Misma cámara maestra y mismo GLB; se vuelve a renderizar sólo la variante `horizonte` (suelo y fondo vistos desde el puesto, sin arquitectura) a 6400×2880 (21 mosaicos). Se usa como suelo proyectado desde el puesto y como horizonte.
+
+## Mapas · e003_capas v1d — casa y edificio a detalle alto (Operación Nexus)
+Dos cámaras nuevas (`casa_hi`, `edif_hi`): misma cámara maestra, región de cada edificio, equivalente a 76800 px de cuadro (≈×24), RGBA, 10 mosaicos cada una. Filtro `_hi.arq_marco`.
