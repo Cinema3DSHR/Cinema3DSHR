@@ -104,6 +104,8 @@ for o in sorted([x for x in bpy.context.scene.objects if x.type == "MESH"], key=
         AUTOS.setdefault(ra, []).append(o); continue
     if "Material_203" in mats or "tx_pasto" in mats or o.name.startswith("monte"):
         TERRENO.append(o); continue
+    if (mx.x - mn.x) > 100.0 or (mx.y - mn.y) > 100.0:      # plano enorme de fondo (Material_202, y=9): sólo va en el horizonte, no en el piso
+        LEJOS.append(o); continue
     if mx.z <= SUELO + 0.6:
         PISO.append(o); continue
     gz = -c.y                                          # z de Godot
@@ -230,6 +232,7 @@ def terreno_recortado():
     import bmesh
     copias = []
     for o in TERRENO:
+        o.visible_shadow = False        # el original coincide con la copia: si diera sombra, la copia se auto-ensombrecería (piso negro)
         me = o.data.copy(); ob = o.copy(); ob.data = me; sc.collection.objects.link(ob)
         bm = bmesh.new(); bm.from_mesh(me)
         MW = ob.matrix_world
@@ -237,7 +240,7 @@ def terreno_recortado():
         for f in bm.faces:
             vs = [MW @ v.co for v in f.verts]
             zmax = max(v.z for v in vs); gz = [-v.y for v in vs]
-            if zmax > 19.0 or min(gz) < -140.0 or max(gz) > 70.0 or max(abs(v.x) for v in vs) > 170.0:
+            if zmax > 19.0 or min(gz) < -100.0 or max(gz) > 70.0 or max(abs(v.x) for v in vs) > 170.0:
                 borrar.append(f)
         bmesh.ops.delete(bm, geom=borrar, context="FACES")
         bm.to_mesh(me); bm.free()
