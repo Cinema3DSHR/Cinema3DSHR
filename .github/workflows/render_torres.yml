@@ -1,0 +1,77 @@
+name: "Render prueba torres (suelo + horizonte + fachada por separado)"
+
+# Prueba de Operaci-n-Nexus-1: pruebas/torres_render/torres.py arma la escena de las dos torres en Blender y renderiza, por trabajo,
+# un mosaico de la fachada (perspectiva desde el tirador, RGBA), del suelo (cenital, 2 niveles), el panorama del horizonte y una referencia con todo junto.
+on:
+  workflow_dispatch:
+    inputs:
+      muestras: {description: "Muestras de Cycles", required: false, default: "64"}
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: "4.2.3"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+    steps:
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          m = [{"t": "fachada", "i": i} for i in range(18)] + [{"t": "suelo_lejos", "i": i} for i in range(9)] + [{"t": "suelo_cerca", "i": i} for i in range(9)] + [{"t": "horizonte", "i": 0}, {"t": "ref", "i": 0}]
+          print("matriz=" + json.dumps(m))
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          if [ ! -x "$HOME/blender/blender" ]; then
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              for URL in "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"; do
+                curl -sSL --retry 3 -o /tmp/b.tar.xz "$URL" && xz -t /tmp/b.tar.xz 2>/dev/null && ok=1 && break
+              done
+              [ $ok = 1 ] && break
+              sleep $((RANDOM % 20 + 10))
+            done
+            [ $ok = 1 ] || { echo "::error::no se pudo bajar Blender"; exit 1; }
+            tar -xJ -C "$HOME" -f /tmp/b.tar.xz
+            mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
+          fi
+          "$HOME/blender/blender" --version | head -1
+      - name: Renderizar ${{ matrix.job.t }} ${{ matrix.job.i }}
+        run: |
+          set -e
+          mkdir -p out
+          "$HOME/blender/blender" -b -P pruebas/torres_render/torres.py -- "${{ matrix.job.t }}" "${{ matrix.job.i }}" "out/${{ matrix.job.t }}_${{ matrix.job.i }}.png" "${{ inputs.muestras }}" 2>&1 | grep -E "LISTO|Error|Traceback" || { echo "::error::falló"; exit 1; }
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: torres-${{ matrix.job.t }}-${{ matrix.job.i }}
+          path: out
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

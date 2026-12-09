@@ -921,3 +921,6 @@ Dos cámaras nuevas (`casa_hi`, `edif_hi`): misma cámara maestra, región de ca
 
 ## Mapas · e003_capas v1e — detalle alto de las casas a 51200 px
 El intento a 76800 px salió mal (Blender limita a 65536 px por lado: mosaicos recortados/corridos). Se repite a 51200 px (≈×16), filtro `_hi.arq_marco`.
+
+## 2026-12-09 · Prueba «torres» para Operaci-n-Nexus-1 (render_torres.yml)
+`pruebas/torres_render/torres.py` + `.github/workflows/render_torres.yml`: 38 trabajos (fachada 18 mosaicos en perspectiva RGBA, suelo cenital 9+9, panorama de horizonte, referencia completa). Sólo prueba del juego BLACK VEIL; no toca producciones. Texturas ambientCG CC0.
