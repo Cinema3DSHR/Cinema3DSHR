@@ -8,7 +8,7 @@
  "fuente": {
   "geometria_godot": "game/maps/e002_asfalto.json (tools/mapas/e002_generar.py)",
   "glb": "mapas/e002_asfalto/fuente/e002_asfalto.glb",
-  "glb_sha256": "de1e0ea5c336003380840216ef0f5978c651dc546d6cfec6dc0d15b6990a3628",
+  "glb_sha256": "fd2e2ab1bfa456487ec68bbc08df8e90dd0d93c42d5a490756aa77ff674e2ec7",
   "exportador": "tools/mapas/ultima_exportar_glb.py (MAPA_ID=e002_asfalto)",
   "arboles": "mapas/e002_asfalto/fuente/arboles.json",
   "texturas": "ambientCG (CC0): Asphalt031, Grass004, Plaster001, RoofingTiles006, Bricks029, Concrete034",
@@ -68,12 +68,12 @@
     {
      "id": "casa",
      "mundo": [
-      -17.0,
+      0.0,
       1.5,
       -392.0
      ],
      "uv": [
-      0.4534,
+      0.5,
       0.344193
      ],
      "profundidad_m": 391.169
@@ -96,13 +96,13 @@
      "mundo": [
       0.0,
       0.0,
-      -560.0
+      -376.0
      ],
      "uv": [
       0.5,
-      0.347343
+      0.354199
      ],
-     "profundidad_m": 558.864
+     "profundidad_m": 375.312
     }
    ],
    "camara": {
@@ -138,9 +138,9 @@
      "alto_px": 2880,
      "region": "tramo",
      "rect_norm": [
-      0.29605,
+      0.2314,
       0.2396,
-      0.70395,
+      0.7686,
       0.37471
      ],
      "aumento_desde": 2.0,
@@ -152,10 +152,10 @@
      "alto_px": 5760,
      "region": "casas",
      "rect_norm": [
-      0.37365,
-      0.27978,
-      0.62635,
-      0.36454
+      0.37041,
+      0.27857,
+      0.62959,
+      0.36513
      ],
      "aumento_desde": 4.0,
      "aumento_hasta": 8.0
@@ -166,10 +166,10 @@
      "alto_px": 11520,
      "region": "fachadas",
      "rect_norm": [
-      0.39498,
-      0.28771,
-      0.60502,
-      0.36371
+      0.40505,
+      0.28724,
+      0.59495,
+      0.36398
      ],
      "aumento_desde": 8.0,
      "aumento_hasta": 16.0

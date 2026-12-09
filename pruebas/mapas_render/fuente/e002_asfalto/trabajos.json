@@ -2,8 +2,8 @@
  "formato": "nexus.trabajos/1",
  "mapa": "e002_asfalto",
  "version_mapa": 1,
- "glb_sha256": "de1e0ea5c336003380840216ef0f5978c651dc546d6cfec6dc0d15b6990a3628",
- "total": 38,
+ "glb_sha256": "fd2e2ab1bfa456487ec68bbc08df8e90dd0d93c42d5a490756aa77ff674e2ec7",
+ "total": 34,
  "trabajos": [
   {
    "id": "e002_asfalto.e002.atardecer.L0.c00_f00",
@@ -510,27 +510,6 @@
    "tipo": "mosaico"
   },
   {
-   "id": "e002_asfalto.e002.atardecer.L3.c09_f03",
-   "mapa": "e002_asfalto",
-   "camara": "e002",
-   "variante": "atardecer",
-   "nivel": 3,
-   "columna": 9,
-   "fila": 3,
-   "nivel_ancho_px": 25600,
-   "nivel_alto_px": 11520,
-   "rect_px": [
-    9216,
-    3072,
-    1024,
-    1024
-   ],
-   "margen_px": 48,
-   "region": "fachadas",
-   "archivo": "e002/atardecer/L3/c09_f03.png",
-   "tipo": "mosaico"
-  },
-  {
    "id": "e002_asfalto.e002.atardecer.L3.c10_f03",
    "mapa": "e002_asfalto",
    "camara": "e002",
@@ -636,48 +615,6 @@
    "tipo": "mosaico"
   },
   {
-   "id": "e002_asfalto.e002.atardecer.L3.c15_f03",
-   "mapa": "e002_asfalto",
-   "camara": "e002",
-   "variante": "atardecer",
-   "nivel": 3,
-   "columna": 15,
-   "fila": 3,
-   "nivel_ancho_px": 25600,
-   "nivel_alto_px": 11520,
-   "rect_px": [
-    15360,
-    3072,
-    1024,
-    1024
-   ],
-   "margen_px": 48,
-   "region": "fachadas",
-   "archivo": "e002/atardecer/L3/c15_f03.png",
-   "tipo": "mosaico"
-  },
-  {
-   "id": "e002_asfalto.e002.atardecer.L3.c09_f04",
-   "mapa": "e002_asfalto",
-   "camara": "e002",
-   "variante": "atardecer",
-   "nivel": 3,
-   "columna": 9,
-   "fila": 4,
-   "nivel_ancho_px": 25600,
-   "nivel_alto_px": 11520,
-   "rect_px": [
-    9216,
-    4096,
-    1024,
-    1024
-   ],
-   "margen_px": 48,
-   "region": "fachadas",
-   "archivo": "e002/atardecer/L3/c09_f04.png",
-   "tipo": "mosaico"
-  },
-  {
    "id": "e002_asfalto.e002.atardecer.L3.c10_f04",
    "mapa": "e002_asfalto",
    "camara": "e002",
@@ -780,27 +717,6 @@
    "margen_px": 48,
    "region": "fachadas",
    "archivo": "e002/atardecer/L3/c14_f04.png",
-   "tipo": "mosaico"
-  },
-  {
-   "id": "e002_asfalto.e002.atardecer.L3.c15_f04",
-   "mapa": "e002_asfalto",
-   "camara": "e002",
-   "variante": "atardecer",
-   "nivel": 3,
-   "columna": 15,
-   "fila": 4,
-   "nivel_ancho_px": 25600,
-   "nivel_alto_px": 11520,
-   "rect_px": [
-    15360,
-    4096,
-    1024,
-    1024
-   ],
-   "margen_px": 48,
-   "region": "fachadas",
-   "archivo": "e002/atardecer/L3/c15_f04.png",
    "tipo": "mosaico"
   }
  ]

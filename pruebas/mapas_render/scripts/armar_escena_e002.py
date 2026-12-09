@@ -230,15 +230,9 @@ bush = bpy.data.meshes.new("arbusto"); bb = blob(1.0, 2, 5.0, 0.35, 1.2); bb.to_
 for p in bush.polygons:
     p.use_smooth = True
 col_f = bpy.data.collections.new("fondo"); sc.collection.children.link(col_f)
-for k in range(34):
-    x = -34.0 + k * 2.0 + R.uniform(-0.6, 0.6)
-    ob = bpy.data.objects.new("seto%d" % k, bush); s = R.uniform(1.6, 2.6)
-    ob.scale = (s * 1.3, s, s); ob.location = g2b((x, s * 0.6, -566.0 + R.uniform(-1.0, 1.0))); col_f.objects.link(ob)
 tree_far = variantes[0]
 for k in range(260):
     x = R.uniform(-520.0, 520.0); z = R.uniform(-640.0, -1050.0)
-    if abs(x) < 16.0 and z > -700.0:
-        continue
     h = R.uniform(9.0, 16.0)
     ob = bpy.data.objects.new("lejano%d" % k, variantes[R.randint(0, 2)])
     ob.scale = (h * R.uniform(0.9, 1.3), h * R.uniform(0.9, 1.3), h); ob.rotation_euler = (0, 0, R.uniform(0, 6.28)); ob.location = g2b((x, 0.0, z)); col_f.objects.link(ob)
@@ -282,7 +276,7 @@ nt_t.links.new(fac, hz.inputs[0]); nt_t.links.new(prev, hz.inputs[6]); nt_t.link
 me.materials.append(mt)
 
 # ------------------------------------------------------------------ luces interiores (ventanas cálidas al atardecer: se ven los NPC adentro)
-for nombre, pos, en, tam in [("casa", (-17.0, 2.2, -397.5), 1200.0, 2.5), ("edif_pb", (15.0, 2.6, -403.0), 1500.0, 3.0), ("edif_pa", (16.0, 6.1, -402.0), 1500.0, 3.0)]:
+for nombre, pos, en, tam in [("casa", (0.0, 2.2, -397.5), 1200.0, 2.5), ("edif_pb", (15.0, 2.6, -403.0), 1500.0, 3.0), ("edif_pa", (16.0, 6.1, -402.0), 1500.0, 3.0)]:
     bpy.ops.object.light_add(type="AREA", location=g2b(pos))
     l = bpy.context.active_object; l.name = "int_" + nombre
     l.data.energy = en; l.data.size = tam; l.data.color = (1.0, 0.78, 0.5)

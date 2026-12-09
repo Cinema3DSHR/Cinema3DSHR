@@ -898,3 +898,6 @@ Dos variantes: `atardecer` (escenario limpio, L0–L3, 132 mosaicos) y `atardece
 
 ### 8/12/2026 — Render del fusil en primera persona (BLACK VEIL)
 - Nuevo `render_fusil.yml` + `pruebas/fusil_render/` (fuente `rpr`: GLB por Git LFS y `camara.json`, que exporta Operación Nexus 1 con `tools/fusil/exportar_fusil.gd`). Blender 4.2.3, Cycles CPU, OIDN, fondo transparente. Solo lectura de las demás producciones.
+
+## Exp. 002 «ASFALTO» — render de la escena con casa centrada (9/12/2026)
+Fuente `e002_asfalto` actualizada (GLB sha256 fd2e2ab1…, 34 trabajos). Render por `render_mapa.yml` con 192 muestras.
