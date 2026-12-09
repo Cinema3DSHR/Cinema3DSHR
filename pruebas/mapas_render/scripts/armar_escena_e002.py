@@ -196,7 +196,7 @@ def malla_arbol(semilla, bark, hoja):
         f.material_index = 0
     # copa: 6 masas desplazadas, unidad = altura 1 (el árbol se escala a su altura h)
     for k in range(6):
-        b3 = blob(rr.uniform(0.2, 0.3), 3, rr.uniform(0, 50), 0.32, 3.0)
+        b3 = blob(rr.uniform(0.2, 0.3), 3, rr.uniform(0, 50), 0.22, 1.6)
         bmesh.ops.translate(b3, vec=(rr.uniform(-0.22, 0.22), rr.uniform(-0.22, 0.22), rr.uniform(0.6, 0.88)), verts=b3.verts)
         me3 = bpy.data.meshes.new("tmp"); b3.to_mesh(me3); b3.free()
         n0 = len(bm.faces)
