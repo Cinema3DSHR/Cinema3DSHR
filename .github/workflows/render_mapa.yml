@@ -53,7 +53,7 @@ jobs:
           cp -r pruebas/mapas_render/fuente/"$FUENTE"/* fuente/
           MAPA=$(jq -r .id fuente/mapa.json)
           # integridad: el GLB de la Release debe ser el que declara el manifiesto
-          if [ -f fuente/$MAPA.glb ]; then SHA=$(sha256sum fuente/$MAPA.glb | cut -d' ' -f1); else SHA=$(cat fuente/suelo.glb fuente/arq.glb | sha256sum | cut -d' ' -f1); fi   # mapas por capas (suelo.glb + arq.glb); ESP=$(jq -r .fuente.glb_sha256 fuente/mapa.json)
+          if [ -f fuente/$MAPA.glb ]; then SHA=$(sha256sum fuente/$MAPA.glb | cut -d' ' -f1); else SHA=$(cat fuente/suelo.glb fuente/arq.glb | sha256sum | cut -d' ' -f1); fi; ESP=$(jq -r .fuente.glb_sha256 fuente/mapa.json)
           [ "$SHA" = "$ESP" ] || { echo "::error::el GLB ($SHA) no es el del manifiesto ($ESP)"; exit 1; }
           MATRIZ=$(python3 pruebas/mapas_render/scripts/repartir.py fuente/trabajos.json --max "$LOTES" --filtro "$FILTRO" --matriz)
           TOTAL=$(jq -r .total fuente/trabajos.json)
