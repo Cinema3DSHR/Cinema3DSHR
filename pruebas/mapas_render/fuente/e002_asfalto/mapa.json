@@ -1,0 +1,187 @@
+{
+ "formato": "nexus.mapa/1",
+ "id": "e002_asfalto",
+ "nombre": "EXPERIMENTO 002 · ASFALTO",
+ "version": 1,
+ "armador": "armar_escena_e002.py",
+ "unidades": "metros; Godot: X este, Y arriba, Z sur; yaw 0 mira a -Z",
+ "fuente": {
+  "geometria_godot": "game/maps/e002_asfalto.json (tools/mapas/e002_generar.py)",
+  "glb": "mapas/e002_asfalto/fuente/e002_asfalto.glb",
+  "glb_sha256": "de1e0ea5c336003380840216ef0f5978c651dc546d6cfec6dc0d15b6990a3628",
+  "exportador": "tools/mapas/ultima_exportar_glb.py (MAPA_ID=e002_asfalto)",
+  "arboles": "mapas/e002_asfalto/fuente/arboles.json",
+  "texturas": "ambientCG (CC0): Asphalt031, Grass004, Plaster001, RoofingTiles006, Bricks029, Concrete034",
+  "excluye": [
+   "puesto",
+   "arboles"
+  ]
+ },
+ "teselas": {
+  "lado_px": 1024,
+  "margen_render_px": 48,
+  "formato_fuente": "png",
+  "ventana_carga": [
+   3,
+   3
+  ],
+  "reserva": 3
+ },
+ "variantes": [
+  {
+   "id": "atardecer",
+   "descripcion": "Atardecer cálido, sol bajo del oeste, cielo con nubes altas",
+   "reloj": "18:10"
+  }
+ ],
+ "camaras": [
+  {
+   "id": "e002",
+   "nombre": "MESA DEL PUESTO",
+   "puntos_control": [
+    {
+     "id": "calle_100",
+     "mundo": [
+      0.0,
+      0.0,
+      -100.0
+     ],
+     "uv": [
+      0.5,
+      0.411682
+     ],
+     "profundidad_m": 99.985
+    },
+    {
+     "id": "calle_250",
+     "mundo": [
+      0.0,
+      0.0,
+      -250.0
+     ],
+     "uv": [
+      0.5,
+      0.36471
+     ],
+     "profundidad_m": 249.619
+    },
+    {
+     "id": "casa",
+     "mundo": [
+      -17.0,
+      1.5,
+      -392.0
+     ],
+     "uv": [
+      0.4534,
+      0.344193
+     ],
+     "profundidad_m": 391.169
+    },
+    {
+     "id": "edificio",
+     "mundo": [
+      18.0,
+      3.0,
+      -396.0
+     ],
+     "uv": [
+      0.548855,
+      0.335017
+     ],
+     "profundidad_m": 395.054
+    },
+    {
+     "id": "fin",
+     "mundo": [
+      0.0,
+      0.0,
+      -560.0
+     ],
+     "uv": [
+      0.5,
+      0.347343
+     ],
+     "profundidad_m": 558.864
+    }
+   ],
+   "camara": {
+    "pos": [
+     0.0,
+     3.28,
+     0.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -4.0013,
+    "hfov_deg": 50.0,
+    "aspecto": 2.222222
+   },
+   "vfov_deg": 23.702,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 3200,
+     "alto_px": 1440,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 2.0
+    },
+    {
+     "nivel": 1,
+     "ancho_px": 6400,
+     "alto_px": 2880,
+     "region": "tramo",
+     "rect_norm": [
+      0.29605,
+      0.2396,
+      0.70395,
+      0.37471
+     ],
+     "aumento_desde": 2.0,
+     "aumento_hasta": 4.0
+    },
+    {
+     "nivel": 2,
+     "ancho_px": 12800,
+     "alto_px": 5760,
+     "region": "casas",
+     "rect_norm": [
+      0.37365,
+      0.27978,
+      0.62635,
+      0.36454
+     ],
+     "aumento_desde": 4.0,
+     "aumento_hasta": 8.0
+    },
+    {
+     "nivel": 3,
+     "ancho_px": 25600,
+     "alto_px": 11520,
+     "region": "fachadas",
+     "rect_norm": [
+      0.39498,
+      0.28771,
+      0.60502,
+      0.36371
+     ],
+     "aumento_desde": 8.0,
+     "aumento_hasta": 16.0
+    }
+   ],
+   "aumento_max": 16.0,
+   "limites_mira": {
+    "yaw_rango_deg": 24.0,
+    "pitch_min": -12.0,
+    "pitch_max": 10.0
+   }
+  }
+ ],
+ "notas": "Prueba chica de escenario híbrido: suelo y casas prerenderizados, NPC 3D con oclusión por profundidad (Godot, rayos contra las cajas de colisión; los árboles son cajas hidden)."
+}
