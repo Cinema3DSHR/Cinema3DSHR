@@ -344,7 +344,10 @@ def asegurar_arbol(nombre):
         bajar(u, os.path.join(d, rel))
     return os.path.join(d, os.path.basename(src["url"]))
 
+TOPE_POL = 60000 if False else 1200000
 def cargar_arbol(nombre):
+    global TOPE_POL
+    TOPE_POL = 60000 if nombre in ("grass_medium_02", "nettle_plant", "dandelion_01") else 1200000
     ruta = asegurar_arbol(nombre)
     antes = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=ruta)
@@ -352,6 +355,14 @@ def cargar_arbol(nombre):
     mallas = [o for o in nuevos if o.type == "MESH"]
     mn = mathutils.Vector((1e9,) * 3); mx = mathutils.Vector((-1e9,) * 3)
     partes = []
+    for o in mallas:                                        # mallas muy pesadas (pasto de 1 M de triángulos) se reducen: se instancian miles de veces y de lejos no se nota
+        npol = len(o.data.polygons)
+        if npol > TOPE_POL:
+            md = o.modifiers.new("dec", "DECIMATE"); md.ratio = TOPE_POL / npol
+            dg = bpy.context.evaluated_depsgraph_get()
+            malla = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.remove(md)
+            o.data = malla
+            print("DECIMADO", nombre, npol, "->", len(malla.polygons))
     for o in mallas:
         mw = o.matrix_world.copy()
         for c in o.bound_box:
@@ -393,15 +404,15 @@ bp = N(ntm, "ShaderNodeBump", i_Strength=0.25, i_Distance=0.4)
 gm = N(ntm, "ShaderNodeNewGeometry"); ntm.links.new(gm.outputs["Position"], nz.inputs["Vector"])
 ntm.links.new(nz.outputs["Fac"], bp.inputs["Height"]); ntm.links.new(bp.outputs["Normal"], bm_.inputs["Normal"])
 for nm in ("Emission Color", "Emission"):                                   # un poco de luz propia azul: el mar se ve azul aunque refleje un cielo pálido
-    if nm in bm_.inputs: bm_.inputs[nm].default_value = (0.01, 0.14, 0.75, 1); break
-if "Emission Strength" in bm_.inputs: bm_.inputs["Emission Strength"].default_value = 1.6
+    if nm in bm_.inputs: bm_.inputs[nm].default_value = (0.01, 0.10, 0.50, 1); break
+if "Emission Strength" in bm_.inputs: bm_.inputs["Emission Strength"].default_value = 1.1
 ntm.links.new(bm_.outputs[0], om.inputs[0]); mar.data.materials.append(mm)
 
 # ------------------------------------------------------------------ cielo y ambiente (atardecer dorado)
 w = bpy.data.worlds.new("cielo"); w.use_nodes = True
 nt = w.node_tree; nt.nodes.clear()
 sal = N(nt, "ShaderNodeOutputWorld"); bg = N(nt, "ShaderNodeBackground")
-sky = N(nt, "ShaderNodeTexSky", sky_type="NISHITA", sun_elevation=math.radians(14.0), sun_rotation=math.radians(262.0), altitude=40.0, air_density=1.2, dust_density=1.0, ozone_density=1.0, sun_size=math.radians(0.5), sun_intensity=1.0)
+sky = N(nt, "ShaderNodeTexSky", sky_type="NISHITA", sun_elevation=math.radians(9.0), sun_rotation=math.radians(262.0), altitude=40.0, air_density=1.5, dust_density=1.3, ozone_density=1.3, sun_size=math.radians(0.5), sun_intensity=1.5)
 nt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
 nt.links.new(bg.outputs[0], sal.inputs[0])
 sc.world = w
@@ -440,7 +451,7 @@ sc.cycles.use_animated_seed = False
 sc.cycles.use_light_tree = True
 sc.view_settings.view_transform = "Filmic"
 sc.view_settings.look = "Medium High Contrast"
-sc.view_settings.exposure = -1.3
+sc.view_settings.exposure = -1.2
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGB"
 sc.render.film_transparent = MARCO
