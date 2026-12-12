@@ -82,7 +82,7 @@ def pbr(mat, color, rough=0.7, metal=0.0, escala=20.0, relieve=0.05, var=0.25, s
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
 
-def textura_real(mat, nombre, escala_m=1.6, tinte=(1.0, 1.0, 1.0), rug_mult=1.0, fuerza_normal=1.0):
+def textura_real(mat, nombre, escala_m=1.6, tinte=(1.0, 1.0, 1.0), rug_mult=1.0, fuerza_normal=1.0, macro=0.0):
     """Material con texturas fotográficas reales (CC0, ambientCG Concrete034) proyectadas en caja desde coordenadas de objeto (sin costuras entre mosaicos)."""
     nt, bsdf, out = base_nodes(mat)
     geo = N(nt, "ShaderNodeNewGeometry")
@@ -98,7 +98,17 @@ def textura_real(mat, nombre, escala_m=1.6, tinte=(1.0, 1.0, 1.0), rug_mult=1.0,
     c = img("Color", False); r = img("Roughness", True); n = img("NormalGL", True)
     mc = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); mc.inputs[0].default_value = 1.0
     nt.links.new(c.outputs["Color"], mc.inputs[6]); mc.inputs[7].default_value = tinte + (1,)
-    nt.links.new(mc.outputs[2], bsdf.inputs["Base Color"])
+    salida_color = mc.outputs[2]
+    if macro > 0.0:                                         # variación de tono a gran escala (rompe el mosaico repetido del suelo lejano)
+        nz = N(nt, "ShaderNodeTexNoise", noise_dimensions="3D", i_Scale=0.035, i_Detail=4, i_Roughness=0.6)
+        nt.links.new(geo.outputs["Position"], nz.inputs["Vector"])
+        k = math_(nt, "ADD", 1.0 - macro, math_(nt, "MULTIPLY", nz.outputs["Fac"], 2.0 * macro))
+        mm2 = N(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); mm2.inputs[0].default_value = 1.0
+        nt.links.new(mc.outputs[2], mm2.inputs[6])
+        kc = N(nt, "ShaderNodeCombineColor"); nt.links.new(k, kc.inputs[0]); nt.links.new(k, kc.inputs[1]); nt.links.new(k, kc.inputs[2])
+        nt.links.new(kc.outputs[0], mm2.inputs[7])
+        salida_color = mm2.outputs[2]
+    nt.links.new(salida_color, bsdf.inputs["Base Color"])
     rr = math_(nt, "MULTIPLY", r.outputs["Color"], rug_mult, clamp=True)
     nt.links.new(rr, bsdf.inputs["Roughness"])
     nm = N(nt, "ShaderNodeNormalMap", i_Strength=fuerza_normal)
@@ -219,16 +229,18 @@ def hierba(mat):
 
 
 TIPOS = {
-    "m_concrete": lambda m: pbr(m, (0.47, 0.47, 0.45), 0.93, escala=12.0, relieve=0.30, var=0.45),
-    "m_white": lambda m: pbr(m, (0.78, 0.78, 0.76), 0.85, escala=10.0, relieve=0.15, var=0.25),
+    # texturas fotográficas reales (CC0, ambientCG) proyectadas en caja; 12/12
+    "m_concrete": lambda m: textura_real(m, "Concrete034", 2.0, (0.92, 0.92, 0.90), 1.3),
+    "m_white": lambda m: textura_real(m, "PaintedPlaster017", 2.0, (0.95, 0.95, 0.92)),
     "m_yellow": lambda m: pbr(m, (0.85, 0.62, 0.06), 0.55, escala=30.0, relieve=0.05, var=0.2),
-    "m_steel": lambda m: pbr(m, (0.34, 0.36, 0.39), 0.45, metal=0.75, escala=25.0, relieve=0.05, var=0.3),
-    "m_stone": lambda m: pbr(m, (0.33, 0.31, 0.29), 0.95, escala=2.4, relieve=0.8, var=0.55),
-    "m_dirt": lambda m: pbr(m, (0.27, 0.21, 0.15), 1.0, escala=14.0, relieve=0.5, var=0.5),
-    "m_soil": lambda m: pbr(m, (0.20, 0.15, 0.10), 1.0, escala=8.0, relieve=0.4, var=0.4),
-    "m_ground": lambda m: pbr(m, (0.30, 0.28, 0.24), 1.0, escala=10.0, relieve=0.45, var=0.45),
-    "m_road": lambda m: pbr(m, (0.10, 0.10, 0.11), 0.55, escala=40.0, relieve=0.2, var=0.35),
-    "m_grass": hierba,
+    "m_steel": lambda m: textura_real(m, "Metal032", 1.5, (0.62, 0.66, 0.70), 0.9),
+    "m_stone": lambda m: textura_real(m, "Rock030", 3.0, (0.85, 0.82, 0.78)),
+    "m_dirt": lambda m: textura_real(m, "Ground037", 3.0, (0.95, 0.88, 0.80), 1.3, macro=0.25),
+    "m_soil": lambda m: textura_real(m, "Gravel023", 3.0, (0.8, 0.72, 0.62)),
+    "m_ground": lambda m: textura_real(m, "Ground037", 4.0, (0.8, 0.76, 0.66), 1.3, macro=0.3),
+    "m_road": lambda m: textura_real(m, "Asphalt031", 2.5, (0.85, 0.85, 0.88)),
+    "m_grass": lambda m: textura_real(m, "Grass004", 2.5, (0.72, 0.85, 0.52), 3.2, macro=0.35),
+    "m_wood": lambda m: textura_real(m, "Wood049", 1.2, (0.85, 0.78, 0.70)),
     "m_dark": lambda m: pbr(m, (0.03, 0.03, 0.035), 0.8, escala=30.0),
     "m_glass": lambda m: vidrio(m, tinte=(0.55, 0.72, 0.78), rug=0.03),
     "m_glass_o": lambda m: vidrio(m, oscuro=True),
