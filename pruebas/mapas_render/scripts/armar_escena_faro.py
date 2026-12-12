@@ -310,6 +310,66 @@ for i, p in enumerate(props):
     col.objects.link(ob)
 print("MUEBLES", len(props), "modelos", len(modelos))
 
+# ------------------------------------------------------------------ árboles reales (Poly Haven CC0: hojas y corteza con textura fotográfica), instancias de colección
+import urllib.request, time
+ARB_FILE = os.path.join(FUENTE, "arboles.json")
+ARB_SRC = os.path.join(FUENTE, "arboles_fuentes.json")
+ARB_DIR = os.environ.get("FARO_ARBOLES_DIR", os.path.join(FUENTE, "arboles"))
+
+def bajar(url, dest):
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    if os.path.exists(dest) and os.path.getsize(dest) > 0:
+        return
+    for k in range(5):
+        try:
+            urllib.request.urlretrieve(url, dest)
+            return
+        except Exception as e:
+            print("reintento", url, e); time.sleep(3 + 4 * k)
+    raise RuntimeError("no se pudo bajar " + url)
+
+def asegurar_arbol(nombre):
+    src = json.load(open(ARB_SRC))[nombre]
+    d = os.path.join(ARB_DIR, nombre)
+    bajar(src["url"], os.path.join(d, os.path.basename(src["url"])))
+    for rel, u in src["include"].items():
+        bajar(u, os.path.join(d, rel))
+    return os.path.join(d, os.path.basename(src["url"]))
+
+def cargar_arbol(nombre):
+    ruta = asegurar_arbol(nombre)
+    antes = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=ruta)
+    nuevos = [o for o in bpy.data.objects if o not in antes]
+    mallas = [o for o in nuevos if o.type == "MESH"]
+    mn = mathutils.Vector((1e9,) * 3); mx = mathutils.Vector((-1e9,) * 3)
+    partes = []
+    for o in mallas:
+        mw = o.matrix_world.copy()
+        for c in o.bound_box:
+            w = mw @ mathutils.Vector(c)
+            mn = mathutils.Vector((min(mn.x, w.x), min(mn.y, w.y), min(mn.z, w.z))); mx = mathutils.Vector((max(mx.x, w.x), max(mx.y, w.y), max(mx.z, w.z)))
+        partes.append((o.data, mw))
+    for o in nuevos:                                         # las plantillas no se renderizan: sólo sus mallas (datos enlazados) en las instancias
+        o.hide_render = True; o.hide_viewport = True
+    ctr = mathutils.Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z))
+    return partes, ctr, mx.z - mn.z
+
+arboles = json.load(open(ARB_FILE)) if os.path.exists(ARB_FILE) else []
+tpls = {}
+colA = bpy.data.collections.new("arboles"); sc.collection.children.link(colA)
+for i, (nom, x, z, yaw, h) in enumerate(arboles):
+    if nom not in tpls:
+        tpls[nom] = cargar_arbol(nom)
+    partes, ctr, alto = tpls[nom]
+    k = h / max(alto, 1e-3)
+    T = mathutils.Matrix.Translation(mathutils.Vector(g2b((x, 0.0, z)))) @ mathutils.Matrix.Rotation(math.radians(yaw), 4, "Z") @ mathutils.Matrix.Scale(k, 4) @ mathutils.Matrix.Translation(-ctr)
+    for j, (data, mw) in enumerate(partes):
+        ob = bpy.data.objects.new("arb_%d_%d" % (i, j), data)
+        ob.matrix_world = T @ mw
+        colA.objects.link(ob)
+print("ARBOLES", len(arboles), "modelos", len(tpls))
+
 # ------------------------------------------------------------------ mar y fondo lejano (la meseta termina en acantilados de 45 m; el GLB trae el suelo hasta y = -60)
 bpy.ops.mesh.primitive_plane_add(size=1.0)
 mar = bpy.context.active_object; mar.name = "mar"
@@ -317,9 +377,9 @@ mar.scale = (9000.0, 9000.0, 1.0); mar.location = (0.0, -2500.0, -44.0)
 mm = bpy.data.materials.new("m_mar"); mm.use_nodes = True
 ntm = mm.node_tree; ntm.nodes.clear()
 om = N(ntm, "ShaderNodeOutputMaterial"); bm_ = N(ntm, "ShaderNodeBsdfPrincipled")
-bm_.inputs["Base Color"].default_value = (0.02, 0.07, 0.10, 1); bm_.inputs["Roughness"].default_value = 0.08; bm_.inputs["Metallic"].default_value = 0.0
+bm_.inputs["Base Color"].default_value = (0.015, 0.13, 0.26, 1); bm_.inputs["Roughness"].default_value = 0.22; bm_.inputs["Metallic"].default_value = 0.0
 for nm in ("Specular IOR Level", "Specular"):
-    if nm in bm_.inputs: bm_.inputs[nm].default_value = 0.9; break
+    if nm in bm_.inputs: bm_.inputs[nm].default_value = 0.35; break
 nz = N(ntm, "ShaderNodeTexNoise", noise_dimensions="3D", i_Scale=0.25, i_Detail=6)
 bp = N(ntm, "ShaderNodeBump", i_Strength=0.25, i_Distance=0.4)
 gm = N(ntm, "ShaderNodeNewGeometry"); ntm.links.new(gm.outputs["Position"], nz.inputs["Vector"])
@@ -334,6 +394,17 @@ sky = N(nt, "ShaderNodeTexSky", sky_type="NISHITA", sun_elevation=math.radians(4
 nt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
 nt.links.new(bg.outputs[0], sal.inputs[0])
 sc.world = w
+# bruma muy tenue (cubo de volumen que envuelve la escena; la cámara queda adentro): lo lejano y el horizonte pierden detalle
+bpy.ops.mesh.primitive_cube_add(size=1.0)
+bru = bpy.context.active_object; bru.name = "bruma"; bru.scale = (1400.0, 1400.0, 300.0); bru.location = (0.0, -150.0, 120.0)
+bru.visible_shadow = False
+mb = bpy.data.materials.new("m_bruma"); mb.use_nodes = True
+ntb = mb.node_tree; ntb.nodes.clear()
+ob_ = N(ntb, "ShaderNodeOutputMaterial"); vb = N(ntb, "ShaderNodeVolumePrincipled", i_Density=0.00025)
+vb.inputs["Color"].default_value = (0.8, 0.86, 0.96, 1.0)
+if "Anisotropy" in vb.inputs: vb.inputs["Anisotropy"].default_value = 0.35
+ntb.links.new(vb.outputs[0], ob_.inputs["Volume"]); bru.data.materials.append(mb)
+
 
 # ------------------------------------------------------------------ cámara maestra
 cdef = [c for c in M["camaras"] if c["id"] == CAM_ID][0]

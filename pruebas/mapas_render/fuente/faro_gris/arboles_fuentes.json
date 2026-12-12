@@ -1,0 +1,50 @@
+{
+ "pine_sapling_small": {
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pine_sapling_small/pine_sapling_small_1k.gltf",
+  "include": {
+   "textures/pine_sapling_small_twig_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_sapling_small/pine_sapling_small_twig_arm_1k.jpg",
+   "textures/pine_sapling_small_twig_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_sapling_small/pine_sapling_small_twig_diff_1k.jpg",
+   "textures/pine_sapling_small_bark_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_sapling_small/pine_sapling_small_bark_nor_gl_1k.jpg",
+   "pine_sapling_small.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/pine_sapling_small/pine_sapling_small.bin",
+   "textures/pine_sapling_small_bark_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_sapling_small/pine_sapling_small_bark_diff_1k.jpg",
+   "textures/pine_sapling_small_bark_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_sapling_small/pine_sapling_small_bark_arm_1k.jpg",
+   "textures/pine_sapling_small_twig_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_sapling_small/pine_sapling_small_twig_nor_gl_1k.jpg"
+  }
+ },
+ "fir_sapling": {
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fir_sapling/fir_sapling_1k.gltf",
+  "include": {
+   "textures/fir_sapling_twigs_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_sapling/fir_sapling_twigs_nor_gl_1k.jpg",
+   "textures/fir_sapling_branches_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_sapling/fir_sapling_branches_diff_1k.jpg",
+   "textures/fir_sapling_twigs_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_sapling/fir_sapling_twigs_diff_1k.jpg",
+   "textures/fir_sapling_branches_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_sapling/fir_sapling_branches_nor_gl_1k.jpg",
+   "textures/fir_sapling_twigs_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_sapling/fir_sapling_twigs_arm_1k.jpg",
+   "textures/fir_sapling_branches_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_sapling/fir_sapling_branches_arm_1k.jpg",
+   "fir_sapling.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fir_sapling/fir_sapling.bin"
+  }
+ },
+ "island_tree_02": {
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_02/island_tree_02_1k.gltf",
+  "include": {
+   "textures/island_tree_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_nor_gl_1k.jpg",
+   "textures/island_tree_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_diff_1k.jpg",
+   "textures/island_tree_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_arm_1k.jpg",
+   "textures/island_tree_02_leaves_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_nor_gl_1k.jpg",
+   "textures/island_tree_02_leaves_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_diff_1k.jpg",
+   "textures/island_tree_02_leaves_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_arm_1k.jpg",
+   "textures/island_tree_02_branches_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_nor_gl_1k.jpg",
+   "textures/island_tree_02_branches_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_diff_1k.jpg",
+   "textures/island_tree_02_branches_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_arm_1k.jpg",
+   "island_tree_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/island_tree_02/island_tree_02.bin"
+  }
+ },
+ "othonna_cerarioides": {
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/othonna_cerarioides/othonna_cerarioides_1k.gltf",
+  "include": {
+   "textures/othonna_cerarioides_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/othonna_cerarioides/othonna_cerarioides_diff_1k.jpg",
+   "textures/othonna_cerarioides_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/othonna_cerarioides/othonna_cerarioides_nor_gl_1k.jpg",
+   "othonna_cerarioides.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/othonna_cerarioides/othonna_cerarioides.bin",
+   "textures/othonna_cerarioides_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/othonna_cerarioides/othonna_cerarioides_arm_1k.jpg"
+  }
+ }
+}
