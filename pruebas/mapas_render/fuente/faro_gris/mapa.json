@@ -57,11 +57,53 @@
       1.0,
       1.0
      ],
-     "aumento_desde": 1.0,
-     "aumento_hasta": 2.0
+     "aumento_desde": 1,
+     "aumento_hasta": 2
+    },
+    {
+     "nivel": 1,
+     "ancho_px": 6400,
+     "alto_px": 2668,
+     "region": "predio",
+     "rect_norm": [
+      0.2481,
+      0.23244,
+      0.7519,
+      0.54117
+     ],
+     "aumento_desde": 2,
+     "aumento_hasta": 4
+    },
+    {
+     "nivel": 2,
+     "ancho_px": 12800,
+     "alto_px": 5336,
+     "region": "edificios",
+     "rect_norm": [
+      0.28708,
+      0.25548,
+      0.70062,
+      0.5252
+     ],
+     "aumento_desde": 4,
+     "aumento_hasta": 8
+    },
+    {
+     "nivel": 3,
+     "ancho_px": 25600,
+     "alto_px": 10672,
+     "region": "torre_y_patio",
+     "rect_norm": [
+      0.51033,
+      0.31537,
+      0.68007,
+      0.51756
+     ],
+     "aumento_desde": 8,
+     "aumento_hasta": 16
     }
    ]
   }
  ],
- "notas": "Render rápido de revisión visual (pocas muestras). No es el mapa final."
+ "notas": "Faro Gris: 4 niveles de zoom (L0 cuadro, L1 predio, L2 edificios, L3 torre y patio)."
 }
