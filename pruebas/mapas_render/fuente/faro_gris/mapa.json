@@ -66,10 +66,10 @@
      "alto_px": 2668,
      "region": "predio",
      "rect_norm": [
-      0.2481,
-      0.23244,
-      0.7519,
-      0.54117
+      0.2,
+      0.18,
+      0.8,
+      0.6
      ],
      "aumento_desde": 2,
      "aumento_hasta": 4
@@ -80,10 +80,10 @@
      "alto_px": 5336,
      "region": "edificios",
      "rect_norm": [
-      0.28708,
-      0.25548,
-      0.70062,
-      0.5252
+      0.23,
+      0.2,
+      0.76,
+      0.6
      ],
      "aumento_desde": 4,
      "aumento_hasta": 8
@@ -92,12 +92,12 @@
      "nivel": 3,
      "ancho_px": 25600,
      "alto_px": 10672,
-     "region": "torre_y_patio",
+     "region": "edificios_detalle",
      "rect_norm": [
-      0.51033,
-      0.31537,
-      0.68007,
-      0.51756
+      0.27,
+      0.24,
+      0.72,
+      0.58
      ],
      "aumento_desde": 8,
      "aumento_hasta": 16
