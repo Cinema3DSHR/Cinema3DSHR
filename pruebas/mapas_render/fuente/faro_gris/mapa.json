@@ -101,6 +101,20 @@
      ],
      "aumento_desde": 8,
      "aumento_hasta": 16
+    },
+    {
+     "nivel": 4,
+     "ancho_px": 51200,
+     "alto_px": 21344,
+     "region": "zona_npc",
+     "rect_norm": [
+      0.38,
+      0.36,
+      0.68,
+      0.56
+     ],
+     "aumento_desde": 16,
+     "aumento_hasta": 32
     }
    ]
   }
