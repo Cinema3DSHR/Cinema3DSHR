@@ -8,7 +8,7 @@
  "fuente": {
   "geometria_godot": "game/maps/faro_gris.json (tools/mapas/faro_generar.py)",
   "glb": "mapas/faro_gris/fuente/faro_gris.glb",
-  "glb_sha256": "ebe97b330f1a7346fecc1cd7799910b560f3e98c67d23d0ba26fd556657d1a57",
+  "glb_sha256": "28f4381483fe19e0582ad22dcaba1e9611e284dd840b457c7fb7dd60c16ce44c",
   "exportador": "tools/mapas/ultima_exportar_glb.py (MAPA_ID=faro_gris)",
   "props": "props.json + props/"
  },
