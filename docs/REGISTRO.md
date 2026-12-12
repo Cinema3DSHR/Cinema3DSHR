@@ -934,3 +934,6 @@ El intento a 76800 px salió mal (Blender limita a 65536 px por lado: mosaicos r
 
 ## Mansión v4b (Operación Nexus) — profundidad de la casa
 - `mansion_v4.py`: trabajo nuevo `casa_prof` (18 mosaicos, mismo encuadre que `casa`): cada píxel = distancia horizontal puesto→casa codificada en R=G=B entre d0 y d1 (155,03 y 179,79 m), vidrio transparente. Probado en el contenedor (2 mosaicos al 50 %) antes de lanzar. Se dispara con `pedido_v4.json` (`solo: ["casa_prof"]`). Autorizado por el dueño el 12/12.
+
+## Polígono interno (Operación Nexus) — pasillo de tiro prerenderizado
+`pruebas/mapas_render/fuente/poligono_interno/` (GLB por LFS, `mapa.json`, `trabajos.json` de 74 mosaicos, `textos.json` con los carteles de distancia) y armador propio `scripts/armar_escena_poligono.py` (el flujo `render_mapa.yml` lo elige por el campo `armador`). Tres capas concéntricas desde el mismo ojo: `ancho` (panorama equirrectangular 160° × 64°, 18 mosaicos), `medio` (perspectiva 28°, 28 mosaicos) y `centro` (perspectiva 7°, 28 mosaicos), una variante `nave`, sólo nivel 0 (la pirámide de niveles la corta el ensamblado en el repositorio del juego). Probado en el contenedor con renders chicos antes de lanzar. Autorizado por el dueño el 12/12. No toca producciones.

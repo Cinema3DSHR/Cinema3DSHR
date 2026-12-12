@@ -1,0 +1,144 @@
+{
+ "formato": "nexus.mapa/1",
+ "id": "poligono_interno",
+ "nombre": "POLÍGONO INTERNO · pasillo de tiro",
+ "version": 1,
+ "armador": "armar_escena_poligono.py",
+ "unidades": "metros; Godot: X este, Y arriba, Z sur; yaw 0 mira a -Z",
+ "fuente": {
+  "geometria_godot": "game/maps/poligono_interno.json (tools/mapas/poligono_generar.py; la misma nave que game/blackveil/training/range_indoor.gd)",
+  "glb": "mapas/poligono_interno/fuente/poligono_interno.glb",
+  "glb_sha256": "91ce59b59e09b57548ff34a3b1a40ec0bc39e083b7a3d0b920c7f309df453c14",
+  "textos": "textos.json",
+  "exportador": "tools/mapas/ultima_exportar_glb.py (MAPA_ID=poligono_interno)",
+  "excluye": [
+   "cabina",
+   "blancos",
+   "vidrio"
+  ]
+ },
+ "teselas": {
+  "lado_px": 1024,
+  "margen_render_px": 48,
+  "formato_fuente": "png",
+  "ventana_carga": [
+   3,
+   3
+  ],
+  "reserva": 3
+ },
+ "variantes": [
+  {
+   "id": "nave",
+   "descripcion": "Nave de tiro con luminarias de techo, hormigón y marcas cada 25 m",
+   "reloj": "interior"
+  }
+ ],
+ "camaras": [
+  {
+   "id": "ancho",
+   "nombre": "PANORAMA",
+   "tipo": "equi",
+   "camara": {
+    "pos": [
+     0.0,
+     1.28,
+     0.1
+    ],
+    "yaw_deg": 0.0,
+    "pitch_deg": 0.0,
+    "hfov_deg": 160.0,
+    "aspecto": 2.5
+   },
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 5760,
+     "alto_px": 2304,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 30.0
+    }
+   ],
+   "lon": [
+    -80.0,
+    80.0
+   ],
+   "lat": [
+    -32.0,
+    32.0
+   ]
+  },
+  {
+   "id": "medio",
+   "nombre": "MEDIO",
+   "tipo": "persp",
+   "camara": {
+    "pos": [
+     0.0,
+     1.28,
+     0.1
+    ],
+    "yaw_deg": 0.0,
+    "pitch_deg": 0.0,
+    "hfov_deg": 28.0,
+    "aspecto": 2.0
+   },
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 7168,
+     "alto_px": 3584,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 30.0
+    }
+   ]
+  },
+  {
+   "id": "centro",
+   "nombre": "CENTRO",
+   "tipo": "persp",
+   "camara": {
+    "pos": [
+     0.0,
+     1.28,
+     0.1
+    ],
+    "yaw_deg": 0.0,
+    "pitch_deg": 0.0,
+    "hfov_deg": 7.0,
+    "aspecto": 2.0
+   },
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 7168,
+     "alto_px": 3584,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 30.0
+    }
+   ]
+  }
+ ],
+ "notas": "Capas concéntricas desde el ojo de op1 (0, 1.28, 0.1). La cabina, los blancos y el vidrio siguen en 3D."
+}
