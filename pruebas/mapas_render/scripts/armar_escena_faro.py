@@ -239,7 +239,7 @@ TIPOS = {
     "m_soil": lambda m: textura_real(m, "Gravel023", 3.0, (0.8, 0.72, 0.62)),
     "m_ground": lambda m: textura_real(m, "Ground037", 4.0, (0.8, 0.76, 0.66), 1.3, macro=0.3),
     "m_road": lambda m: textura_real(m, "Asphalt031", 2.5, (0.85, 0.85, 0.88)),
-    "m_grass": lambda m: textura_real(m, "Grass004", 2.5, (0.72, 0.85, 0.52), 3.2, macro=0.35),
+    "m_grass": lambda m: textura_real(m, "Grass004", 2.5, (0.50, 0.66, 0.36), 3.2, macro=0.35),
     "m_wood": lambda m: textura_real(m, "Wood049", 1.2, (0.85, 0.78, 0.70)),
     "m_dark": lambda m: pbr(m, (0.03, 0.03, 0.035), 0.8, escala=30.0),
     "m_glass": lambda m: vidrio(m, tinte=(0.55, 0.72, 0.78), rug=0.03),
@@ -281,6 +281,14 @@ def cargar_modelo(mid):
     bb = [mathutils.Vector(c) for c in base.bound_box]
     mn = mathutils.Vector((min(v.x for v in bb), min(v.y for v in bb), min(v.z for v in bb)))
     mx = mathutils.Vector((max(v.x for v in bb), max(v.y for v in bb), max(v.z for v in bb)))
+    if mid.startswith("faro/roca"):                      # rocas oscuras (salían blancas)
+        for mt in base.data.materials:
+            if mt and mt.use_nodes:
+                for nd in mt.node_tree.nodes:
+                    if nd.type == "BSDF_PRINCIPLED":
+                        for l in list(mt.node_tree.links):
+                            if l.to_node == nd and l.to_socket.name == "Base Color": mt.node_tree.links.remove(l)
+                        nd.inputs["Base Color"].default_value = (0.14, 0.125, 0.11, 1); nd.inputs["Roughness"].default_value = 0.95
     base.hide_render = True
     base.hide_viewport = True
     return base, mn, mx
@@ -385,7 +393,7 @@ bp = N(ntm, "ShaderNodeBump", i_Strength=0.25, i_Distance=0.4)
 gm = N(ntm, "ShaderNodeNewGeometry"); ntm.links.new(gm.outputs["Position"], nz.inputs["Vector"])
 ntm.links.new(nz.outputs["Fac"], bp.inputs["Height"]); ntm.links.new(bp.outputs["Normal"], bm_.inputs["Normal"])
 for nm in ("Emission Color", "Emission"):                                   # un poco de luz propia azul: el mar se ve azul aunque refleje un cielo pálido
-    if nm in bm_.inputs: bm_.inputs[nm].default_value = (0.02, 0.18, 0.60, 1); break
+    if nm in bm_.inputs: bm_.inputs[nm].default_value = (0.01, 0.14, 0.75, 1); break
 if "Emission Strength" in bm_.inputs: bm_.inputs["Emission Strength"].default_value = 1.6
 ntm.links.new(bm_.outputs[0], om.inputs[0]); mar.data.materials.append(mm)
 
@@ -393,20 +401,11 @@ ntm.links.new(bm_.outputs[0], om.inputs[0]); mar.data.materials.append(mm)
 w = bpy.data.worlds.new("cielo"); w.use_nodes = True
 nt = w.node_tree; nt.nodes.clear()
 sal = N(nt, "ShaderNodeOutputWorld"); bg = N(nt, "ShaderNodeBackground")
-sky = N(nt, "ShaderNodeTexSky", sky_type="NISHITA", sun_elevation=math.radians(10.0), sun_rotation=math.radians(250.0), altitude=40.0, air_density=1.2, dust_density=1.0, ozone_density=1.0, sun_size=math.radians(0.6), sun_intensity=0.7)
+sky = N(nt, "ShaderNodeTexSky", sky_type="NISHITA", sun_elevation=math.radians(14.0), sun_rotation=math.radians(262.0), altitude=40.0, air_density=1.2, dust_density=1.0, ozone_density=1.0, sun_size=math.radians(0.5), sun_intensity=1.0)
 nt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
 nt.links.new(bg.outputs[0], sal.inputs[0])
 sc.world = w
-# bruma muy tenue (cubo de volumen que envuelve la escena; la cámara queda adentro): lo lejano y el horizonte pierden detalle
-bpy.ops.mesh.primitive_cube_add(size=1.0)
-bru = bpy.context.active_object; bru.name = "bruma"; bru.scale = (1400.0, 1400.0, 300.0); bru.location = (0.0, -150.0, 120.0)
-bru.visible_shadow = False
-mb = bpy.data.materials.new("m_bruma"); mb.use_nodes = True
-ntb = mb.node_tree; ntb.nodes.clear()
-ob_ = N(ntb, "ShaderNodeOutputMaterial"); vb = N(ntb, "ShaderNodeVolumePrincipled", i_Density=0.00012)
-vb.inputs["Color"].default_value = (0.8, 0.86, 0.96, 1.0)
-if "Anisotropy" in vb.inputs: vb.inputs["Anisotropy"].default_value = 0.35
-ntb.links.new(vb.outputs[0], ob_.inputs["Volume"]); bru.data.materials.append(mb)
+# (sin cubo de bruma: un volumen que envuelve la escena apagaba el sol directo y las sombras; el aire lejano lo da el propio cielo)
 
 
 # ------------------------------------------------------------------ cámara maestra
@@ -441,7 +440,7 @@ sc.cycles.use_animated_seed = False
 sc.cycles.use_light_tree = True
 sc.view_settings.view_transform = "Filmic"
 sc.view_settings.look = "Medium High Contrast"
-sc.view_settings.exposure = -0.6
+sc.view_settings.exposure = -1.3
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGB"
 sc.render.film_transparent = MARCO
