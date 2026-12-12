@@ -940,3 +940,6 @@ El intento a 76800 px salió mal (Blender limita a 65536 px por lado: mosaicos r
 
 ## Faro Gris (Operación Nexus) — imagen rápida de prueba de efectos
 `pruebas/mapas_render/fuente/faro_gris/` (GLB por LFS, 423 props de 62 modelos, `mapa.json` con una cámara `puesto` 100° × 3200×1334, 8 mosaicos, variante `atardecer`) y armador propio `scripts/armar_escena_faro.py` (cielo Nishita, mar, materiales del faro). Probado en el contenedor con un render chico antes de lanzar. Pedido por el dueño el 12/12 (imagen completa rápida, pocas muestras). No toca producciones.
+
+## Faro Gris · mapa de profundidad real (Operación Nexus)
+Nuevo flujo propio `render_profundidad_mapa.yml` (no toca producciones): arma la escena del mapa y renderiza el mapa de profundidad del cuadro (1 muestra) con `render_profundidad.py`, para que los NPC queden tapados por todo lo que se ve en la imagen (árboles, objetos). Salida: artefacto `profundidad-faro_gris`.
