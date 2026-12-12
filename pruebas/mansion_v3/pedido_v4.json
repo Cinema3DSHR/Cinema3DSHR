@@ -1,1 +1,1 @@
-{"nota": "v4: fondo fusionado (piso + horizonte + objetos de atrás), 28 mosaicos"}
+{"nota": "v4b: profundidad de la casa (18 mosaicos) para partirla en tarjetas por distancia", "solo": ["casa_prof"]}

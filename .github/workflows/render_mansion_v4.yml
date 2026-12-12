@@ -28,7 +28,7 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           plan = json.load(open("pruebas/mansion_v3/plan.json"))
-          m = [{"t": "fondo", "i": i} for i in range(28)]
+          m = [{"t": "fondo", "i": i} for i in range(28)] + [{"t": "casa_prof", "i": i} for i in range(18)]
           solo = json.load(open("pruebas/mansion_v3/pedido_v4.json")).get("solo")
           if solo: m = [j for j in m if j["t"] in solo]
           print("matriz=" + json.dumps(m))

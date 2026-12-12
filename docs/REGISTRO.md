@@ -931,3 +931,6 @@ El intento a 76800 px salió mal (Blender limita a 65536 px por lado: mosaicos r
 ## Mansión · escenario versión 4 (experimento, Operación Nexus) — fondo fusionado
 - `pruebas/mansion_v3/mansion_v4.py` (= v3 + trabajo `fondo`) y `.github/workflows/render_mansion_v4.yml` (se dispara con `pruebas/mansion_v3/pedido_v4.json`): panorama equirrectangular 140° × 65° (7168×3328, 28 mosaicos) con piso + terreno + horizonte + los 45 objetos que quedan detrás de toda la zona transitable de los NPC. El resto de las capas se reutiliza de la v3.
 
+
+## Mansión v4b (Operación Nexus) — profundidad de la casa
+- `mansion_v4.py`: trabajo nuevo `casa_prof` (18 mosaicos, mismo encuadre que `casa`): cada píxel = distancia horizontal puesto→casa codificada en R=G=B entre d0 y d1 (155,03 y 179,79 m), vidrio transparente. Probado en el contenedor (2 mosaicos al 50 %) antes de lanzar. Se dispara con `pedido_v4.json` (`solo: ["casa_prof"]`). Autorizado por el dueño el 12/12.

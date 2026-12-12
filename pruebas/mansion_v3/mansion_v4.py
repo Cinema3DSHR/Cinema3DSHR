@@ -298,6 +298,48 @@ elif TRABAJO == "fondo":
     cd.clip_end = 8000.0
     c = bpy.data.objects.new("f", cd); sc.collection.objects.link(c); c.location = P; c.rotation_euler = (math.radians(90), 0, 0); sc.camera = c
     sc.render.resolution_x, sc.render.resolution_y = tw + 2 * MARGEN, th + 2 * MARGEN
+elif TRABAJO == "casa_prof":
+    # PROFUNDIDAD de la casa para partirla en tarjetas por distancia: mismo encuadre que `casa`, pero cada píxel lleva la distancia horizontal (a lo largo de la
+    # dirección puesto→casa) codificada en R=G=B (0..1 entre d0 y d1). El vidrio es transparente: se ve la profundidad de lo que hay DETRÁS (interior).
+    solo_visible(["casa"]); configurar(1, True)
+    pc = PLAN["casa"]
+    gx, gz = pc["mira"][0] - PUESTO_G[0], pc["mira"][2] - PUESTO_G[2]
+    n = math.hypot(gx, gz); dx, dz = gx / n, gz / n                              # dirección horizontal (Godot)
+    ds = []
+    for sx in (pc["mn"][0], pc["mx"][0]):
+        for sz in (pc["mn"][2], pc["mx"][2]):
+            ds.append((sx - PUESTO_G[0]) * dx + (sz - PUESTO_G[2]) * dz)
+    d0, d1 = min(ds) - 1.0, max(ds) + 1.0
+    dir_b = Vector((dx, -dz, 0.0))                                                # la misma dirección en coordenadas de Blender
+    k = 1.0 / (d1 - d0); c0 = -((P.x * dir_b.x + P.y * dir_b.y) + d0) * k
+    mprof = bpy.data.materials.new("prof"); mprof.use_nodes = True
+    nt = mprof.node_tree; nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission")
+    geo = nt.nodes.new("ShaderNodeNewGeometry"); dot = nt.nodes.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+    dot.inputs[1].default_value = dir_b
+    ma = nt.nodes.new("ShaderNodeMath"); ma.operation = "MULTIPLY_ADD"; ma.inputs[1].default_value = k; ma.inputs[2].default_value = c0
+    cb = nt.nodes.new("ShaderNodeCombineColor")
+    nt.links.new(geo.outputs["Position"], dot.inputs[0]); nt.links.new(dot.outputs["Value"], ma.inputs[0])
+    for ch in ("Red", "Green", "Blue"): nt.links.new(ma.outputs[0], cb.inputs[ch])
+    nt.links.new(cb.outputs[0], em.inputs["Color"]); nt.links.new(em.outputs[0], out.inputs[0])
+    mvid = bpy.data.materials.new("vidrio_prof"); mvid.use_nodes = True
+    nv = mvid.node_tree; nv.nodes.clear()
+    ov = nv.nodes.new("ShaderNodeOutputMaterial"); tr = nv.nodes.new("ShaderNodeBsdfTransparent"); nv.links.new(tr.outputs[0], ov.inputs[0])
+    vistos = set()
+    for o in GRUPOS["casa"]:
+        for ob in [o] + list(o.children_recursive):
+            if ob.type != "MESH" or ob in vistos: continue
+            vistos.add(ob)
+            for sl in ob.material_slots:
+                m = sl.material
+                vidrio = m is not None and m.use_nodes and any(nd.type == "BSDF_GLASS" for nd in m.node_tree.nodes)
+                sl.material = mvid if vidrio else mprof
+            if not ob.material_slots: ob.data.materials.append(mprof)
+    sc.cycles.use_denoising = False; sc.cycles.use_adaptive_sampling = False; sc.cycles.samples = 1; sc.cycles.filter_width = 0.01
+    sc.cycles.max_bounces = 8; sc.cycles.transparent_max_bounces = 16
+    sc.view_settings.view_transform = "Raw"; sc.view_settings.look = "None"; sc.render.dither_intensity = 0.0
+    ventana(pc["px"][0], pc["px"][1], 6, pc["hfov_deg"], Vector((pc["mira"][0], -pc["mira"][2], pc["mira"][1])), IDX)
+    print("PROF d0 %.3f d1 %.3f" % (d0, d1))
 elif TRABAJO == "ref":
     solo_visible(list(GRUPOS.keys())); configurar(MUESTRAS, False)
     for o in bpy.context.scene.objects:
