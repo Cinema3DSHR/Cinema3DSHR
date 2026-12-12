@@ -9,6 +9,8 @@ on:
       camara: {description: "Id de la cámara", required: true, default: "puesto"}
       variante: {description: "Id de la variante (se usa para armar la escena)", required: true, default: "atardecer"}
       ancho: {description: "Ancho en px del mapa de profundidad", required: false, default: "3200"}
+  push:
+    paths: ["pruebas/mapas_render/pedido_profundidad.json"]
 
 permissions:
   contents: read
@@ -24,6 +26,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
+      - name: Pedido
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then P=pruebas/mapas_render/pedido_profundidad.json
+            echo "P_FUENTE=$(jq -r .fuente $P)" >> $GITHUB_ENV; echo "P_CAMARA=$(jq -r .camara $P)" >> $GITHUB_ENV
+            echo "P_VARIANTE=$(jq -r .variante $P)" >> $GITHUB_ENV; echo "P_ANCHO=$(jq -r .ancho $P)" >> $GITHUB_ENV
+          else
+            echo "P_FUENTE=${{ inputs.fuente }}" >> $GITHUB_ENV; echo "P_CAMARA=${{ inputs.camara }}" >> $GITHUB_ENV
+            echo "P_VARIANTE=${{ inputs.variante }}" >> $GITHUB_ENV; echo "P_ANCHO=${{ inputs.ancho }}" >> $GITHUB_ENV
+          fi
       - uses: actions/cache@v4
         with:
           path: ~/blender
@@ -49,14 +60,14 @@ jobs:
       - name: Armar la escena y renderizar la profundidad
         run: |
           set -e
-          B="$HOME/blender/blender"; S=pruebas/mapas_render/scripts; F=pruebas/mapas_render/fuente/${{ inputs.fuente }}
+          B="$HOME/blender/blender"; S=pruebas/mapas_render/scripts; F=pruebas/mapas_render/fuente/${{ env.P_FUENTE }}
           mkdir -p out escenas
-          "$B" -b -P $S/$(jq -r '.armador // "armar_escena.py"' $F/mapa.json) -- $F/mapa.json "${{ inputs.camara }}" "${{ inputs.variante }}" escenas/e.blend 1 2>&1 | grep -E "MATERIALES|ESCENA LISTA|Error|Traceback"
-          "$B" -b escenas/e.blend -P $S/render_profundidad.py -- $F/mapa.json "${{ inputs.camara }}" "${{ inputs.ancho }}" 0,0,1,1 out/${{ inputs.camara }}_prof.png 2>&1 | grep -E "PROFUNDIDAD|ERROR|Traceback"
+          "$B" -b -P $S/$(jq -r '.armador // "armar_escena.py"' $F/mapa.json) -- $F/mapa.json "${{ env.P_CAMARA }}" "${{ env.P_VARIANTE }}" escenas/e.blend 1 2>&1 | grep -E "MATERIALES|ESCENA LISTA|Error|Traceback"
+          "$B" -b escenas/e.blend -P $S/render_profundidad.py -- $F/mapa.json "${{ env.P_CAMARA }}" "${{ env.P_ANCHO }}" 0,0,1,1 out/${{ env.P_CAMARA }}_prof.png 2>&1 | grep -E "PROFUNDIDAD|ERROR|Traceback"
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
-          name: profundidad-${{ inputs.fuente }}
+          name: profundidad-mapa
           path: out
           if-no-files-found: error
           compression-level: 0
