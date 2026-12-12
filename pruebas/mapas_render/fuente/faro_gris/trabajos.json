@@ -1,0 +1,177 @@
+{
+ "formato": "nexus.trabajos/1",
+ "mapa": "faro_gris",
+ "version_mapa": 1,
+ "glb_sha256": "bd10a3a759b74e5f214ce45742250d394b031d4086222d9dec63dd67f5b94127",
+ "total": 8,
+ "trabajos": [
+  {
+   "id": "faro_gris.puesto.atardecer.L0.c00_f00",
+   "mapa": "faro_gris",
+   "camara": "puesto",
+   "variante": "atardecer",
+   "nivel": 0,
+   "columna": 0,
+   "fila": 0,
+   "nivel_ancho_px": 3200,
+   "nivel_alto_px": 1334,
+   "rect_px": [
+    0,
+    0,
+    1024,
+    1024
+   ],
+   "margen_px": 48,
+   "region": "cuadro",
+   "archivo": "puesto/atardecer/L0/c00_f00.png",
+   "tipo": "mosaico"
+  },
+  {
+   "id": "faro_gris.puesto.atardecer.L0.c01_f00",
+   "mapa": "faro_gris",
+   "camara": "puesto",
+   "variante": "atardecer",
+   "nivel": 0,
+   "columna": 1,
+   "fila": 0,
+   "nivel_ancho_px": 3200,
+   "nivel_alto_px": 1334,
+   "rect_px": [
+    1024,
+    0,
+    1024,
+    1024
+   ],
+   "margen_px": 48,
+   "region": "cuadro",
+   "archivo": "puesto/atardecer/L0/c01_f00.png",
+   "tipo": "mosaico"
+  },
+  {
+   "id": "faro_gris.puesto.atardecer.L0.c02_f00",
+   "mapa": "faro_gris",
+   "camara": "puesto",
+   "variante": "atardecer",
+   "nivel": 0,
+   "columna": 2,
+   "fila": 0,
+   "nivel_ancho_px": 3200,
+   "nivel_alto_px": 1334,
+   "rect_px": [
+    2048,
+    0,
+    1024,
+    1024
+   ],
+   "margen_px": 48,
+   "region": "cuadro",
+   "archivo": "puesto/atardecer/L0/c02_f00.png",
+   "tipo": "mosaico"
+  },
+  {
+   "id": "faro_gris.puesto.atardecer.L0.c03_f00",
+   "mapa": "faro_gris",
+   "camara": "puesto",
+   "variante": "atardecer",
+   "nivel": 0,
+   "columna": 3,
+   "fila": 0,
+   "nivel_ancho_px": 3200,
+   "nivel_alto_px": 1334,
+   "rect_px": [
+    3072,
+    0,
+    128,
+    1024
+   ],
+   "margen_px": 48,
+   "region": "cuadro",
+   "archivo": "puesto/atardecer/L0/c03_f00.png",
+   "tipo": "mosaico"
+  },
+  {
+   "id": "faro_gris.puesto.atardecer.L0.c00_f01",
+   "mapa": "faro_gris",
+   "camara": "puesto",
+   "variante": "atardecer",
+   "nivel": 0,
+   "columna": 0,
+   "fila": 1,
+   "nivel_ancho_px": 3200,
+   "nivel_alto_px": 1334,
+   "rect_px": [
+    0,
+    1024,
+    1024,
+    310
+   ],
+   "margen_px": 48,
+   "region": "cuadro",
+   "archivo": "puesto/atardecer/L0/c00_f01.png",
+   "tipo": "mosaico"
+  },
+  {
+   "id": "faro_gris.puesto.atardecer.L0.c01_f01",
+   "mapa": "faro_gris",
+   "camara": "puesto",
+   "variante": "atardecer",
+   "nivel": 0,
+   "columna": 1,
+   "fila": 1,
+   "nivel_ancho_px": 3200,
+   "nivel_alto_px": 1334,
+   "rect_px": [
+    1024,
+    1024,
+    1024,
+    310
+   ],
+   "margen_px": 48,
+   "region": "cuadro",
+   "archivo": "puesto/atardecer/L0/c01_f01.png",
+   "tipo": "mosaico"
+  },
+  {
+   "id": "faro_gris.puesto.atardecer.L0.c02_f01",
+   "mapa": "faro_gris",
+   "camara": "puesto",
+   "variante": "atardecer",
+   "nivel": 0,
+   "columna": 2,
+   "fila": 1,
+   "nivel_ancho_px": 3200,
+   "nivel_alto_px": 1334,
+   "rect_px": [
+    2048,
+    1024,
+    1024,
+    310
+   ],
+   "margen_px": 48,
+   "region": "cuadro",
+   "archivo": "puesto/atardecer/L0/c02_f01.png",
+   "tipo": "mosaico"
+  },
+  {
+   "id": "faro_gris.puesto.atardecer.L0.c03_f01",
+   "mapa": "faro_gris",
+   "camara": "puesto",
+   "variante": "atardecer",
+   "nivel": 0,
+   "columna": 3,
+   "fila": 1,
+   "nivel_ancho_px": 3200,
+   "nivel_alto_px": 1334,
+   "rect_px": [
+    3072,
+    1024,
+    128,
+    310
+   ],
+   "margen_px": 48,
+   "region": "cuadro",
+   "archivo": "puesto/atardecer/L0/c03_f01.png",
+   "tipo": "mosaico"
+  }
+ ]
+}

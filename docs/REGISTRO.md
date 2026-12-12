@@ -937,3 +937,6 @@ El intento a 76800 px salió mal (Blender limita a 65536 px por lado: mosaicos r
 
 ## Polígono interno (Operación Nexus) — pasillo de tiro prerenderizado
 `pruebas/mapas_render/fuente/poligono_interno/` (GLB por LFS, `mapa.json`, `trabajos.json` de 74 mosaicos, `textos.json` con los carteles de distancia) y armador propio `scripts/armar_escena_poligono.py` (el flujo `render_mapa.yml` lo elige por el campo `armador`). Tres capas concéntricas desde el mismo ojo: `ancho` (panorama equirrectangular 160° × 64°, 18 mosaicos), `medio` (perspectiva 28°, 28 mosaicos) y `centro` (perspectiva 7°, 28 mosaicos), una variante `nave`, sólo nivel 0 (la pirámide de niveles la corta el ensamblado en el repositorio del juego). Probado en el contenedor con renders chicos antes de lanzar. Autorizado por el dueño el 12/12. No toca producciones.
+
+## Faro Gris (Operación Nexus) — imagen rápida de prueba de efectos
+`pruebas/mapas_render/fuente/faro_gris/` (GLB por LFS, 423 props de 62 modelos, `mapa.json` con una cámara `puesto` 100° × 3200×1334, 8 mosaicos, variante `atardecer`) y armador propio `scripts/armar_escena_faro.py` (cielo Nishita, mar, materiales del faro). Probado en el contenedor con un render chico antes de lanzar. Pedido por el dueño el 12/12 (imagen completa rápida, pocas muestras). No toca producciones.

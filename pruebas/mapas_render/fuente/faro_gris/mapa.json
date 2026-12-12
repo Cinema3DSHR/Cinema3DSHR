@@ -1,0 +1,67 @@
+{
+ "formato": "nexus.mapa/1",
+ "id": "faro_gris",
+ "nombre": "FARO GRIS · render rápido",
+ "version": 1,
+ "armador": "armar_escena_faro.py",
+ "unidades": "metros; Godot: X este, Y arriba, Z sur; yaw 0 mira a -Z",
+ "fuente": {
+  "geometria_godot": "game/maps/faro_gris.json (tools/mapas/faro_generar.py)",
+  "glb": "mapas/faro_gris/fuente/faro_gris.glb",
+  "glb_sha256": "bd10a3a759b74e5f214ce45742250d394b031d4086222d9dec63dd67f5b94127",
+  "exportador": "tools/mapas/ultima_exportar_glb.py (MAPA_ID=faro_gris)",
+  "props": "props.json + props/"
+ },
+ "teselas": {
+  "lado_px": 1024,
+  "margen_render_px": 48,
+  "formato_fuente": "png",
+  "ventana_carga": [
+   3,
+   3
+  ],
+  "reserva": 3
+ },
+ "variantes": [
+  {
+   "id": "atardecer",
+   "descripcion": "Atardecer frío sobre el mar, sol bajo del suroeste",
+   "reloj": "19:40"
+  }
+ ],
+ "camaras": [
+  {
+   "id": "puesto",
+   "nombre": "COLINA SUR",
+   "camara": {
+    "pos": [
+     0.0,
+     10.5,
+     35.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -2.7566,
+    "hfov_deg": 100.0,
+    "aspecto": 2.398801
+   },
+   "vfov_deg": 52.838,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 3200,
+     "alto_px": 1334,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1.0,
+     "aumento_hasta": 2.0
+    }
+   ]
+  }
+ ],
+ "notas": "Render rápido de revisión visual (pocas muestras). No es el mapa final."
+}
