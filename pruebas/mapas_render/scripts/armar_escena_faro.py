@@ -377,20 +377,23 @@ mar.scale = (9000.0, 9000.0, 1.0); mar.location = (0.0, -2500.0, -44.0)
 mm = bpy.data.materials.new("m_mar"); mm.use_nodes = True
 ntm = mm.node_tree; ntm.nodes.clear()
 om = N(ntm, "ShaderNodeOutputMaterial"); bm_ = N(ntm, "ShaderNodeBsdfPrincipled")
-bm_.inputs["Base Color"].default_value = (0.015, 0.13, 0.26, 1); bm_.inputs["Roughness"].default_value = 0.22; bm_.inputs["Metallic"].default_value = 0.0
+bm_.inputs["Base Color"].default_value = (0.01, 0.10, 0.34, 1); bm_.inputs["Roughness"].default_value = 0.30; bm_.inputs["Metallic"].default_value = 0.0
 for nm in ("Specular IOR Level", "Specular"):
-    if nm in bm_.inputs: bm_.inputs[nm].default_value = 0.35; break
+    if nm in bm_.inputs: bm_.inputs[nm].default_value = 0.12; break
 nz = N(ntm, "ShaderNodeTexNoise", noise_dimensions="3D", i_Scale=0.25, i_Detail=6)
 bp = N(ntm, "ShaderNodeBump", i_Strength=0.25, i_Distance=0.4)
 gm = N(ntm, "ShaderNodeNewGeometry"); ntm.links.new(gm.outputs["Position"], nz.inputs["Vector"])
 ntm.links.new(nz.outputs["Fac"], bp.inputs["Height"]); ntm.links.new(bp.outputs["Normal"], bm_.inputs["Normal"])
+for nm in ("Emission Color", "Emission"):                                   # un poco de luz propia azul: el mar se ve azul aunque refleje un cielo pálido
+    if nm in bm_.inputs: bm_.inputs[nm].default_value = (0.02, 0.18, 0.60, 1); break
+if "Emission Strength" in bm_.inputs: bm_.inputs["Emission Strength"].default_value = 1.6
 ntm.links.new(bm_.outputs[0], om.inputs[0]); mar.data.materials.append(mm)
 
 # ------------------------------------------------------------------ cielo y ambiente (atardecer dorado)
 w = bpy.data.worlds.new("cielo"); w.use_nodes = True
 nt = w.node_tree; nt.nodes.clear()
 sal = N(nt, "ShaderNodeOutputWorld"); bg = N(nt, "ShaderNodeBackground")
-sky = N(nt, "ShaderNodeTexSky", sky_type="NISHITA", sun_elevation=math.radians(4.0), sun_rotation=math.radians(215.0), altitude=40.0, air_density=1.2, dust_density=1.0, ozone_density=1.0, sun_size=math.radians(0.6), sun_intensity=0.7)
+sky = N(nt, "ShaderNodeTexSky", sky_type="NISHITA", sun_elevation=math.radians(10.0), sun_rotation=math.radians(250.0), altitude=40.0, air_density=1.2, dust_density=1.0, ozone_density=1.0, sun_size=math.radians(0.6), sun_intensity=0.7)
 nt.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
 nt.links.new(bg.outputs[0], sal.inputs[0])
 sc.world = w
@@ -400,7 +403,7 @@ bru = bpy.context.active_object; bru.name = "bruma"; bru.scale = (1400.0, 1400.0
 bru.visible_shadow = False
 mb = bpy.data.materials.new("m_bruma"); mb.use_nodes = True
 ntb = mb.node_tree; ntb.nodes.clear()
-ob_ = N(ntb, "ShaderNodeOutputMaterial"); vb = N(ntb, "ShaderNodeVolumePrincipled", i_Density=0.00025)
+ob_ = N(ntb, "ShaderNodeOutputMaterial"); vb = N(ntb, "ShaderNodeVolumePrincipled", i_Density=0.00012)
 vb.inputs["Color"].default_value = (0.8, 0.86, 0.96, 1.0)
 if "Anisotropy" in vb.inputs: vb.inputs["Anisotropy"].default_value = 0.35
 ntb.links.new(vb.outputs[0], ob_.inputs["Volume"]); bru.data.materials.append(mb)
