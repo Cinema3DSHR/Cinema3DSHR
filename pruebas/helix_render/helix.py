@@ -332,12 +332,22 @@ def azotea():
     for dx, dy, w, d in ((-3.0, 0, 1.0, 9.0), (3.0, 0, 1.0, 9.0), (0, 0, 7.0, 1.0)): caja(emi((1, 0.95, 0.9), 7.0), (hx + dx, hy + dy, zr + 0.5), (w, d, 0.02))
     for k in range(24):
         a = k / 24 * math.tau; add(AZUL, "ico", (hx + math.cos(a) * (R + 0.2), hy + math.sin(a) * (R + 0.2), zr + 0.5), (0.18, 0.18, 0.12))
-    # acceso (caja de escalera): puerta emisiva y escalera de servicio
-    caja(hormigon, (-14.0, DIST + 12.0, zr + 2.6), (7.0, 6.0, 4.4)); caja(emi((1.0, 0.8, 0.5), 8.0), (-14.0, DIST + 8.85, zr + 1.5), (1.4, 0.05, 2.1)); caja(metal, (-14.0, DIST + 8.84, zr + 1.5), (1.7, 0.03, 2.4))
-    caja(LED_C, (-14.0, DIST + 8.75, zr + 4.9), (6.8, 0.06, 0.1)); caja(ROJO, (-17.0, DIST + 8.8, zr + 5.0), (0.3, 0.3, 0.3))
-    for k in range(5): caja(LED_C, (-11.8 + k * 0.0, DIST + 8.7, zr + 0.45 + k * 0.0), (0.05, 0.05, 0.05))
-    # luces del camino a la plataforma
-    for k in range(9): caja(emi((1, 0.75, 0.4), 14.0), (-10.0 + k * 1.2, DIST + 8.4, zr + 0.43), (0.5, 0.1, 0.04))
+    # ACCESO A LA AZOTEA: casa de escaleras y ascensores (penthouse) con vestíbulo vidriado, puerta doble, marquesina, escalones y baranda
+    px, pyf, pw, pd, ph = -13.5, DIST + 6.0, 11.0, 8.0, 4.8          # pyf = cara frontal (hacia el tirador)
+    caja(hormigon, (px, pyf + pd / 2, zr + ph / 2), (pw, pd, ph)); caja(metal, (px, pyf + pd / 2, zr + ph + 0.2), (pw + 0.6, pd + 0.6, 0.4))
+    caja(LED_C, (px, pyf - 0.35, zr + ph + 0.45), (pw + 0.5, 0.06, 0.08))
+    caja(emi((1.0, 0.82, 0.55), 9.0), (px, pyf - 0.12, zr + 1.55), (4.2, 0.1, 2.5))                      # vestíbulo iluminado (vidrio)
+    for dx in (-2.1, 0.0, 2.1): caja(metal, (px + dx, pyf - 0.2, zr + 1.6), (0.12, 0.12, 2.6))              # montantes
+    caja(metal, (px, pyf - 0.2, zr + 2.9), (4.4, 0.14, 0.14)); caja(metal, (px - 1.0, pyf - 0.22, zr + 1.35), (1.8, 0.05, 2.3)); caja(metal, (px + 1.0, pyf - 0.22, zr + 1.35), (1.8, 0.05, 2.3))
+    caja(negro, (px, pyf - 0.3, zr + 1.3), (0.06, 0.04, 2.3))                                              # junta de la puerta doble
+    caja(metal, (px, pyf - 1.4, zr + 3.35), (6.0, 2.8, 0.18)); caja(LED_C, (px, pyf - 2.8, zr + 3.3), (6.0, 0.05, 0.08))   # marquesina
+    for dx in (-2.7, 2.7): caja(metal, (px + dx, pyf - 2.6, zr + 1.7), (0.14, 0.14, 3.2))
+    for i in range(3): caja(hormigon, (px, pyf - 0.9 - i * 0.35, zr + 0.45 + 0.16 - i * 0.14), (4.4, 0.7 - i * 0.0, 0.3 - i * 0.0)) if False else None
+    for dx in (-3.0, 3.0): caja(emi((1.0, 0.85, 0.6), 40.0), (px + dx, pyf - 0.3, zr + 3.0), (0.3, 0.2, 0.2))          # apliques
+    for k in range(8): caja(LAM_V, (px + 5.51, pyf + 4.0, zr + 1.0 + k * 0.4), (0.06, 4.0, 0.2))                         # rejillas del cuarto de máquinas
+    caja(ROJO, (px - 5.0, pyf - 0.1, zr + ph + 0.9), (0.3, 0.3, 0.3)); caja(emi((0.9, 0.95, 1.0), 6.0), (px, pyf - 0.12, zr + 4.1), (3.0, 0.05, 0.6))   # baliza y cartel luminoso de acceso
+    # camino señalizado de la puerta a la plataforma
+    for k in range(10): caja(emi((1, 0.78, 0.4), 12.0), (px + 4.0 + k * 1.15, DIST + 3.7 + k * 0.9, zr + 0.43), (0.7, 0.1, 0.04), 0.65)
     # equipos y árboles reales (CC0)
     for k in range(5): importar("aire_acond.glb", (13.0 + k * 2.4, DIST + 4.5, zr + 0.4), 2.2, math.radians(180))
     importar("parabolica.glb", (-3.0, DIST + 30.0, zr + 0.4), 1.4, 0.6); importar("mastil.glb", (18.0, DIST + 30, zr + 0.4), 2.2)
@@ -362,7 +372,7 @@ def azotea():
     add(palas, "cyl", (mast.x, mast.y, mast.z + 0.2), (0.4, 0.4, 0.5))
     cola = en_h((0.49, 0, 0.17)); add(palas, "box", cola, (0.1, 0.1, 2.4))
     caja(emi((1, 1, 0.92), 80.0), en_h((-0.46, 0, 0.12)), (0.3, 0.3, 0.3)); caja(ROJO, en_h((0.45, 0, 0.3)), (0.12, 0.12, 0.12))
-    P("heli_puerta", hx - 2.5, hy - 3.0, zr + 0.5); P("heli_piloto", hx + 1.5, hy - 4.5, zr + 0.5); P("azotea_puerta", -14.0, DIST + 8.0, zr + 0.45)
+    P("heli_puerta", hx - 2.5, hy - 3.0, zr + 0.5); P("heli_piloto", hx + 1.5, hy - 4.5, zr + 0.5); P("azotea_puerta", -13.5, DIST + 4.5, zr + 0.45)
     P("heli_centro", hx, hy, zr + 0.45); P("azotea_conversa", 0.5, DIST + 14.0, zr + 0.45)
 
 # ---------------- entorno ----------------
