@@ -1,0 +1,193 @@
+"""Arma el mapa C90 (casa CQB de práctica, cámara cenital 90°) en Blender a partir de data/maps/c90.json del juego.
+Uso:  blender -b -P escena.py -- c90.json c90.blend      (o como módulo bpy: sys.argv = ["x", "--", json, salida])
+Todo se construye desde la MISMA descripción que usa Godot para las colisiones: lo que se ve es lo que choca.
+Texturas: Poly Haven (CC0), carpeta tex/ junto a este archivo. Sin efectos de Godot: toda la luz la calcula Cycles."""
+import sys, os, json, math
+import bpy, bmesh
+from mathutils import Vector
+
+a = sys.argv[sys.argv.index("--") + 1:]
+SPEC, OUT = a[0], a[1]
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEX = os.path.join(HERE, "tex")
+S = json.load(open(SPEC))
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+
+# ------------------------------------------------------------------ materiales:  nombre → (textura | None, tinte, metros por repetición, rugosidad×, metal, normal)
+M = {
+    "patio": ("concrete_pavers", (1.0, 0.98, 0.94), 3.2, 1.0, 0, 0.7),
+    "madera_calida": ("brown_planks_03", (1.35, 1.05, 0.8), 1.6, 1.0, 0, 1.0),
+    "madera_laminada": ("laminate_floor_02", (1.0, 1.0, 1.0), 1.6, 1.0, 0, 1.0),
+    "parquet": ("herringbone_parquet", (1.0, 0.95, 0.88), 1.2, 1.0, 0, 1.0),
+    "terrazo": ("terrazzo_tiles", (1.0, 1.0, 1.0), 1.4, 1.0, 0, 1.0),
+    "baldosa": ("interior_tiles", (1.0, 1.0, 1.0), 1.2, 0.9, 0, 1.0),
+    "baldosa_gris": ("interior_tiles", (0.72, 0.85, 0.95), 1.0, 0.6, 0, 1.0),
+    "pared": ("white_stucco", (0.97, 0.95, 0.9), 1.6, 1.0, 0, 0.8),
+    "pared_ext": ("plastered_wall_02", (0.95, 0.9, 0.8), 1.6, 1.0, 0, 0.8),
+    "madera_clara": ("oak_veneer_01", (1.0, 0.95, 0.88), 1.0, 0.9, 0, 1.0),
+    "madera_oscura": ("dark_wood", (0.9, 0.82, 0.75), 1.0, 0.9, 0, 1.0),
+    "cuero": ("leather_white", (0.42, 0.24, 0.13), 0.8, 0.9, 0, 1.0),
+    "tela_gris": ("rough_linen", (0.58, 0.6, 0.64), 0.7, 1.0, 0, 1.0),
+    "tela_azul": ("rough_linen", (0.2, 0.36, 0.62), 0.7, 1.0, 0, 1.0),
+    "tela_roja": ("rough_linen", (0.62, 0.16, 0.14), 0.7, 1.0, 0, 1.0),
+    "sabana": ("rough_linen", (0.95, 0.95, 0.93), 0.6, 1.0, 0, 0.6),
+    "cojin": ("rough_linen", (0.85, 0.62, 0.2), 0.5, 1.0, 0, 1.0),
+    "alfombra": ("wool_boucle", (0.78, 0.7, 0.58), 0.9, 1.0, 0, 1.0),
+    "paño_verde": ("wool_boucle", (0.02, 0.38, 0.28), 0.5, 1.0, 0, 0.5),
+    "mueble_cocina": ("oak_veneer_01", (0.92, 0.92, 0.92), 1.0, 0.7, 0, 1.0),
+    "mesada": ("terrazzo_tiles", (0.9, 0.9, 0.92), 1.2, 0.4, 0, 0.3),
+    "acero": (None, (0.78, 0.8, 0.82), 1, 0.35, 1.0, 0),
+    "metal": (None, (0.85, 0.85, 0.88), 1, 0.25, 1.0, 0),
+    "ceramica": (None, (0.96, 0.96, 0.95), 1, 0.15, 0, 0),
+    "agua": (None, (0.55, 0.8, 0.9), 1, 0.05, 0, 0),
+    "marco": (None, (0.9, 0.9, 0.88), 1, 0.5, 0, 0),
+    "puerta": ("oak_veneer_01", (0.85, 0.72, 0.58), 0.8, 0.8, 0, 1.0),
+    "maceta": (None, (0.7, 0.36, 0.22), 1, 0.8, 0, 0),
+    "hoja": (None, (0.12, 0.42, 0.12), 1, 0.6, 0, 0),
+    "lampara": (None, (1.0, 0.85, 0.6), 1, 0.5, 0, 0),
+    "pantalla": (None, (0.01, 0.01, 0.015), 1, 0.08, 0, 0),
+    "notebook": (None, (0.1, 0.1, 0.12), 1, 0.3, 0.5, 0),
+    "taco": (None, (0.6, 0.42, 0.22), 1, 0.4, 0, 0),
+    "bola_blanca": (None, (0.95, 0.95, 0.9), 1, 0.12, 0, 0),
+    "bola_a": (None, (0.8, 0.1, 0.08), 1, 0.12, 0, 0), "bola_b": (None, (0.95, 0.75, 0.1), 1, 0.12, 0, 0),
+    "bola_c": (None, (0.1, 0.2, 0.7), 1, 0.12, 0, 0), "bola_d": (None, (0.05, 0.05, 0.05), 1, 0.12, 0, 0),
+    "bola_e": (None, (0.1, 0.5, 0.2), 1, 0.12, 0, 0), "bola_f": (None, (0.85, 0.4, 0.1), 1, 0.12, 0, 0),
+    "libro_a": (None, (0.6, 0.15, 0.12), 1, 0.7, 0, 0), "libro_b": (None, (0.15, 0.3, 0.55), 1, 0.7, 0, 0),
+    "libro_c": (None, (0.2, 0.45, 0.25), 1, 0.7, 0, 0), "libro_d": (None, (0.8, 0.7, 0.4), 1, 0.7, 0, 0),
+}
+_imgs, _mats = {}, {}
+
+def img(tex, kind, color):
+    p = os.path.join(TEX, tex, kind + ".jpg")
+    if not os.path.exists(p):
+        return None
+    if p not in _imgs:
+        im = bpy.data.images.load(p)
+        im.colorspace_settings.name = "sRGB" if color else "Non-Color"
+        _imgs[p] = im
+    return _imgs[p]
+
+def mat(name):
+    if name in _mats:
+        return _mats[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(bs.outputs["BSDF"], out.inputs["Surface"])
+    if name == "vidrio":
+        bs.inputs["Base Color"].default_value = (0.8, 0.92, 1.0, 1)
+        bs.inputs["Roughness"].default_value = 0.03
+        bs.inputs["Transmission Weight"].default_value = 1.0
+        bs.inputs["IOR"].default_value = 1.0
+        _mats[name] = m
+        return m
+    tex, tint, scale, rough, metal, nk = M[name]
+    bs.inputs["Roughness"].default_value = min(rough, 1.0) if tex is None else 0.6
+    bs.inputs["Metallic"].default_value = metal
+    if name in ("lampara",):
+        bs.inputs["Emission Color"].default_value = (1.0, 0.8, 0.5, 1); bs.inputs["Emission Strength"].default_value = 0.6
+    if tex:
+        uv = nt.nodes.new("ShaderNodeUVMap")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        nt.links.new(uv.outputs["UV"], mp.inputs["Vector"])
+        def T(kind, color):
+            im = img(tex, kind, color)
+            if im is None:
+                return None
+            t = nt.nodes.new("ShaderNodeTexImage"); t.image = im; t.interpolation = "Smart"
+            nt.links.new(mp.outputs["Vector"], t.inputs["Vector"])
+            return t
+        td, ta, tn = T("diff", True), T("arm", False), T("nor", False)
+        col = td.outputs["Color"]
+        mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"
+        mix.inputs[0].default_value = 1.0; mix.inputs[7].default_value = (*tint, 1)
+        nt.links.new(col, mix.inputs[6]); col = mix.outputs[2]
+        if ta:
+            sp = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(ta.outputs["Color"], sp.inputs["Color"])
+            ao = nt.nodes.new("ShaderNodeMix"); ao.data_type = "RGBA"; ao.blend_type = "MULTIPLY"; ao.inputs[0].default_value = 0.5
+            nt.links.new(col, ao.inputs[6]); nt.links.new(sp.outputs["Red"], ao.inputs[7]); col = ao.outputs[2]
+            r = nt.nodes.new("ShaderNodeMath"); r.operation = "MULTIPLY"; r.use_clamp = True; r.inputs[1].default_value = rough
+            nt.links.new(sp.outputs["Green"], r.inputs[0]); nt.links.new(r.outputs[0], bs.inputs["Roughness"])
+        nt.links.new(col, bs.inputs["Base Color"])
+        if tn and nk > 0:
+            nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = nk
+            nt.links.new(tn.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], bs.inputs["Normal"])
+        mp.inputs["Scale"].default_value = (1.0 / scale, 1.0 / scale, 1.0 / scale)
+    else:
+        bs.inputs["Base Color"].default_value = (*tint, 1)
+    _mats[name] = m
+    return m
+
+# ------------------------------------------------------------------ geometría
+def new_obj(name, bm, material):
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob)
+    ob.data.materials.append(material)
+    return ob
+
+def box_bm(w, h, d, uvscale):
+    """Caja w (X) × d (Y blender) × h (Z) con UV planares en metros / uvscale (el escalado de textura va en el material)."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * w, v.co.y * d, v.co.z * h))
+    uv = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        n = f.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        for l in f.loops:
+            c = l.vert.co
+            l[uv].uv = {0: (c.y, c.z), 1: (c.x, c.z), 2: (c.x, c.y)}[ax]
+    return bm
+
+def add_part(p, i):
+    s = p["s"]; x, z = p["c"]; w, h, d = p["t"]; y0 = p["y0"]; rot = p.get("rot", 0.0)
+    material = mat(p["m"])
+    if s == "box":
+        ob = new_obj(f"{p.get('tag','p')}_{i}", box_bm(w, h, d, 1), material)
+        if p.get("b", 0) > 0 and min(w, h, d) > 0.03:
+            bv = ob.modifiers.new("b", "BEVEL"); bv.width = min(p["b"], min(w, h, d) * 0.45); bv.segments = 3; bv.limit_method = "ANGLE"
+    else:
+        bm = bmesh.new()
+        if s == "cyl":
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=28, radius1=w / 2, radius2=w / 2, depth=h)
+        else:
+            bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=0.5)
+            for v in bm.verts: v.co = Vector((v.co.x * w, v.co.y * d, v.co.z * h))
+        uv = bm.loops.layers.uv.new("UVMap")
+        for f in bm.faces:
+            for l in f.loops: l[uv].uv = (l.vert.co.x + l.vert.co.y, l.vert.co.z)
+        ob = new_obj(f"{p.get('tag','p')}_{i}", bm, material)
+        for poly in ob.data.polygons: poly.use_smooth = True
+    ob.location = (x, -z, y0 + h / 2)
+    ob.rotation_euler = (0, 0, -math.radians(rot))
+    return ob
+
+# pisos (losa fina que sobresale hacia abajo)
+for i, f in enumerate(S["pisos"]):
+    off = -0.012 if f["m"] == "patio" else 0.0          # el patio queda 12 mm más abajo: sin superficies coplanares
+    p = {"s": "box", "c": [f["x"] + f["w"] / 2, f["z"] + f["d"] / 2], "y0": -0.12 + off, "t": [f["w"], 0.12, f["d"]], "m": f["m"], "tag": "piso"}
+    ob = add_part(p, i)
+for i, p in enumerate(S["partes"]):
+    add_part(p, i)
+
+# ------------------------------------------------------------------ luz: sol alto y cálido + cielo claro (la casa no tiene techo: todo entra luz)
+sun = bpy.data.lights.new("sol", "SUN")
+sun.energy = 5.0; sun.color = (1.0, 0.96, 0.88); sun.angle = math.radians(1.6)
+so = bpy.data.objects.new("sol", sun)
+so.rotation_euler = (math.radians(35), 0, math.radians(215))      # elevación ≈ 55°, sombras hacia el sudeste
+sc.collection.objects.link(so)
+w = bpy.data.worlds.new("cielo"); w.use_nodes = True
+bg = w.node_tree.nodes["Background"]
+bg.inputs["Color"].default_value = (0.62, 0.76, 1.0, 1); bg.inputs["Strength"].default_value = 1.15
+sc.world = w
+
+# luces cálidas de relleno en los interiores (lámparas): suben la sensación acogedora sin tocar la regla «luz sólo de Blender»
+for (lx, lz) in [(3.4, 12.0), (10.0, 3.6), (17.0, 2.5), (4.5, 6.8), (16.5, 11.5), (10.0, 11.0)]:
+    ld = bpy.data.lights.new("lamp", "POINT"); ld.energy = 120; ld.color = (1.0, 0.82, 0.6); ld.shadow_soft_size = 0.3
+    lo = bpy.data.objects.new("lamp", ld); lo.location = (lx, -lz, 2.4); sc.collection.objects.link(lo)
+
+bpy.ops.wm.save_as_mainfile(filepath=OUT)
+print("guardado", OUT, "objetos", len(bpy.data.objects))

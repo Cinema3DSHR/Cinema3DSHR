@@ -1,0 +1,91 @@
+name: Prerender mapa C90 (casa CQB, cámara cenital 90°) — vista previa o mosaicos en paralelo → Release
+
+# Orden del dueño (Extracción Vertical, 13/12/2026): mapa de prueba «C90». Blender/Cycles dibuja TODO lo estático desde arriba (cámara ortográfica 90°);
+# Godot sólo dibuja lo vivo. La descripción del mapa es prerender/c90/c90.json (copia de data/maps/c90.json del juego, generada por tools/c90/layout.py).
+# modo «previa»: UNA imagen del mapa completo (para que el dueño apruebe antes del render final).  modo «completo»: mosaicos de 4 m en hasta 60 máquinas.
+on:
+  workflow_dispatch:
+    inputs:
+      modo: {description: "previa | completo", required: true, default: "previa"}
+      tag: {description: "Tag de la Release destino", required: true}
+      muestras: {description: "Muestras de Cycles", required: false, default: "160"}
+  push:
+    branches: ['ccr-32edc66f-ej3spe']
+    paths: ['prerender/c90/orden.json']
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      trabajos: ${{ steps.p.outputs.trabajos }}
+      tag: ${{ steps.p.outputs.tag }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      modo: ${{ steps.p.outputs.modo }}
+      ppm_previa: ${{ steps.p.outputs.ppm_previa }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: {MODO: "${{ inputs.modo }}", TAG: "${{ inputs.tag }}", MUESTRAS: "${{ inputs.muestras }}"}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          o = json.load(open("prerender/c90/orden.json"))
+          modo = os.environ["MODO"] or o["modo"]; tag = os.environ["TAG"] or o["tag"]; mu = os.environ["MUESTRAS"] or str(o.get("muestras", 160))
+          S = json.load(open("prerender/c90/c90.json")); rx, rz, rw, rd = S["rect"]
+          tile = 4.0
+          if modo == "previa": t = ["previa"]
+          else: t = ["%d,%d" % (c, f) for f in range(int(rd // tile)) for c in range(int(rw // tile))]
+          print("modo=" + modo); print("tag=" + tag); print("muestras=" + mu); print("ppm_previa=" + str(o.get("ppm_previa", 64)))
+          print("trabajos=" + json.dumps(t))
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        m: ${{ fromJSON(needs.plan.outputs.trabajos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Blender como módulo (bpy) + Pillow
+        run: pip install bpy==5.3.0 pillow
+      - name: Armar y renderizar ${{ matrix.m }}
+        env:
+          PPM_PREVIA: ${{ needs.plan.outputs.ppm_previa }}
+        run: |
+          cd prerender/c90 && mkdir -p salida
+          NOM=$(echo "${{ matrix.m }}" | tr ',' '_')
+          python3 - <<PY
+          import sys, runpy, bpy
+          sys.argv = ["x", "--", "c90.json", "c90.blend"]
+          runpy.run_path("escena.py", run_name="__main__")
+          sys.argv = ["x", "--", "c90.json", "${{ matrix.m }}", "salida/c90_$NOM.png", "${{ needs.plan.outputs.muestras }}", "1.0"]
+          runpy.run_path("render.py", run_name="__main__")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c90-${{ strategy.job-index }}
+          path: prerender/c90/salida/*.png
+          retention-days: 7
+
+  publicar:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: salida, pattern: "c90-*", merge-multiple: true}
+      - name: Release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          cp prerender/c90/c90.json salida/c90_layout.json
+          ls -la salida
+          gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Mapa C90 (${{ needs.plan.outputs.modo }})" --notes "Mapa C90 de Extracción Vertical. Texturas Poly Haven CC0." salida/*
