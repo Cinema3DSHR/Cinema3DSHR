@@ -890,3 +890,7 @@ Por orden del dueño (usar los 60 trabajos de este repositorio para el experimen
 de la escena (`pruebas/objx_render/scripts`) se copiaron desde `Operaci-n-Nexus-1/experimentos/objetivo_x/blender/scripts` (esa es la fuente). El flujo no
 toca ninguna producción de este repositorio: construye la escena (determinista, ~5 s), renderiza 60 trabajos (14 capas/niveles; los grandes en mosaicos
 con margen), los une y publica el artefacto `objx-final`. Sin videos ni .blend en Git (regla 5): sólo scripts y dos JSON chicos.
+
+
+## 2026-12-13 · Mapa C90 (Extracción Vertical)
+Casa CQB cenital 90°: `prerender/c90` (escena.py desde c90.json, render.py, bajar_texturas.py) y `.github/workflows/prerender_c90.yml` (modo previa o completo; push a `prerender/c90/orden.json`). Releases: `c90-previa-1..3` (vista de arriba), `c90-v1` (35 mosaicos de 768 px, 192 px/m). Techo simulado invisible para la cámara.
