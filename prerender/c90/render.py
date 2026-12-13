@@ -39,7 +39,7 @@ vt = [e.identifier for e in sc.view_settings.bl_rna.properties["view_transform"]
 sc.view_settings.view_transform = "AgX" if "AgX" in vt else "Filmic"
 try: sc.view_settings.look = "AgX - Medium High Contrast" if "AgX" in vt else "None"
 except Exception: pass
-sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "0.35"))
+sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "0.7"))
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
 sc.render.filepath = out
 bpy.ops.render.render(write_still=True)

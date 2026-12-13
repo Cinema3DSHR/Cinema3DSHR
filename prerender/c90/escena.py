@@ -128,13 +128,21 @@ def new_obj(name, bm, material):
     ob.data.materials.append(material)
     return ob
 
-def box_bm(w, h, d, uvscale):
+TAPER = float(os.environ.get("TAPER", "0"))      # paredes más anchas abajo y más finas arriba (m a cada lado): da profundidad desde arriba
+
+def box_bm(w, h, d, uvscale, taper=0.0):
     """Caja w (X) × d (Y blender) × h (Z) con UV planares en metros / uvscale (el escalado de textura va en el material)."""
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     for v in bm.verts:
         v.co = Vector((v.co.x * w, v.co.y * d, v.co.z * h))
+    if taper > 0:
+        for v in bm.verts:
+            if v.co.z < 0:                                   # la base se ensancha en el sentido del grosor; la tapa conserva la medida del mapa
+                if w <= d: v.co.x += taper if v.co.x > 0 else -taper
+                else: v.co.y += taper if v.co.y > 0 else -taper
     uv = bm.loops.layers.uv.new("UVMap")
+    bm.normal_update()
     for f in bm.faces:
         n = f.normal
         ax = max(range(3), key=lambda i: abs(n[i]))
@@ -147,8 +155,9 @@ def add_part(p, i):
     s = p["s"]; x, z = p["c"]; w, h, d = p["t"]; y0 = p["y0"]; rot = p.get("rot", 0.0)
     material = mat(p["m"])
     if s == "box":
-        ob = new_obj(f"{p.get('tag','p')}_{i}", box_bm(w, h, d, 1), material)
-        if p.get("b", 0) > 0 and min(w, h, d) > 0.03:
+        tp = TAPER if (p.get("tag") in ("pared", "antepecho") and TAPER > 0) else 0.0
+        ob = new_obj(f"{p.get('tag','p')}_{i}", box_bm(w, h, d, 1, tp), material)
+        if tp == 0 and p.get("b", 0) > 0 and min(w, h, d) > 0.03:
             bv = ob.modifiers.new("b", "BEVEL"); bv.width = min(p["b"], min(w, h, d) * 0.45); bv.segments = 3; bv.limit_method = "ANGLE"
     else:
         bm = bmesh.new()
@@ -174,11 +183,20 @@ for i, f in enumerate(S["pisos"]):
 for i, p in enumerate(S["partes"]):
     add_part(p, i)
 
+# ------------------------------------------------------------------ techo SIMULADO: existe para la luz y las sombras pero la cámara no lo ve
+ROOF_Y = S["alto_pared"] + 0.02
+# un techo por habitación, retirado 17 cm de cada pared: las TAPAS de las paredes quedan a la luz (se ven blancas) y los interiores a la sombra
+for i, f in enumerate([f for f in S["pisos"] if f.get("n")]):
+    m = 0.17
+    roof = new_obj(f"techo_{i}", box_bm(f["w"] - 2 * m, 0.3, f["d"] - 2 * m, 1), mat("pared_ext"))
+    roof.location = (f["x"] + f["w"] / 2, -(f["z"] + f["d"] / 2), ROOF_Y + 0.15)
+    roof.visible_camera = False                  # invisible para la cámara; sigue tapando sol y cielo y proyectando sombra
+
 # ------------------------------------------------------------------ luz: sol alto y cálido + cielo claro (la casa no tiene techo: todo entra luz)
 sun = bpy.data.lights.new("sol", "SUN")
-sun.energy = 5.0; sun.color = (1.0, 0.96, 0.88); sun.angle = math.radians(1.6)
+sun.energy = 6.5; sun.color = (1.0, 0.96, 0.88); sun.angle = math.radians(1.6)
 so = bpy.data.objects.new("sol", sun)
-so.rotation_euler = (math.radians(35), 0, math.radians(215))      # elevación ≈ 55°, sombras hacia el sudeste
+so.rotation_euler = (math.radians(48), 0, math.radians(215))      # elevación ≈ 42°: sombras largas hacia el sudeste
 sc.collection.objects.link(so)
 w = bpy.data.worlds.new("cielo"); w.use_nodes = True
 bg = w.node_tree.nodes["Background"]
@@ -186,9 +204,9 @@ bg.inputs["Color"].default_value = (0.62, 0.76, 1.0, 1); bg.inputs["Strength"].d
 sc.world = w
 
 # luces cálidas de relleno en los interiores (lámparas): suben la sensación acogedora sin tocar la regla «luz sólo de Blender»
-for (lx, lz) in [(3.4, 12.0), (10.0, 3.6), (17.0, 2.5), (4.5, 6.8), (16.5, 11.5), (10.0, 11.0)]:
-    ld = bpy.data.lights.new("lamp", "POINT"); ld.energy = 120; ld.color = (1.0, 0.82, 0.6); ld.shadow_soft_size = 0.3
-    lo = bpy.data.objects.new("lamp", ld); lo.location = (lx, -lz, 2.4); sc.collection.objects.link(lo)
+for (lx, lz) in [(3.4, 11.5), (3.4, 2.5), (10.0, 3.6), (10.0, 11.0), (17.0, 2.5), (3.5, 7.0), (14.7, 6.5), (18.2, 6.5), (16.5, 11.5)]:
+    ld = bpy.data.lights.new("lamp", "POINT"); ld.energy = 260; ld.color = (1.0, 0.82, 0.6); ld.shadow_soft_size = 0.3
+    lo = bpy.data.objects.new("lamp", ld); lo.location = (lx, -lz, 2.6); sc.collection.objects.link(lo)
 
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print("guardado", OUT, "objetos", len(bpy.data.objects))
