@@ -1,40 +1,31 @@
-"""TORRE HELIX (Black Veil · contrato 018). Escena nocturna estática en Blender (Cycles): sólo se mueven los NPC (en Godot).
-Uso: blender -b -P helix.py -- <trabajo> <salida.png> <muestras> [ancho alto]
-Trabajos (cámaras desde el tirador): ref (panorama) | ventana (oficina piso 47) | pasillo | cafe | helipuerto | torre (edificio completo)
-Coordenadas Blender: X derecha, Y hacia la torre, Z arriba. Tirador en (0,0,TZ). Frente de la torre en y=DIST.
-Genera además calibracion.json (para Godot) con los puntos del recorrido."""
+"""TORRE HELIX v2 (Black Veil · contrato 018). Escena nocturna estática (Cycles). Sólo se mueven los NPC (en Godot).
+Uso: blender -b -P helix.py -- <vista> <salida.png> <muestras> [ancho alto]
+Vistas: ref | torre | ventana (despacho de Voss) | pasillo (recepción) | cafe | helipuerto | reunion_a | reunion_b
+Blender: X derecha, Y hacia la torre, Z arriba. Tirador en (0,0,TZ). Fachada en y=DIST. Reglas: docs/REGLAS_PARA_HACER_TORRES.md (repo del juego)."""
 import bpy, bmesh, sys, os, math, random, json
 from mathutils import Vector, Matrix
+from collections import defaultdict
 
 A = sys.argv[sys.argv.index("--") + 1:]
 TRABAJO, SALIDA, MUESTRAS = A[0], A[1], int(A[2])
-RW = int(A[3]) if len(A) > 3 else 1600
-RH = int(A[4]) if len(A) > 4 else 720
-AQUI = os.path.dirname(os.path.abspath(__file__))
-TEX = os.path.join(AQUI, "..", "torres_render", "texturas")
-random.seed(18)
+RW = int(A[3]) if len(A) > 3 else 0
+RH = int(A[4]) if len(A) > 4 else 0
+AQUI = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(AQUI, "..", "torres_render", "texturas"); MOD = os.path.join(AQUI, "modelos")
+random.seed(47)
 
-# ---- dimensiones ----
-DIST = 150.0                      # tirador -> fachada de la torre
-TW, TD = 34.0, 30.0               # ancho / fondo de la torre
-PISO_H = 3.9
-NPISOS = 52
-TZ = 214.0                        # altura del tirador (azotea de un edificio de enfrente, algo más alto que Helix: se ve el helipuerto)
-BAY = 3.4
-NBAY = int(TW / BAY)              # 10
-X0 = -TW / 2
-ROOM_D = 11.0                     # profundidad visible de cada cuarto
-H = NPISOS * PISO_H               # 202.8 (azotea)
+DIST = 150.0; BAY = 3.4; NBAY = 14; TW = BAY * NBAY; TD = 38.0; X0 = -TW / 2
+PISO_H = 3.9; NPISOS = 52; H = NPISOS * PISO_H; TZ = 238.0
+ROOM_D = 12.0; YF = DIST; YB = DIST + ROOM_D
 PISO_OBJ = 47
-def zpiso(n): return (n - 1) * PISO_H     # nivel del piso n
-sc = bpy.context.scene
+def zp(n): return (n - 1) * PISO_H
+def bx(b): return X0 + b * BAY            # x del borde izquierdo de la bahía b
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
-# ---- materiales ----
+# ---------------- materiales ----------------
 _mc = {}
-def tex_mat(nombre, tam, tinte=(1, 1, 1)):
-    k = (nombre, tam, tuple(tinte))
+def tex_mat(nombre, tam, tinte=(1, 1, 1), rough_mul=1.0):
+    k = (nombre, tam, tuple(tinte), rough_mul)
     if k in _mc: return _mc[k]
     m = bpy.data.materials.new(nombre); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial"); b = nt.nodes.new("ShaderNodeBsdfPrincipled")
@@ -52,7 +43,7 @@ def tex_mat(nombre, tam, tinte=(1, 1, 1)):
     nt.links.new(r.outputs["Color"], b.inputs["Roughness"]); nt.links.new(b.outputs["BSDF"], out.inputs["Surface"])
     _mc[k] = m; return m
 
-def mat(c, rough=0.6, emi=0.0, metal=0.0, ec=None):
+def mat(c, rough=0.6, emi=0.0, metal=0.0, ec=None, spec=0.5):
     k = ("c", tuple(c), rough, emi, metal, ec)
     if k in _mc: return _mc[k]
     m = bpy.data.materials.new("m"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
@@ -61,261 +52,401 @@ def mat(c, rough=0.6, emi=0.0, metal=0.0, ec=None):
         b.inputs["Emission Color"].default_value = (*(ec or c), 1); b.inputs["Emission Strength"].default_value = emi
     _mc[k] = m; return m
 
-def vidrio(tinte=(0.55, 0.7, 0.8), refl=0.35):
-    k = ("vidrio", tinte, refl)
+def vidrio(tinte=(0.5, 0.72, 0.85), base=0.16):
+    k = ("vidrio", tinte, base)
     if k in _mc: return _mc[k]
     m = bpy.data.materials.new("vidrio"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial"); tr = nt.nodes.new("ShaderNodeBsdfTransparent"); gl = nt.nodes.new("ShaderNodeBsdfGlossy")
-    tr.inputs["Color"].default_value = (*tinte, 1); gl.inputs["Roughness"].default_value = 0.03; gl.inputs["Color"].default_value = (0.8, 0.88, 1, 1)
-    mx = nt.nodes.new("ShaderNodeMixShader"); mx.inputs[0].default_value = refl
+    tr.inputs["Color"].default_value = (*tinte, 1); gl.inputs["Roughness"].default_value = 0.02; gl.inputs["Color"].default_value = (0.85, 0.93, 1, 1)
+    fr = nt.nodes.new("ShaderNodeFresnel"); fr.inputs["IOR"].default_value = 1.5
+    ad = nt.nodes.new("ShaderNodeMath"); ad.operation = "ADD"; ad.inputs[1].default_value = base
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fr.outputs[0], ad.inputs[0]); nt.links.new(ad.outputs[0], mx.inputs[0])
     nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(gl.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs["Surface"])
     _mc[k] = m; return m
 
-# ---- geometría ----
-def g(p): return Vector(p)
-def caja(c, s, m, nombre="caja"):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=c); o = bpy.context.active_object; o.scale = s; o.name = nombre
-    o.data.materials.append(m); return o
-def quads_merge(lista, m, nombre):
-    """lista de (centro, tamaño) de cajas -> un solo objeto"""
-    bm = bmesh.new()
-    for c, s in lista:
-        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(c) @ Matrix.Diagonal((s[0], s[1], s[2], 1)))
-    me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(nombre, me); o.data.materials.append(m)
-    sc.collection.objects.link(o); return o
+# ---------------- lotes de geometría ----------------
+LOTE = defaultdict(list); MATS = {}
+def add(m, kind, c, s, rz=0.0):
+    MATS[id(m)] = m; LOTE[id(m)].append((kind, tuple(c), tuple(s), rz))
+def caja(m, c, s, rz=0.0): add(m, "box", c, s, rz)
+def flush():
+    for k, lst in LOTE.items():
+        bm = bmesh.new()
+        for kind, c, s, rz in lst:
+            M = Matrix.Translation(c) @ Matrix.Rotation(rz, 4, "Z")
+            if kind == "box": bmesh.ops.create_cube(bm, size=1.0, matrix=M @ Matrix.Diagonal((s[0], s[1], s[2], 1)))
+            elif kind == "ico": bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0, matrix=M @ Matrix.Diagonal((s[0], s[1], s[2], 1)))
+            elif kind == "cyl": bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=14, radius1=s[0], radius2=s[0], depth=s[2], matrix=M)
+            elif kind == "cone": bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=14, radius1=s[0], radius2=s[1], depth=s[2], matrix=M)
+        me = bpy.data.meshes.new("lote"); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new("lote", me); o.data.materials.append(MATS[k]); sc.collection.objects.link(o)
+    LOTE.clear()
 
-YF = DIST                 # plano de la fachada
-YB = DIST + ROOM_D        # fondo del cuarto visible
+def importar(nombre, loc, esc=1.0, rz=0.0):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(MOD, nombre))
+    nuevos = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new("e", None); sc.collection.objects.link(root)
+    for o in nuevos:
+        if o.parent is None: o.parent = root
+    root.location = loc; root.rotation_euler = (0, 0, rz); root.scale = (esc, esc, esc)
+    return root
 
-# ---------- 1) cuerpo de la torre ----------
-hormigon = tex_mat("hormigon", 3.0, (0.35, 0.37, 0.4)); metal_o = mat((0.04, 0.045, 0.05), 0.35, metal=0.9)
-caja((0, YB + (TD - ROOM_D) / 2, H / 2), (TW, TD - ROOM_D, H), hormigon, "nucleo")
-# losas por piso (borde visible) + antepechos
-losas = []; 
-for n in range(1, NPISOS + 2):
-    z = zpiso(n)
-    losas.append(((0, DIST + ROOM_D / 2, z), (TW + 0.6, ROOM_D + 0.6, 0.35)))
-quads_merge(losas, metal_o, "losas")
-# montantes verticales (marcos del muro cortina)
-mont = []
-for b in range(NBAY + 1):
-    mont.append(((X0 + b * BAY, YF - 0.12, H / 2), (0.28 if b not in (0, NBAY) else 0.9, 0.5, H)))
-quads_merge(mont, metal_o, "montantes")
-# bordes de neón verticales (como en la imagen de referencia)
-neon = mat((1.0, 0.82, 0.55), 0.4, emi=22.0)
-quads_merge([((X0 - 0.15, YF - 0.35, H / 2), (0.22, 0.22, H)), ((X0 + TW + 0.15, YF - 0.35, H / 2), (0.22, 0.22, H)),
-             ((X0 + 5 * BAY, YF - 0.45, H / 2), (0.12, 0.12, H))], neon, "neon_v")
-# luz fría a lo largo de la cornisa y de las losas del medio
-cornisa = mat((0.7, 0.85, 1.0), 0.4, emi=14.0)
-quads_merge([((0, YF - 0.3, H + 0.1), (TW + 1.2, 0.3, 0.3))] + [((0, YF - 0.3, zpiso(n)), (TW + 0.9, 0.12, 0.12)) for n in (12, 24, 36)], cornisa, "cornisa")
+# ---------------- paleta ----------------
+alfombra = tex_mat("alfombra", 1.5, (0.8, 0.78, 0.76)); alf_clara = tex_mat("alfombra", 1.2, (1.0, 0.95, 0.88))
+madera = tex_mat("Wood049", 1.2, (1.0, 0.92, 0.85)); madera_osc = tex_mat("Wood049", 1.2, (0.55, 0.42, 0.34))
+yeso = tex_mat("PaintedPlaster017", 2.0, (1.0, 0.98, 0.94)); yeso_c = tex_mat("PaintedPlaster017", 2.0, (0.75, 0.82, 0.88))
+hormigon = tex_mat("Concrete034", 2.5, (0.45, 0.47, 0.5)); metal = mat((0.06, 0.065, 0.07), 0.32, metal=0.9)
+metal_c = mat((0.55, 0.57, 0.6), 0.3, metal=1.0); negro = mat((0.02, 0.02, 0.025), 0.4, metal=0.3); cuero = mat((0.11, 0.06, 0.04), 0.45)
+cuero_c = mat((0.55, 0.45, 0.33), 0.5); tela = mat((0.22, 0.28, 0.36), 0.9); tela_r = mat((0.42, 0.12, 0.1), 0.9)
+verde = mat((0.04, 0.22, 0.06), 0.8); maceta = mat((0.7, 0.68, 0.62), 0.6)
+def emi(c, e): return mat(c, 0.5, emi=e)
+LED_C = emi((1.0, 0.8, 0.5), 28.0); LED_F = emi((0.6, 0.8, 1.0), 20.0)
+PANEL_C = emi((1.0, 0.82, 0.58), 16.0); PANEL_F = emi((0.82, 0.92, 1.0), 14.0); PANEL_B = emi((1.0, 0.95, 0.85), 14.0)
+PANT = [emi((0.2, 0.55, 1.0), 6.0), emi((0.9, 0.9, 1.0), 5.0), emi((0.15, 0.75, 0.55), 5.0), emi((1.0, 0.55, 0.2), 4.5)]
+LAMP = emi((1.0, 0.78, 0.45), 90.0); ROJO = emi((1, 0.05, 0.03), 60.0); AZUL = emi((0.2, 0.5, 1.0), 40.0)
+LIBROS = [mat((random.random() * 0.8, random.random() * 0.5, random.random() * 0.5), 0.8) for _ in range(8)]
+ART = [emi((0.9, 0.35, 0.2), 1.6), emi((0.2, 0.5, 0.8), 1.6), emi((0.85, 0.75, 0.3), 1.4), emi((0.3, 0.7, 0.55), 1.4)]
+APAG = mat((0.012, 0.013, 0.018), 0.8); PERSIANA = mat((0.82, 0.74, 0.6), 0.9, emi=1.4); LAM_V = mat((0.8, 0.84, 0.88), 0.3, metal=0.9)
+vid = vidrio(); vid_int = vidrio((0.8, 0.9, 1.0), 0.1)
 
-# ---------- 2) cuartos genéricos (sólo imagen) ----------
-detall = {PISO_OBJ: "objetivo", PISO_OBJ - 1: "cafe"}
-estados = {
-    "calido": mat((1.0, 0.72, 0.42), 0.9, emi=9.0), "frio": mat((0.75, 0.88, 1.0), 0.9, emi=8.0),
-    "tenue": mat((0.9, 0.6, 0.35), 0.9, emi=2.0), "persiana": mat((0.75, 0.68, 0.55), 0.9, emi=3.5),
-    "apagado": mat((0.01, 0.012, 0.015), 0.9),
-}
-pesos = ["apagado"] * 4 + ["tenue"] * 2 + ["persiana"] * 2 + ["calido"] * 3 + ["frio"] * 2
-caras = {k: [] for k in estados}; losa_techo = []
-for n in range(1, NPISOS + 1):
-    if n in detall: continue
-    for b in range(NBAY):
-        k = random.choice(pesos)
-        x = X0 + (b + 0.5) * BAY
-        caras[k].append(((x, YB - 0.1, zpiso(n) + PISO_H / 2), (BAY - 0.3, 0.1, PISO_H - 0.5)))
-        # cielorraso y banda de luz del cuarto
-        if k in ("calido", "frio"):
-            caras[k].append(((x, YF + 2.0, zpiso(n) + PISO_H - 0.5), (BAY - 0.8, 0.5, 0.06)))
-for k, l in caras.items():
-    if l: quads_merge(l, estados[k], "cuartos_" + k)
-quads_merge([((0, DIST + ROOM_D / 2, zpiso(n) + 0.18), (TW - 0.5, ROOM_D, 0.05)) for n in range(1, NPISOS + 1) if n not in detall], mat((0.10, 0.10, 0.11), 0.9), "pisos")
-# vidrio de la fachada completa (una sola lámina)
-caja((0, YF - 0.02, H / 2), (TW, 0.04, H), vidrio(), "vidrio_fachada")
+# ---------------- mobiliario ----------------
+def escritorio(x, y, z, rz=0.0, w=1.8, d=0.8, pant=True, m_top=None, silla=True):
+    mt = m_top or madera
+    caja(mt, (x, y, z + 0.74), (w, d, 0.05), rz)
+    for sx in (-1, 1): caja(metal, (x + math.cos(rz) * sx * (w / 2 - 0.05), y + math.sin(rz) * sx * (w / 2 - 0.05), z + 0.37), (0.05, d - 0.1, 0.72), rz)
+    caja(madera_osc, (x + 0.4 * math.cos(rz), y + 0.4 * math.sin(rz), z + 0.55), (0.4, d - 0.15, 0.4), rz)
+    if pant:
+        p = random.choice(PANT)
+        caja(negro, (x, y + 0.2, z + 0.83), (0.5, 0.2, 0.03)); caja(p, (x, y + 0.17, z + 1.07), (0.56, 0.015, 0.34)); caja(negro, (x, y + 0.2, z + 0.9), (0.05, 0.05, 0.1))
+        caja(negro, (x, y - 0.15, z + 0.77), (0.36, 0.13, 0.015)); caja(mat((0.8, 0.8, 0.82), 0.4, metal=0.8), (x + 0.45, y - 0.1, z + 0.82), (0.08, 0.08, 0.1))
+    if silla: sillon(x, y - 0.85, z, rz)
 
-# ---------- 3) pisos detallados (recorrido del objetivo) ----------
-alfombra = tex_mat("alfombra", 1.5, (0.9, 0.85, 0.8)); madera = tex_mat("madera", 1.0); revoque = tex_mat("revoque", 2.0, (0.9, 0.9, 0.88))
-luz_techo = mat((1.0, 0.95, 0.82), 0.5, emi=18.0); cuero = mat((0.08, 0.05, 0.04), 0.5); verde = mat((0.05, 0.25, 0.08), 0.9)
-pant = mat((0.2, 0.5, 1.0), 0.3, emi=4.0); negro = mat((0.03, 0.03, 0.035), 0.5, metal=0.5); lamp = mat((1.0, 0.8, 0.5), 0.5, emi=60.0)
-cal = {"tirador": [0, 0, TZ], "puntos": {}}
+def sillon(x, y, z, rz=0.0, m=None):
+    m = m or negro
+    caja(m, (x, y, z + 0.46), (0.5, 0.5, 0.07), rz); caja(m, (x, y - 0.24, z + 0.78), (0.48, 0.07, 0.56), rz)
+    add(metal_c, "cyl", (x, y, z + 0.24), (0.03, 0.03, 0.4)); caja(metal_c, (x, y, z + 0.05), (0.55, 0.05, 0.04)); caja(metal_c, (x, y, z + 0.05), (0.05, 0.55, 0.04))
 
-def piso_base(n, rest_x=(X0, X0 + TW), tinte=alfombra):
-    z0 = zpiso(n); cx = (rest_x[0] + rest_x[1]) / 2; w = rest_x[1] - rest_x[0]
-    caja((cx, DIST + ROOM_D / 2, z0 + 0.22), (w, ROOM_D, 0.08), tinte, f"piso{n}")
-    caja((cx, DIST + ROOM_D / 2, z0 + PISO_H - 0.3), (w, ROOM_D, 0.1), revoque, f"techo{n}")
-    caja((cx, YB - 0.05, z0 + PISO_H / 2), (w, 0.1, PISO_H - 0.4), revoque, f"fondo{n}")
-    for lx in (rest_x[0], rest_x[1]):
-        caja((lx, DIST + ROOM_D / 2, z0 + PISO_H / 2), (0.1, ROOM_D, PISO_H - 0.4), revoque, f"lado{n}")
-    return z0 + 0.26
+def planta(x, y, z, h=1.4):
+    add(maceta, "cyl", (x, y, z + 0.25), (0.26, 0.2, 0.5))
+    for i in range(9):
+        a = i * 0.7; r = 0.1 + (i % 3) * 0.06
+        add(verde, "ico", (x + math.cos(a) * r, y + math.sin(a) * r, z + 0.7 + i * (h - 0.7) / 9), (0.3, 0.3, 0.2))
 
-def escritorio(x, y, z, ang=0.0, w=2.2, d=1.0):
-    caja((x, y, z + 0.74), (w, d, 0.06), madera, "escritorio"); caja((x - w / 2 + 0.1, y, z + 0.37), (0.06, d - 0.1, 0.74), negro); caja((x + w / 2 - 0.1, y, z + 0.37), (0.06, d - 0.1, 0.74), negro)
-    caja((x, y + 0.2, z + 1.05), (0.6, 0.04, 0.38), pant, "pantalla"); caja((x, y - 0.9, z + 0.48), (0.55, 0.55, 0.08), cuero, "silla"); caja((x, y - 1.15, z + 0.85), (0.55, 0.08, 0.7), cuero)
+def sofa(x, y, z, w=2.2, rz=0.0, m=None):
+    m = m or cuero; ca, sa = math.cos(rz), math.sin(rz)
+    caja(m, (x, y, z + 0.28), (w, 0.9, 0.34), rz); caja(m, (x - sa * 0.0 + 0, y - 0.36, z + 0.66), (w, 0.18, 0.5), rz)
+    for sx in (-1, 1): caja(m, (x + sx * (w / 2 - 0.1), y, z + 0.46), (0.2, 0.9, 0.3), rz)
+    for i in range(int(w // 0.7)): caja(m, (x - w / 2 + 0.45 + i * 0.7, y + 0.02, z + 0.5), (0.62, 0.7, 0.14), rz)
 
-def planta(x, y, z, h=1.5):
-    caja((x, y, z + 0.25), (0.45, 0.45, 0.5), mat((0.55, 0.5, 0.45), 0.7), "maceta")
-    for i in range(7):
-        a = i * 0.9; bpy.ops.mesh.primitive_ico_sphere_add(radius=0.32, location=(x + math.cos(a) * 0.18, y + math.sin(a) * 0.18, z + 0.7 + i * (h - 0.7) / 7)); o = bpy.context.active_object; o.data.materials.append(verde)
+def estante(x, y, z, w=2.4, alto=2.2, rz=0.0):
+    caja(madera_osc, (x, y, z + alto / 2), (w, 0.36, alto), rz)
+    for lv in range(5):
+        zz = z + 0.2 + lv * (alto - 0.3) / 5
+        for i in range(int(w / 0.12)):
+            if random.random() < 0.8:
+                caja(random.choice(LIBROS), (x - w / 2 + 0.1 + i * 0.12, y - 0.04, zz + 0.2), (0.08, 0.24, 0.3 + random.random() * 0.08))
+        caja(madera, (x, y - 0.02, zz), (w - 0.05, 0.32, 0.03))
 
-def luces_techo(x0, x1, z, filas=(1.5, 4.5, 7.5)):
-    xs = x0 + 1.3
-    while xs < x1 - 0.8:
-        for fy in filas:
-            caja((xs, DIST + fy, z + PISO_H - 0.4), (1.2, 0.5, 0.04), luz_techo, "foco")
-        xs += 2.6
+def mesa_reunion(x, y, z, w=3.2, d=1.3, rz=0.0, sillas=6):
+    caja(madera_osc, (x, y, z + 0.74), (w, d, 0.07), rz); caja(metal, (x, y, z + 0.37), (w - 0.8, 0.2, 0.72), rz)
+    for i in range(sillas // 2):
+        for sgn in (-1, 1):
+            sx = x - w / 2 + 0.6 + i * (w - 1.2) / max(1, sillas // 2 - 1) if sillas > 2 else x
+            sillon(sx, y + sgn * (d / 2 + 0.5), z, 0.0 if sgn < 0 else math.pi, cuero)
 
-# --- Piso 47: pasillo (bays 0..4), oficina del objetivo (5..8), sala de reuniones (9)
-z47 = piso_base(PISO_OBJ)
-luces_techo(X0, X0 + TW, zpiso(PISO_OBJ))
-xo0 = X0 + 5 * BAY            # pared de la oficina del objetivo (vidrio interior)
-caja((xo0, DIST + 4.5, z47 + 1.3), (0.06, 9.0, 2.6), vidrio((0.8, 0.9, 1.0), 0.15), "vidrio_oficina")
-caja((xo0, DIST + 4.5, z47 + 2.6 + 0.2), (0.12, 9.0, 0.3), revoque)
-# oficina: escritorio grande de madera, sofá, biblioteca, cuadros, lámpara, planta
-ox = xo0 + 2 * BAY
-escritorio(ox, DIST + 6.0, z47, w=3.0, d=1.3)
-caja((ox + 4.0, DIST + 2.2, z47 + 0.4), (2.4, 0.9, 0.8), cuero, "sofa"); caja((ox + 4.0, DIST + 1.8, z47 + 0.85), (2.4, 0.2, 0.6), cuero)
-caja((ox - 3.3, YB - 0.4, z47 + 1.1), (3.2, 0.4, 2.2), madera, "biblioteca")
-for i in range(18): caja((ox - 3.3 + (i % 9) * 0.3 - 1.2, YB - 0.62, z47 + 0.5 + (i // 9) * 0.9), (0.12, 0.2, 0.55), mat((random.random() * 0.6, random.random() * 0.4, random.random() * 0.4), 0.8))
-caja((ox + 0.5, YB - 0.1, z47 + 1.7), (1.8, 0.05, 1.0), mat((0.7, 0.55, 0.25), 0.4, emi=0.8), "cuadro")
-caja((ox - 1.3, DIST + 6.0, z47 + 1.2), (0.12, 0.12, 0.55), lamp, "lampara")
-planta(xo0 + 0.9, DIST + 1.2, z47); planta(X0 + TW - 0.9, DIST + 1.2, z47)
-# pasillo: plantas, bancos, luces; zona de paso a 3 m del vidrio
-for i in range(3): planta(X0 + 2 + i * 6.5, DIST + 1.0, z47)
-caja((X0 + 8.5, DIST + 2.6, z47 + 0.25), (2.0, 0.5, 0.5), cuero, "banco")
-escritorio(X0 + 4.0, DIST + 9.0, z47); escritorio(X0 + 12.0, DIST + 9.0, z47)
-# sala de reuniones (bay 9): mesa y sillas
-sx = X0 + 9 * BAY + BAY / 2 - 0.2
-caja((sx, DIST + 6.0, z47 + 0.75), (2.2, 4.0, 0.06), madera, "mesa_reunion")
-for i in range(3):
-    caja((sx - 1.3, DIST + 4.7 + i * 1.3, z47 + 0.5), (0.5, 0.5, 0.08), cuero); caja((sx + 1.3, DIST + 4.7 + i * 1.3, z47 + 0.5), (0.5, 0.5, 0.08), cuero)
-cal["puntos"] = {
-    "pasillo_ini": [X0 + 1.0, DIST + 3.2, zpiso(PISO_OBJ) + 0.26], "pasillo_fin": [xo0 - 0.6, DIST + 3.2, zpiso(PISO_OBJ) + 0.26],
-    "oficina_puerta": [xo0 + 0.5, DIST + 3.2, zpiso(PISO_OBJ) + 0.26], "escritorio": [ox, DIST + 5.0, zpiso(PISO_OBJ) + 0.26],
-    "sofa": [ox + 4.0, DIST + 3.3, zpiso(PISO_OBJ) + 0.26], "sala_reunion": [sx, DIST + 4.5, zpiso(PISO_OBJ) + 0.26],
-    "ventana_oficina": [ox, DIST + 1.2, zpiso(PISO_OBJ) + 0.26]}
-# --- Piso 46: cafetería (bays 2..8)
-z46 = piso_base(PISO_OBJ - 1); luces_techo(X0, X0 + TW, zpiso(PISO_OBJ - 1))
-for i in range(4):
-    for j in range(2):
-        tx = X0 + 2.5 + i * 3.3 + (j * 1.2); ty = DIST + 3.0 + j * 3.2
-        caja((tx, ty, z46 + 0.72), (0.9, 0.9, 0.05), madera, "mesa_cafe")
-        caja((tx, ty, z46 + 0.35), (0.08, 0.08, 0.7), negro)
-        for dx in (-0.7, 0.7): caja((tx + dx, ty, z46 + 0.45), (0.4, 0.4, 0.06), cuero)
-caja((X0 + TW - 4.5, DIST + 8.0, z46 + 0.55), (7.0, 0.9, 1.1), madera, "barra"); caja((X0 + TW - 4.5, DIST + 8.0, z46 + 1.15), (7.0, 1.0, 0.05), negro)
-planta(X0 + 1.0, DIST + 1.2, z46); planta(X0 + TW - 1.0, DIST + 1.2, z46)
-cal["puntos"].update({"cafe_mesa": [X0 + 6.0, DIST + 3.8, zpiso(PISO_OBJ - 1) + 0.26], "cafe_barra": [X0 + TW - 4.5, DIST + 6.5, zpiso(PISO_OBJ - 1) + 0.26],
-                      "cafe_ventana": [X0 + 14.0, DIST + 1.5, zpiso(PISO_OBJ - 1) + 0.26]})
+def luz_techo(x, y, z, w=1.2, d=0.6, m=None):
+    caja(m or PANEL_B, (x, y, z), (w, d, 0.04))
 
-# luces de área cálidas dentro de los pisos del recorrido (reflejos y volumen)
-for n_ in (PISO_OBJ, PISO_OBJ - 1):
-    for k_ in range(5):
-        l = bpy.data.lights.new("int", "AREA"); l.shape = "RECTANGLE"; l.size = 6.0; l.size_y = 4.0; l.energy = 1800; l.color = (1.0, 0.82, 0.62) if k_ % 2 == 0 else (0.85, 0.92, 1.0)
-        lo = bpy.data.objects.new("int", l); lo.location = (X0 + 3.4 + k_ * 7.0, DIST + 5.5, zpiso(n_) + PISO_H - 0.6); lo.rotation_euler = (math.pi, 0, 0); sc.collection.objects.link(lo)
-# ---------- 4) azotea, helipuerto, helicóptero ----------
-zr = H
-caja((0, DIST + TD / 2, zr + 0.25), (TW + 0.4, TD + 0.4, 0.5), hormigon, "azotea")
-caja((0, DIST + 15.0, zr + 0.52), (24.0, 24.0, 0.04), mat((0.05, 0.05, 0.055), 0.55), "helipad")
-for r_, c_ in ((10.5, (1, 0.35, 0.1)), (0, None)):
-    pass
-bpy.ops.mesh.primitive_torus_add(location=(0, DIST + 15.0, zr + 0.56), major_radius=10.5, minor_radius=0.12); o = bpy.context.active_object; o.data.materials.append(mat((1, 0.75, 0.1), 0.5, emi=6.0))
-caja((-2.2, DIST + 15.0, zr + 0.56), (0.5, 4.2, 0.02), mat((1, 0.95, 0.9), 0.5, emi=5.0)); caja((2.2, DIST + 15.0, zr + 0.56), (0.5, 4.2, 0.02), mat((1, 0.95, 0.9), 0.5, emi=5.0)); caja((0, DIST + 15.0, zr + 0.56), (4.4, 0.5, 0.02), mat((1, 0.95, 0.9), 0.5, emi=5.0))
-# luces de borde de helipuerto y balizas rojas
-for k in range(16):
-    a = k / 16 * math.tau
-    caja((math.cos(a) * 11.6, DIST + 15.0 + math.sin(a) * 11.6, zr + 0.6), (0.25, 0.25, 0.2), mat((0.2, 0.5, 1.0), 0.5, emi=30.0))
-rojo = mat((1, 0.05, 0.03), 0.5, emi=40.0)
-for p in ((X0, DIST, zr + 0.9), (X0 + TW, DIST, zr + 0.9), (X0, DIST + TD, zr + 0.9), (X0 + TW, DIST + TD, zr + 0.9)): caja(p, (0.4, 0.4, 0.4), rojo, "baliza")
-# baranda
-quads_merge([((0, DIST - 0.1, zr + 1.0), (TW + 0.4, 0.08, 1.0))], mat((0.15, 0.16, 0.18), 0.4, metal=0.8), "baranda")
-# helicóptero (GLB ~507k tris) + rotores propios (el modelo no los trae)
-bpy.ops.import_scene.gltf(filepath=os.path.join(AQUI, "modelos", "helicoptero.glb"))
-hel = [o for o in bpy.context.selected_objects if o.type == "MESH"][0]
-ESC = 13.0
-hel.scale = (ESC, ESC, ESC); hel.rotation_euler = (0, 0, math.radians(-90 + 15)); hel.location = (0.0, DIST + 15.0, zr + 0.55)
-bpy.context.view_layer.update()
-cuch = mat((0.02, 0.02, 0.022), 0.6)
-def en_heli(p):   # punto local (m) del modelo normalizado -> mundo
-    return hel.matrix_world @ Vector(p)
-mast = en_heli((-0.11, 0, 0.327))
-for k in range(4):
-    a = k * math.pi / 2 + 0.3
-    bpy.ops.mesh.primitive_cube_add(size=1, location=mast); o = bpy.context.active_object; o.scale = (6.3, 0.22, 0.04); o.rotation_euler = (0, 0, a); 
-    o.location = (mast.x + math.cos(a) * 3.15, mast.y + math.sin(a) * 3.15, mast.z + 0.25); o.data.materials.append(cuch)
-bpy.ops.mesh.primitive_cylinder_add(radius=0.35, depth=0.5, location=(mast.x, mast.y, mast.z + 0.2)); bpy.context.active_object.data.materials.append(cuch)
-tail = en_heli((0.49, 0, 0.17))
-bpy.ops.mesh.primitive_cube_add(size=1, location=tail); o = bpy.context.active_object; o.scale = (0.1, 0.1, 2.2); o.rotation_euler = (0, math.radians(0), 0); o.data.materials.append(cuch)
-# reflector del helicóptero y luces de posición
-caja(en_heli((-0.46, 0, 0.12)), (0.25, 0.25, 0.25), mat((1, 1, 0.9), 0.4, emi=60.0), "faro_heli")
-cal["puntos"].update({"heli_piloto": [3.8, DIST + 11.0, zr + 0.6], "heli_baja": [0.0, DIST + 8.0, zr + 0.6], "azotea_puerta": [-9.0, DIST + 8.0, zr + 0.6]})
-# caseta del acceso a la azotea (de donde sale Voss) y aires acondicionados
-caja((-9.5, DIST + 6.0, zr + 2.2), (5.0, 4.0, 4.0), hormigon, "caseta"); caja((-9.5, DIST + 3.95, zr + 1.6), (1.2, 0.1, 2.4), mat((0.02, 0.02, 0.02), 0.5))
-for k in range(3): caja((10.0 + k * 3.0, DIST + 4.0, zr + 1.0), (2.4, 2.4, 1.5), metal_o, "aire")
-for pos, col, en in (((-14, DIST + 2, zr + 14), (1.0, 0.85, 0.65), 40000), ((14, DIST + 28, zr + 12), (0.6, 0.75, 1.0), 30000), ((0, DIST + 40, zr + 8), (1.0, 0.9, 0.8), 25000)):
-    l = bpy.data.lights.new("foco_heli", "SPOT"); l.energy = en; l.color = col; l.spot_size = math.radians(70); l.spot_blend = 0.5; l.shadow_soft_size = 1.0
-    lo = bpy.data.objects.new("foco_heli", l); lo.location = pos; sc.collection.objects.link(lo)
-    d_ = (Vector((0, DIST + 15, zr + 2)) - Vector(pos)); lo.rotation_euler = d_.to_track_quat("-Z", "Y").to_euler()
-# letrero HELIX
-bpy.ops.object.text_add(location=(0, YF - 0.6, zpiso(NPISOS - 4))); t = bpy.context.active_object; t.data.body = "HELIX"; t.data.size = 3.6; t.data.align_x = "CENTER"; t.data.extrude = 0.15
-t.rotation_euler = (math.radians(90), 0, 0); t.data.materials.append(mat((1, 0.95, 0.85), 0.4, emi=30.0))
-caja((-7.2, YF - 0.6, zpiso(NPISOS - 4) + 1.2), (1.6, 0.2, 2.4), mat((1, 0.95, 0.85), 0.4, emi=22.0), "logo_H")
+def cuadro(x, y, z, w=1.4, h=0.9, rz=0.0):
+    caja(madera_osc, (x, y, z), (w + 0.1, 0.05, h + 0.1), rz); caja(random.choice(ART), (x, y - 0.03, z), (w, 0.02, h), rz)
 
-# ---------- 5) ciudad lejana (borrosa) ----------
-def ventanas_mat(c1, c2):
+def zocalo(x0, x1, y, z, prof=0.04):
+    caja(madera_osc, ((x0 + x1) / 2, y, z + 0.08), (abs(x1 - x0), prof, 0.16))
+
+# ---------------- estructura de cada piso visible ----------------
+def losa_y_cielo(n, x0, x1, m_piso=None):
+    z = zp(n); cx = (x0 + x1) / 2; w = x1 - x0
+    caja(m_piso or alfombra, (cx, DIST + ROOM_D / 2, z + 0.2), (w, ROOM_D, 0.06))
+    caja(hormigon, (cx, DIST + ROOM_D / 2, z + PISO_H - 0.14), (w, ROOM_D, 0.28))
+    caja(yeso, (cx, YB - 0.05, z + PISO_H / 2 - 0.1), (w, 0.1, PISO_H - 0.4))
+    zocalo(x0, x1, YB - 0.1, z + 0.2)
+
+def tabique(n, x, y0=YF + 0.05, y1=YB, hueco=None, vidrio_h=False):
+    """pared divisoria perpendicular a la fachada; hueco=(a,b) = puerta (en y)"""
+    z = zp(n) + 0.2; alto = PISO_H - 0.45
+    segs = [(y0, y1)] if not hueco else [(y0, hueco[0]), (hueco[1], y1)]
+    for a, b in segs:
+        if b - a < 0.05: continue
+        caja(yeso, (x, (a + b) / 2, z + alto / 2), (0.14, b - a, alto))
+    if hueco:
+        caja(yeso, (x, (hueco[0] + hueco[1]) / 2, z + alto - 0.3), (0.14, hueco[1] - hueco[0], 0.6))
+        caja(vid_int, (x, (hueco[0] + hueco[1]) / 2, z + 1.1), (0.04, hueco[1] - hueco[0], 2.1))
+
+cal = {"tirador": [0, 0, TZ], "puntos": {}, "habitaciones": {}}
+def P(nombre, x, y, z): cal["puntos"][nombre] = [round(x, 2), round(y, 2), round(z, 2)]
+
+# ---- piso 47 ----
+def piso47():
+    n = PISO_OBJ; z0 = zp(n) + 0.26
+    losa_y_cielo(n, X0, X0 + TW)
+    cortes = [0, 2, 4, 7, 11, 14]       # A reunión 0-1 | B asistente 2-3 | L recepción 4-6 | V despacho 7-10 | C invitados 11-13
+    for b in cortes[1:-1]:
+        tabique(n, bx(b), hueco=(YF + 7.0, YF + 8.6) if b in (2, 4, 7, 11) else None)
+    tabique(n, X0 + 0.07); tabique(n, X0 + TW - 0.07)
+    # luces de techo por habitación
+    for b0, b1, col in ((0, 2, PANEL_B), (2, 4, PANEL_B), (4, 7, PANEL_C), (7, 11, PANEL_C), (11, 14, PANEL_F)):
+        xs = bx(b0) + 1.2
+        while xs < bx(b1) - 0.8:
+            for fy in (2.0, 5.0, 8.0): luz_techo(xs, DIST + fy, zp(n) + PISO_H - 0.32, m=col)
+            xs += 2.4
+    # A: sala de reunión
+    mesa_reunion(bx(1), DIST + 6.5, z0, w=3.4, d=1.4, rz=math.pi / 2, sillas=6); caja(PANT[1], (bx(1), YB - 0.18, z0 + 1.5), (2.4, 0.04, 1.3)); cuadro(bx(0) + 1.0, DIST + 1.0, z0 + 1.8, 1.0, 0.7)
+    planta(bx(0) + 0.6, DIST + 1.3, z0)
+    # B: asistente (la secretaria)
+    escritorio(bx(3), DIST + 5.0, z0, w=1.8); estante(bx(2) + 0.9, YB - 0.4, z0, w=1.6, alto=2.0); sillon(bx(3) + 0.8, DIST + 8.0, z0, math.pi, tela); planta(bx(3) + 1.5, DIST + 1.3, z0)
+    # L: recepción/pasillo: sofá, mesa baja, plantas, cuadros, ascensores al fondo (puertas de acero)
+    for i in range(3): caja(metal_c, (bx(4) + 1.2 + i * 1.8, YB - 0.2, z0 + 1.1), (1.5, 0.08, 2.2)); caja(LED_F, (bx(4) + 1.2 + i * 1.8, YB - 0.28, z0 + 2.4), (1.0, 0.02, 0.05))
+    sofa(bx(5) + 1.0, DIST + 1.9, z0, w=2.6, rz=0.0, m=tela_r); caja(madera_osc, (bx(5) + 1.0, DIST + 3.6, z0 + 0.22), (1.2, 0.6, 0.04)); planta(bx(4) + 0.5, DIST + 1.2, z0, 1.8); planta(bx(7) - 0.5, DIST + 1.2, z0, 1.8)
+    caja(madera_osc, (bx(4) + 0.5, DIST + 6.5, z0 + 0.5), (0.5, 1.4, 1.0)); cuadro(bx(6), YB - 0.3, z0 + 1.8, 2.0, 1.1)
+    # V: despacho de Voss: escritorio grande de madera oscura, 2 sillones, sofá, biblioteca, cuadros, lámpara, bandera
+    escritorio(bx(9), DIST + 6.4, z0, w=2.6, d=1.2, m_top=madera_osc, silla=False); sillon(bx(9), DIST + 7.5, z0, math.pi, cuero)
+    for sx in (-0.7, 0.7): sillon(bx(9) + sx, DIST + 4.9, z0, 0.0, cuero_c)
+    sofa(bx(10) + 0.6, DIST + 2.2, z0, w=2.4, m=cuero); caja(madera_osc, (bx(10) + 0.6, DIST + 3.9, z0 + 0.22), (1.1, 0.6, 0.04))
+    estante(bx(8) + 0.2, YB - 0.4, z0, w=3.6, alto=2.4); estante(bx(10) + 0.7, YB - 0.4, z0, w=2.4, alto=2.4)
+    cuadro(bx(9) + 0.5, YB - 0.2, z0 + 1.9, 1.8, 1.2); caja(LAMP, (bx(10) + 1.3, DIST + 6.2, z0 + 1.3), (0.2, 0.2, 0.5)); caja(negro, (bx(10) + 1.3, DIST + 6.2, z0 + 0.5), (0.08, 0.08, 1.0))
+    caja(alf_clara, (bx(9), DIST + 4.6, z0 + 0.03), (4.6, 4.4, 0.02)); planta(bx(7) + 0.7, DIST + 1.3, z0, 1.7); planta(bx(11) - 0.6, DIST + 1.3, z0, 1.7)
+    # C: sala de invitados / segunda persona
+    sofa(bx(12) + 0.5, DIST + 5.0, z0, w=2.4, rz=math.pi / 2, m=tela); escritorio(bx(12) + 0.7, DIST + 2.2, z0, w=1.6); estante(bx(13) - 0.3, YB - 0.4, z0, w=2.8, alto=2.0); planta(bx(11) + 0.6, DIST + 1.3, z0)
+    # puntos de ruta (para Godot)
+    P("ascensor", bx(5) + 1.4, YB - 1.4, z0); P("recepcion_a", bx(5) + 0.5, DIST + 6.5, z0); P("recepcion_b", bx(6) + 1.6, DIST + 3.2, z0); P("puerta_despacho", bx(7) - 0.3, DIST + 7.8, z0)
+    P("despacho_escritorio", bx(9), DIST + 7.0, z0); P("despacho_sofa", bx(10) + 0.6, DIST + 3.4, z0); P("despacho_ventana", bx(9) + 0.5, DIST + 1.0, z0)
+    P("secretaria_escritorio", bx(3), DIST + 6.3, z0); P("invitado_sofa", bx(12) + 1.4, DIST + 5.0, z0); P("reunion_a_mesa", bx(1), DIST + 4.8, z0)
+    cal["habitaciones"]["47"] = {"reunion_a": [0, 2], "asistente": [2, 4], "recepcion": [4, 7], "despacho": [7, 11], "invitados": [11, 14]}
+
+# ---- piso 46: cafetería ----
+def piso46():
+    n = PISO_OBJ - 1; z0 = zp(n) + 0.26
+    losa_y_cielo(n, X0, X0 + TW, madera)
+    for b in (3, 11): tabique(n, bx(b), hueco=(YF + 7.0, YF + 8.6))
+    tabique(n, X0 + 0.07); tabique(n, X0 + TW - 0.07)
+    for b0, b1, col in ((0, 3, PANEL_B), (3, 11, PANEL_C), (11, 14, PANEL_B)):
+        xs = bx(b0) + 1.2
+        while xs < bx(b1) - 0.8:
+            for fy in (2.0, 5.0, 8.0):
+                if b0 == 3: caja(LAMP, (xs, DIST + fy, zp(n) + PISO_H - 0.9), (0.28, 0.28, 0.28)); caja(negro, (xs, DIST + fy, zp(n) + PISO_H - 0.55), (0.02, 0.02, 0.5))
+                else: luz_techo(xs, DIST + fy, zp(n) + PISO_H - 0.32, m=col)
+            xs += 2.5
+    # cafetería (bahías 3-10)
+    for i in range(5):
+        for j in range(2):
+            tx = bx(3) + 1.6 + i * 4.6; ty = DIST + 3.2 + j * 3.3
+            caja(madera, (tx, ty, z0 + 0.74), (0.9, 0.9, 0.04)); add(metal_c, "cyl", (tx, ty, z0 + 0.37), (0.05, 0.05, 0.74))
+            for sx, sy in ((-0.7, 0), (0.7, 0), (0, -0.7), (0, 0.7)): add(mat((0.7, 0.3, 0.2), 0.6), "cyl", (tx + sx, ty + sy, z0 + 0.22), (0.22, 0.2, 0.44))
+    caja(madera_osc, (bx(8), YB - 1.0, z0 + 0.55), (9.0, 0.9, 1.1)); caja(metal_c, (bx(8), YB - 1.0, z0 + 1.12), (9.1, 1.0, 0.05))
+    for i in range(6): sillon(bx(5) + 0.7 + i * 1.3, YB - 2.6, z0, math.pi, tela_r)
+    caja(metal_c, (bx(6), YB - 0.3, z0 + 1.5), (1.2, 0.5, 0.7)); caja(PANT[3], (bx(9), YB - 0.1, z0 + 2.0), (3.0, 0.03, 0.9))
+    for b in (3, 10): planta(bx(b) + 0.8, DIST + 1.2, z0, 1.8)
+    # habitaciones laterales
+    escritorio(bx(1), DIST + 5.0, z0); mesa_reunion(bx(12) + 0.2, DIST + 5.5, z0, w=3.0, d=1.2, rz=math.pi / 2, sillas=4)
+    P("cafe_mesa", bx(5) + 1.0, DIST + 4.5, z0); P("cafe_barra", bx(8), YB - 2.3, z0); P("cafe_ventana", bx(7) + 1.4, DIST + 1.6, z0)
+    cal["habitaciones"]["46"] = {"oficina_izq": [0, 3], "cafeteria": [3, 11], "sala_der": [11, 14]}
+
+# ---- cuarto genérico (sólo foto) ----
+def cuarto_generico(n, b, detalle=True):
+    z0 = zp(n) + 0.26; x = bx(b) + BAY / 2
+    est = random.choices(["apagado", "calido", "frio", "persiana", "tenue"], [3, 4, 3, 2, 2])[0]
+    col = {"calido": PANEL_C, "frio": PANEL_F, "tenue": emi((1.0, 0.7, 0.4), 2.5)}.get(est)
+    caja(yeso if est != "apagado" else APAG, (x, YB - 0.12, zp(n) + PISO_H / 2), (BAY - 0.12, 0.1, PISO_H - 0.45))
+    caja(alfombra if est != "apagado" else APAG, (x, DIST + ROOM_D / 2, zp(n) + 0.2), (BAY - 0.12, ROOM_D, 0.05))
+    if est == "persiana":
+        caja(PERSIANA, (x, YF + 0.35, zp(n) + PISO_H / 2 - 0.1), (BAY - 0.16, 0.04, PISO_H - 0.55)); 
+        if random.random() < 0.5: caja(emi((1.0, 0.8, 0.55), 10.0), (x, DIST + 5, zp(n) + PISO_H - 0.4), (1.2, 0.6, 0.04))
+        return
+    if col:
+        for fy in (2.2, 5.5, 8.8): caja(col, (x, DIST + fy, zp(n) + PISO_H - 0.32), (1.2, 0.5, 0.04))
+    if not detalle: return
+    r = random.random()
+    if r < 0.55: escritorio(x, DIST + 4.0 + random.random() * 3, z0, w=1.6, pant=(est != "apagado" or random.random() < 0.4))
+    if r > 0.4 and r < 0.8: escritorio(x + 0.9, DIST + 8.0, z0, rz=math.pi, w=1.5)
+    if random.random() < 0.28: planta(x + random.uniform(-1.0, 1.0), DIST + 1.3, z0, random.uniform(1.0, 1.8))
+    if random.random() < 0.2: estante(x, YB - 0.3, z0, w=2.4, alto=2.0)
+    if random.random() < 0.1: sofa(x, DIST + 2.2, z0, w=2.0)
+    if random.random() < 0.3 and est != "apagado": cuadro(x + random.uniform(-0.6, 0.6), YB - 0.2, z0 + 1.7, 1.0, 0.7)
+    if random.random() < 0.18:
+        tabique(n, bx(b) + 0.05)
+
+# ---------------- torre: estructura exterior ----------------
+def torre():
+    # núcleo/cuerpo detrás de los cuartos y paredes laterales
+    caja(hormigon, (0, YB + (TD - ROOM_D) / 2, H / 2), (TW, TD - ROOM_D, H))
+    caja(yeso, (X0 - 0.05, DIST + ROOM_D / 2, H / 2), (0.2, ROOM_D, H)); caja(yeso, (X0 + TW + 0.05, DIST + ROOM_D / 2, H / 2), (0.2, ROOM_D, H))
+    # losas (antepechos: banda oscura reflectante) + aletas verticales con LED
+    for n in range(1, NPISOS + 2):
+        caja(metal, (0, YF - 0.12, zp(n) + 0.15), (TW + 0.5, 0.5, 0.9 if n <= NPISOS else 0.4))
+    for b in range(NBAY + 1):
+        borde = b in (0, NBAY); centro = b == NBAY // 2
+        caja(metal, (bx(b), YF - 0.5, H / 2), (0.5 if borde else 0.22, 1.0, H))
+        if borde or centro:
+            caja(LED_C, (bx(b), YF - 1.05, H / 2), (0.1, 0.08, H)); caja(LED_C, (bx(b) + (0.38 if not borde else (0.3 if b == 0 else -0.3)), YF - 0.9, H / 2), (0.05, 0.06, H))
+    # bandas LED horizontales (cada 13 pisos) y zócalo de la corona
+    for n in (13, 26, 39):
+        caja(LED_F, (0, YF - 0.5, zp(n) + 0.55), (TW + 0.4, 0.08, 0.1))
+    caja(vid, (0, YF - 0.02, H / 2), (TW, 0.03, H))
+    # corona: pantalla de equipos (pisos 49-52) con louvers y banda del letrero
+    zc = zp(49)
+    caja(hormigon, (0, YF + 1.0, zc + 7.8), (TW + 1.0, 2.0, 15.6))
+    for i in range(30): caja(LAM_V, (0, YF - 0.05, zc + 0.5 + i * 0.5), (TW - 1.5, 0.12, 0.22))
+    caja(metal, (0, YF - 0.6, H + 1.3), (TW + 1.2, 1.2, 2.6)); caja(LED_C, (0, YF - 1.25, H + 2.5), (TW + 0.6, 0.06, 0.1)); caja(LED_F, (0, YF - 1.25, H + 0.15), (TW + 0.6, 0.06, 0.08))
+    # pilones de esquina con haz azul
+    for sx in (-1, 1):
+        px = sx * (TW / 2 + 0.2); caja(metal, (px, YF + 1.2, H + 5.0), (1.4, 2.4, 10.0)); caja(LED_F, (px - sx * 0.72, YF + 0.0, H + 5.0), (0.08, 0.08, 10.0))
+        add(emi((0.3, 0.55, 1.0), 2.2), "cone", (px, YF + 1.2, H + 10.0 + 38), (0.5, 3.5, 76.0))
+    # antena central
+    add(metal, "cyl", (0, DIST + 18, H + 14), (0.4, 0.4, 28)); add(ROJO, "ico", (0, DIST + 18, H + 28.4), (0.5, 0.5, 0.5))
+
+def letrero():
+    zc = zp(50) + 1.2
+    # banda oscura + marco LED
+    caja(negro, (0, YF - 0.45, zc + 1.3), (TW - 6.0, 0.15, 7.2)); caja(LED_C, (0, YF - 0.6, zc + 4.9), (TW - 5.8, 0.05, 0.1)); caja(LED_C, (0, YF - 0.6, zc - 2.3), (TW - 5.8, 0.05, 0.1))
+    # logo H (marco redondeado con H)
+    lx = -9.5
+    caja(emi((1.0, 0.9, 0.75), 18.0), (lx, YF - 0.62, zc + 1.3), (4.6, 0.06, 4.6)); caja(negro, (lx, YF - 0.66, zc + 1.3), (4.1, 0.06, 4.1))
+    for sx in (-1, 1): caja(emi((1.0, 0.92, 0.8), 30.0), (lx + sx * 0.95, YF - 0.72, zc + 1.3), (0.5, 0.08, 3.0))
+    caja(emi((1.0, 0.92, 0.8), 30.0), (lx, YF - 0.72, zc + 1.3), (1.9, 0.08, 0.5))
+    bpy.ops.object.text_add(location=(1.4, YF - 0.75, zc + 0.15)); t = bpy.context.active_object; t.data.body = "HELIX"; t.data.size = 3.6; t.data.align_x = "CENTER"; t.data.extrude = 0.12; t.data.bevel_depth = 0.02
+    t.rotation_euler = (math.radians(90), 0, 0); t.data.materials.append(emi((1.0, 0.94, 0.82), 32.0))
+    # halo trasero
+    bpy.ops.object.text_add(location=(1.4, YF - 0.62, zc + 0.15)); t2 = bpy.context.active_object; t2.data.body = "HELIX"; t2.data.size = 3.6; t2.data.align_x = "CENTER"; t2.data.extrude = 0.02; t2.data.offset = 0.06
+    t2.rotation_euler = (math.radians(90), 0, 0); t2.data.materials.append(emi((1.0, 0.7, 0.35), 6.0))
+
+# ---------------- azotea y helipuerto ----------------
+def azotea():
+    zr = H
+    caja(hormigon, (0, DIST + TD / 2 - 1, zr + 0.2), (TW + 0.2, TD, 0.4))
+    caja(metal, (0, YF - 0.3, zr + 1.0), (TW + 0.4, 0.2, 1.2)); caja(LED_F, (0, YF - 0.42, zr + 1.55), (TW + 0.3, 0.05, 0.05))
+    for sx in (-1, 1): caja(metal, (sx * (TW / 2 + 0.1), DIST + TD / 2 - 1, zr + 1.0), (0.2, TD, 1.2))
+    hx, hy = 6.0, DIST + 20.0; R = 12.5
+    add(mat((0.045, 0.05, 0.055), 0.6), "cyl", (hx, hy, zr + 0.43), (R, R, 0.06))
+    add(emi((1.0, 0.8, 0.2), 6.0), "cyl", (hx, hy, zr + 0.47), (R - 0.5, R - 0.5, 0.02)); add(mat((0.045, 0.05, 0.055), 0.6), "cyl", (hx, hy, zr + 0.48), (R - 1.0, R - 1.0, 0.02))
+    for dx, dy, w, d in ((-3.0, 0, 1.0, 9.0), (3.0, 0, 1.0, 9.0), (0, 0, 7.0, 1.0)): caja(emi((1, 0.95, 0.9), 7.0), (hx + dx, hy + dy, zr + 0.5), (w, d, 0.02))
+    for k in range(24):
+        a = k / 24 * math.tau; add(AZUL, "ico", (hx + math.cos(a) * (R + 0.2), hy + math.sin(a) * (R + 0.2), zr + 0.5), (0.18, 0.18, 0.12))
+    # acceso (caja de escalera): puerta emisiva y escalera de servicio
+    caja(hormigon, (-14.0, DIST + 12.0, zr + 2.6), (7.0, 6.0, 4.4)); caja(emi((1.0, 0.8, 0.5), 8.0), (-14.0, DIST + 8.85, zr + 1.5), (1.4, 0.05, 2.1)); caja(metal, (-14.0, DIST + 8.84, zr + 1.5), (1.7, 0.03, 2.4))
+    caja(LED_C, (-14.0, DIST + 8.75, zr + 4.9), (6.8, 0.06, 0.1)); caja(ROJO, (-17.0, DIST + 8.8, zr + 5.0), (0.3, 0.3, 0.3))
+    for k in range(5): caja(LED_C, (-11.8 + k * 0.0, DIST + 8.7, zr + 0.45 + k * 0.0), (0.05, 0.05, 0.05))
+    # luces del camino a la plataforma
+    for k in range(9): caja(emi((1, 0.75, 0.4), 14.0), (-10.0 + k * 1.2, DIST + 8.4, zr + 0.43), (0.5, 0.1, 0.04))
+    # equipos y árboles reales (CC0)
+    for k in range(5): importar("aire_acond.glb", (13.0 + k * 2.4, DIST + 4.5, zr + 0.4), 2.2, math.radians(180))
+    importar("parabolica.glb", (-3.0, DIST + 30.0, zr + 0.4), 1.4, 0.6); importar("mastil.glb", (18.0, DIST + 30, zr + 0.4), 2.2)
+    for k, (px, py) in enumerate(((-20.5, DIST + 18), (-20.5, DIST + 24), (21.0, DIST + 10), (21.0, DIST + 33))): 
+        caja(hormigon, (px, py, zr + 0.8), (2.2, 3.0, 0.8)); importar("arbol_%d_hd.glb" % (k % 2), (px, py, zr + 1.2), 0.5)
+    for px in (-21.0, 21.5): importar("matorral_0.glb", (px, DIST + 15, zr + 0.4), 2.0)
+    # postes de luz de la plataforma (focos)
+    for pos in ((-9.0, DIST + 30.0), (23.0, DIST + 30.0), (23.0, DIST + 8.0)):
+        caja(metal, (pos[0], pos[1], zr + 3.0), (0.2, 0.2, 5.5)); caja(emi((1, 0.95, 0.85), 50.0), (pos[0], pos[1], zr + 5.9), (0.6, 0.4, 0.2))
+        l = bpy.data.lights.new("poste", "SPOT"); l.energy = 9000; l.spot_size = math.radians(80); l.spot_blend = 0.6; l.color = (1.0, 0.92, 0.8)
+        lo = bpy.data.objects.new("poste", l); lo.location = (pos[0], pos[1], zr + 5.6); sc.collection.objects.link(lo)
+        lo.rotation_euler = (Vector((hx, hy, zr + 1.5)) - Vector(lo.location)).to_track_quat("-Z", "Y").to_euler()
+    # helicóptero: modelo recibido + rotores propios
+    bpy.ops.import_scene.gltf(filepath=os.path.join(MOD, "helicoptero.glb"))
+    hel = [o for o in bpy.context.selected_objects if o.type == "MESH"][0]
+    hel.scale = (14.0, 14.0, 14.0); hel.rotation_euler = (0, 0, math.radians(-90 - 25)); hel.location = (hx, hy, zr + 0.5)
+    bpy.context.view_layer.update()
+    def en_h(p): return hel.matrix_world @ Vector(p)
+    mast = en_h((-0.11, 0, 0.327)); palas = mat((0.03, 0.03, 0.035), 0.5, metal=0.5)
+    for k in range(4):
+        a = k * math.pi / 2 + 0.5; add(palas, "box", (mast.x + math.cos(a) * 3.6, mast.y + math.sin(a) * 3.6, mast.z + 0.25), (7.2, 0.25, 0.04), a)
+    add(palas, "cyl", (mast.x, mast.y, mast.z + 0.2), (0.4, 0.4, 0.5))
+    cola = en_h((0.49, 0, 0.17)); add(palas, "box", cola, (0.1, 0.1, 2.4))
+    caja(emi((1, 1, 0.92), 80.0), en_h((-0.46, 0, 0.12)), (0.3, 0.3, 0.3)); caja(ROJO, en_h((0.45, 0, 0.3)), (0.12, 0.12, 0.12))
+    P("heli_puerta", hx - 2.5, hy - 3.0, zr + 0.5); P("heli_piloto", hx + 1.5, hy - 4.5, zr + 0.5); P("azotea_puerta", -14.0, DIST + 8.0, zr + 0.45)
+    P("heli_centro", hx, hy, zr + 0.45); P("azotea_conversa", 0.5, DIST + 14.0, zr + 0.45)
+
+# ---------------- entorno ----------------
+def ciudad_mat(c1, haze=0.0):
     m = bpy.data.materials.new("ciudad"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission"); bg = nt.nodes.new("ShaderNodeBsdfDiffuse")
     geo = nt.nodes.new("ShaderNodeNewGeometry"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.30, 0.30, 0.256)
-    fl = nt.nodes.new("ShaderNodeVectorMath"); fl.operation = "FLOOR"
-    wn = nt.nodes.new("ShaderNodeTexWhiteNoise"); wn.noise_dimensions = "3D"
+    fl = nt.nodes.new("ShaderNodeVectorMath"); fl.operation = "FLOOR"; wn = nt.nodes.new("ShaderNodeTexWhiteNoise"); wn.noise_dimensions = "3D"
     fr = nt.nodes.new("ShaderNodeVectorMath"); fr.operation = "FRACTION"; sp = nt.nodes.new("ShaderNodeSeparateXYZ")
-    cr = nt.nodes.new("ShaderNodeMapRange"); cr.inputs["From Min"].default_value = 0.80; cr.inputs["From Max"].default_value = 0.82
-    mk = nt.nodes.new("ShaderNodeMath"); mk.operation = "MULTIPLY"
+    cr = nt.nodes.new("ShaderNodeMapRange"); cr.inputs["From Min"].default_value = 0.78; cr.inputs["From Max"].default_value = 0.80
+    zm = nt.nodes.new("ShaderNodeMapRange"); zm.inputs["From Min"].default_value = 0.2; zm.inputs["From Max"].default_value = 0.24
+    xm = nt.nodes.new("ShaderNodeMapRange"); xm.inputs["From Min"].default_value = 0.1; xm.inputs["From Max"].default_value = 0.14
+    mk = nt.nodes.new("ShaderNodeMath"); mk.operation = "MULTIPLY"; mk2 = nt.nodes.new("ShaderNodeMath"); mk2.operation = "MULTIPLY"; mk3 = nt.nodes.new("ShaderNodeMath"); mk3.operation = "MULTIPLY"; mk3.inputs[1].default_value = 2.5
     nt.links.new(geo.outputs["Position"], mp.inputs["Vector"]); nt.links.new(mp.outputs[0], fl.inputs[0]); nt.links.new(fl.outputs[0], wn.inputs["Vector"])
-    nt.links.new(mp.outputs[0], fr.inputs[0]); nt.links.new(fr.outputs[0], sp.inputs[0])
-    nt.links.new(wn.outputs["Value"], cr.inputs["Value"])
-    # forma de ventana: franja horizontal en cada celda (z entre 0.2 y 0.75) y 80% del ancho
-    zm = nt.nodes.new("ShaderNodeMapRange"); zm.inputs["From Min"].default_value = 0.18; zm.inputs["From Max"].default_value = 0.22
-    nt.links.new(sp.outputs["Z"], zm.inputs["Value"])
-    nt.links.new(cr.outputs[0], mk.inputs[0]); nt.links.new(zm.outputs[0], mk.inputs[1])
-    em.inputs["Color"].default_value = (*c1, 1); mk2 = nt.nodes.new("ShaderNodeMath"); mk2.operation = "MULTIPLY"; mk2.inputs[1].default_value = 2.2; nt.links.new(mk.outputs[0], mk2.inputs[0]); nt.links.new(mk2.outputs[0], em.inputs["Strength"])
-    ad = nt.nodes.new("ShaderNodeAddShader"); bg.inputs["Color"].default_value = (0.02, 0.025, 0.035, 1)
-    nt.links.new(em.outputs[0], ad.inputs[0]); nt.links.new(bg.outputs[0], ad.inputs[1]); nt.links.new(ad.outputs[0], out.inputs["Surface"])
+    nt.links.new(mp.outputs[0], fr.inputs[0]); nt.links.new(fr.outputs[0], sp.inputs[0]); nt.links.new(wn.outputs["Value"], cr.inputs["Value"])
+    nt.links.new(sp.outputs["Z"], zm.inputs["Value"]); nt.links.new(sp.outputs["X"], xm.inputs["Value"])
+    nt.links.new(cr.outputs[0], mk.inputs[0]); nt.links.new(zm.outputs[0], mk.inputs[1]); nt.links.new(mk.outputs[0], mk2.inputs[0]); nt.links.new(xm.outputs[0], mk2.inputs[1])
+    nt.links.new(mk2.outputs[0], mk3.inputs[0]); nt.links.new(mk3.outputs[0], em.inputs["Strength"]); em.inputs["Color"].default_value = (*c1, 1)
+    ad = nt.nodes.new("ShaderNodeAddShader"); bg.inputs["Color"].default_value = (0.03, 0.04, 0.06, 1)
+    nt.links.new(em.outputs[0], ad.inputs[0]); nt.links.new(bg.outputs[0], ad.inputs[1])
+    # bruma por distancia: mezcla con el color del horizonte
+    cd = nt.nodes.new("ShaderNodeCameraData"); mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 250; mr.inputs["From Max"].default_value = 1400; mr.inputs["To Max"].default_value = 0.85
+    nt.links.new(cd.outputs["View Z Depth"], mr.inputs["Value"])
+    hz = nt.nodes.new("ShaderNodeEmission"); hz.inputs["Color"].default_value = (0.20, 0.20, 0.34, 1); hz.inputs["Strength"].default_value = 0.9
+    mx = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(mr.outputs[0], mx.inputs[0]); nt.links.new(ad.outputs[0], mx.inputs[1]); nt.links.new(hz.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs["Surface"])
     return m
-ciudades = [ventanas_mat((1.0, 0.7, 0.4), None), ventanas_mat((0.75, 0.88, 1.0), None)]
-bld = []
-for i in range(46):
-    ang = random.uniform(-80, 80) ; r = random.uniform(300, 900)
-    x = math.sin(math.radians(ang)) * r + random.uniform(-30, 30); y = DIST + 40 + abs(math.cos(math.radians(ang))) * r
-    if abs(x) < 60 and y < DIST + 120: continue
-    w = random.uniform(30, 70); d = random.uniform(30, 70); h = random.uniform(60, 260)
-    o = caja((x, y, h / 2), (w, d, h), random.choice(ciudades), "ciudad")
-# edificio del tirador (parapeto delante de la cámara) y vecinos cercanos
-caja((-60, 40, 100), (40, 40, 200), random.choice(ciudades), "vecino_i"); caja((70, 60, 120), (40, 50, 240), random.choice(ciudades), "vecino_d")
-caja((-22, DIST + 55, 85), (28, 30, 170), random.choice(ciudades), "torre_vecina_i"); caja((26, DIST + 70, 95), (26, 30, 190), random.choice(ciudades), "torre_vecina_d")
+CIUD = [ciudad_mat((1.0, 0.72, 0.42)), ciudad_mat((0.78, 0.9, 1.0)), ciudad_mat((1.0, 0.85, 0.6))]
+def edificio(x, y, h, w, d, color=None, remate=True):
+    caja(random.choice(CIUD), (x, y, h / 2), (w, d, h))
+    if remate:
+        caja(hormigon, (x, y, h + 0.4), (w + 0.4, d + 0.4, 0.8))
+        for _ in range(random.randint(1, 4)): caja(metal, (x + random.uniform(-w / 3, w / 3), y + random.uniform(-d / 3, d / 3), h + 1.6), (random.uniform(1.5, 4), random.uniform(1.5, 4), random.uniform(1.0, 2.6)))
+        if random.random() < 0.6:
+            add(metal, "cyl", (x + random.uniform(-w / 4, w / 4), y, h + 6), (0.18, 0.18, 12)); add(ROJO, "ico", (x, y, h + 12.4), (0.4, 0.4, 0.4))
 
-# ---------- 6) mundo, cámara, render ----------
-w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear()
-out = nt.nodes.new("ShaderNodeOutputWorld"); bgn = nt.nodes.new("ShaderNodeBackground")
-tcn = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ"); cr = nt.nodes.new("ShaderNodeMapRange")
-cr.inputs["From Min"].default_value = -0.02; cr.inputs["From Max"].default_value = 0.55
-ramp = nt.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].color = (0.16, 0.085, 0.10, 1); ramp.color_ramp.elements[1].color = (0.008, 0.012, 0.03, 1)
-nt.links.new(tcn.outputs["Generated"], sep.inputs[0]); nt.links.new(sep.outputs["Z"], cr.inputs["Value"]); nt.links.new(cr.outputs[0], ramp.inputs["Fac"])
-nt.links.new(ramp.outputs["Color"], bgn.inputs["Color"]); bgn.inputs["Strength"].default_value = 1.0; nt.links.new(bgn.outputs[0], out.inputs["Surface"])
-# luna/fondo suave: luz tenue desde arriba para dar volumen a los edificios
-sun = bpy.data.lights.new("luna", "SUN"); sun.energy = 0.12; sun.color = (0.6, 0.7, 1.0); so = bpy.data.objects.new("luna", sun); so.rotation_euler = (math.radians(60), 0, math.radians(30)); sc.collection.objects.link(so)
+def entorno():
+    # azoteas cercanas que tapan la base de la torre (con detalles reales)
+    for (x, y, w, d, top) in ((-30, 108, 62, 40, 172), (32, 106, 58, 36, 170), (0, 84, 40, 22, 160)):
+        caja(CIUD[1], (x, y, top / 2), (w, d, top)); caja(hormigon, (x, y, top + 0.3), (w + 0.4, d + 0.4, 0.6)); caja(metal, (x, y - d / 2 + 0.1, top + 1.0), (w, 0.2, 1.0))
+        for k in range(4): importar("aire_acond.glb", (x - w / 2 + 6 + k * 5, y + 4, top + 0.6), 2.4, random.random())
+        for k in range(2): importar("arbol_%d_hd.glb" % (k % 2), (x - w / 4 + k * w / 2, y - 6, top + 0.6), 0.7)
+        importar("matorral_1.glb", (x + w / 4, y - 3, top + 0.6), 2.4)
+        for k in range(14): add(emi((1.0, 0.8, 0.5), 25.0), "ico", (x - w / 2 + 2 + k * (w - 4) / 13, y - d / 2 + 1.0, top + 2.6 + 0.3 * math.sin(k)), (0.12, 0.12, 0.12))
+        caja(emi((0.3, 0.55, 1.0), 6.0), (x + 4, y, top + 0.65), (6, 3, 0.04))   # claraboya / piscina iluminada
+    # torres detrás (techos con helipuerto y antenas) y ciudad lejana
+    for (x, y, h, w, d) in ((-48, 300, 232, 46, 40), (44, 260, 214, 40, 36), (-12, 380, 262, 52, 44), (95, 330, 190, 40, 40), (-105, 250, 205, 44, 36), (-70, 190, 150, 34, 30), (72, 200, 160, 36, 32)):
+        edificio(x, y, h, w, d)
+        if h > 200: caja(LED_C, (x, y - d / 2 - 0.1, h - 1.0), (w, 0.1, 0.12)); caja(LED_F, (x - w / 2, y - d / 2 - 0.1, h / 2), (0.15, 0.1, h))
+    for i in range(70):
+        ang = random.uniform(-85, 85); r = random.uniform(420, 1300)
+        x = math.sin(math.radians(ang)) * r; y = DIST + 60 + math.cos(math.radians(ang)) * r
+        if abs(x) < 70 and y < DIST + 120: continue
+        edificio(x, y, random.uniform(60, 280), random.uniform(28, 70), random.uniform(28, 70))
 
-CAMS = {   # nombre: (hfov°, centro objetivo, ancho, alto)
-    "ref": (46.0, (0, DIST, 190), 1600, 720), "torre": (22.0, (0, DIST, 130), 1280, 1280),
-    "ventana": (9.0, (X0 + 5 * BAY, DIST, zpiso(PISO_OBJ) + 1.6), 1600, 900), "pasillo": (6.0, (X0 + 4 * BAY, DIST, zpiso(PISO_OBJ) + 1.6), 1600, 900),
-    "cafe": (8.0, (0, DIST, zpiso(PISO_OBJ - 1) + 1.6), 1600, 900), "helipuerto": (13.0, (0, DIST + 12, H + 2), 1600, 900),
+def mundo():
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld"); bg = nt.nodes.new("ShaderNodeBackground"); sky = nt.nodes.new("ShaderNodeTexSky")
+    sky.sky_type = "NISHITA"; sky.sun_elevation = math.radians(-1.8); sky.sun_rotation = math.radians(200); sky.air_density = 1.6; sky.dust_density = 2.0; sky.sun_disc = False
+    bg.inputs["Strength"].default_value = 3.5
+    nt.links.new(sky.outputs[0], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs["Surface"])
+    sun = bpy.data.lights.new("luna", "SUN"); sun.energy = 0.25; sun.color = (0.6, 0.72, 1.0); so = bpy.data.objects.new("luna", sun); so.rotation_euler = (math.radians(55), 0, math.radians(25)); sc.collection.objects.link(so)
+
+# ---------------- armado ----------------
+for n in range(1, NPISOS + 1):
+    if n in (PISO_OBJ, PISO_OBJ - 1): continue
+    for b in range(NBAY): cuarto_generico(n, b, detalle=(n >= 30))
+    caja(hormigon, (0, DIST + ROOM_D / 2, zp(n) + PISO_H - 0.14), (TW, ROOM_D, 0.28))
+piso47(); piso46(); torre(); letrero(); azotea(); entorno(); mundo(); flush()
+
+# ---------------- cámara ----------------
+CAMS = {
+    "ref": (52.0, (0, DIST, TZ - DIST * math.tan(math.radians(15))), 1600, 900),
+    "torre": (34.0, (0, DIST, H - 35), 1280, 1280),
+    "ventana": (12.0, (bx(9), DIST, zp(47) + 1.4), 1600, 900), "pasillo": (8.0, (bx(5) + 1.7, DIST, zp(47) + 1.4), 1600, 900),
+    "cafe": (16.0, (bx(7), DIST, zp(46) + 1.4), 1600, 900), "helipuerto": (22.0, (4, DIST + 20, H + 1), 1600, 900),
+    "reunion_a": (6.5, (bx(1), DIST, zp(47) + 1.4), 1600, 900), "reunion_b": (7.5, (bx(12) + 1.5, DIST, zp(47) + 1.4), 1600, 900),
 }
 hf, tgt, cw, ch = CAMS[TRABAJO]
 cam = bpy.data.cameras.new("cam"); co = bpy.data.objects.new("cam", cam); sc.collection.objects.link(co); sc.camera = co
-co.location = (0, 0, TZ); d = Vector(tgt) - co.location
-co.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
-cam.sensor_fit = "HORIZONTAL"; cam.sensor_width = 36.0; cam.lens = 18.0 / math.tan(math.radians(hf / 2)); cam.clip_end = 5000
-sc.render.resolution_x = RW if len(A) > 3 else cw; sc.render.resolution_y = RH if len(A) > 3 else ch; sc.render.resolution_percentage = 100
+co.location = (0, 0, TZ); co.rotation_euler = (Vector(tgt) - co.location).to_track_quat("-Z", "Y").to_euler()
+cam.sensor_fit = "HORIZONTAL"; cam.sensor_width = 36.0; cam.lens = 18.0 / math.tan(math.radians(hf / 2)); cam.clip_end = 6000
+sc.render.resolution_x = RW or cw; sc.render.resolution_y = RH or ch; sc.render.resolution_percentage = 100
 sc.render.engine = "CYCLES"; sc.cycles.samples = MUESTRAS; sc.cycles.use_denoising = True; sc.cycles.device = "CPU"
-sc.cycles.max_bounces = 6; sc.cycles.transparent_max_bounces = 16; sc.cycles.glossy_bounces = 4
+sc.cycles.max_bounces = 6; sc.cycles.transparent_max_bounces = 20; sc.cycles.glossy_bounces = 4; sc.cycles.sample_clamp_indirect = 8.0
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"; sc.render.filepath = SALIDA
 bpy.ops.render.render(write_still=True)
