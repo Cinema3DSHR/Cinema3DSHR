@@ -206,7 +206,7 @@ sc.world = w
 # luces cálidas de relleno en los interiores (lámparas): suben la sensación acogedora sin tocar la regla «luz sólo de Blender»
 for (lx, lz) in [(3.4, 11.5), (3.4, 2.5), (10.0, 3.6), (10.0, 11.0), (17.0, 2.5), (3.5, 7.0), (14.7, 6.5), (18.2, 6.5), (16.5, 11.5)]:
     ld = bpy.data.lights.new("lamp", "POINT"); ld.energy = 260; ld.color = (1.0, 0.82, 0.6); ld.shadow_soft_size = 0.3
-    lo = bpy.data.objects.new("lamp", ld); lo.location = (lx, -lz, 2.6); sc.collection.objects.link(lo)
+    lo = bpy.data.objects.new("lamp", ld); lo.location = (lx, -lz, 2.35); sc.collection.objects.link(lo)
 
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print("guardado", OUT, "objetos", len(bpy.data.objects))
