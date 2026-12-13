@@ -44,7 +44,8 @@ M = {
     "marco": (None, (0.9, 0.9, 0.88), 1, 0.5, 0, 0),
     "puerta": ("oak_veneer_01", (0.85, 0.72, 0.58), 0.8, 0.8, 0, 1.0),
     "maceta": (None, (0.7, 0.36, 0.22), 1, 0.8, 0, 0),
-    "hoja": (None, (0.12, 0.42, 0.12), 1, 0.6, 0, 0),
+    "seto": (None, (0.04, 0.2, 0.05), 1, 0.9, 0, 0),
+    "hoja": (None, (0.06, 0.27, 0.07), 1, 0.7, 0, 0),
     "lampara": (None, (1.0, 0.85, 0.6), 1, 0.5, 0, 0),
     "pantalla": (None, (0.01, 0.01, 0.015), 1, 0.08, 0, 0),
     "notebook": (None, (0.1, 0.1, 0.12), 1, 0.3, 0.5, 0),
@@ -181,7 +182,7 @@ so.rotation_euler = (math.radians(35), 0, math.radians(215))      # elevación �
 sc.collection.objects.link(so)
 w = bpy.data.worlds.new("cielo"); w.use_nodes = True
 bg = w.node_tree.nodes["Background"]
-bg.inputs["Color"].default_value = (0.62, 0.76, 1.0, 1); bg.inputs["Strength"].default_value = 1.15
+bg.inputs["Color"].default_value = (0.62, 0.76, 1.0, 1); bg.inputs["Strength"].default_value = 1.3
 sc.world = w
 
 # luces cálidas de relleno en los interiores (lámparas): suben la sensación acogedora sin tocar la regla «luz sólo de Blender»
