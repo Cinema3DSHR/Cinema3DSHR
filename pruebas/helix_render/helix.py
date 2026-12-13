@@ -326,36 +326,44 @@ def azotea():
     caja(hormigon, (0, DIST + TD / 2 - 1, zr + 0.2), (TW + 0.2, TD, 0.4))
     caja(metal, (0, YF - 0.3, zr + 1.0), (TW + 0.4, 0.2, 1.2)); caja(LED_F, (0, YF - 0.42, zr + 1.55), (TW + 0.3, 0.05, 0.05))
     for sx in (-1, 1): caja(metal, (sx * (TW / 2 + 0.1), DIST + TD / 2 - 1, zr + 1.0), (0.2, TD, 1.2))
-    hx, hy = 6.0, DIST + 20.0; R = 12.5
+    hx, hy = 8.0, DIST + 13.0; R = 12.5
     add(mat((0.045, 0.05, 0.055), 0.6), "cyl", (hx, hy, zr + 0.43), (R, R, 0.06))
     add(emi((1.0, 0.8, 0.2), 6.0), "cyl", (hx, hy, zr + 0.47), (R - 0.5, R - 0.5, 0.02)); add(mat((0.045, 0.05, 0.055), 0.6), "cyl", (hx, hy, zr + 0.48), (R - 1.0, R - 1.0, 0.02))
     for dx, dy, w, d in ((-3.0, 0, 1.0, 9.0), (3.0, 0, 1.0, 9.0), (0, 0, 7.0, 1.0)): caja(emi((1, 0.95, 0.9), 7.0), (hx + dx, hy + dy, zr + 0.5), (w, d, 0.02))
     for k in range(24):
         a = k / 24 * math.tau; add(AZUL, "ico", (hx + math.cos(a) * (R + 0.2), hy + math.sin(a) * (R + 0.2), zr + 0.5), (0.18, 0.18, 0.12))
-    # ACCESO A LA AZOTEA: casa de escaleras y ascensores (penthouse) con vestíbulo vidriado, puerta doble, marquesina, escalones y baranda
-    px, pyf, pw, pd, ph = -13.5, DIST + 6.0, 11.0, 8.0, 4.8          # pyf = cara frontal (hacia el tirador)
-    caja(hormigon, (px, pyf + pd / 2, zr + ph / 2), (pw, pd, ph)); caja(metal, (px, pyf + pd / 2, zr + ph + 0.2), (pw + 0.6, pd + 0.6, 0.4))
+    # ACCESO A LA AZOTEA: casa de escaleras/ascensores DETRÁS de la plataforma, puerta de frente al helicóptero, hojas abiertas
+    px, pyf, pw, pd, ph = -11.0, DIST + 24.0, 11.0, 9.0, 4.8          # pyf = cara que mira a la plataforma (y menor)
+    caja(hormigon, (px - 3.25, pyf + 0.2, zr + ph / 2), (4.5, 0.4, ph)); caja(hormigon, (px + 3.25, pyf + 0.2, zr + ph / 2), (4.5, 0.4, ph))   # frente (dos paños)
+    caja(hormigon, (px, pyf + 0.2, zr + 3.4), (2.2, 0.4, 2.8))                                                                                  # dintel
+    caja(hormigon, (px, pyf + pd / 2, zr + ph / 2), (pw, pd - 0.4, ph)) if False else None
+    for dx in (-1, 1): caja(hormigon, (px + dx * (pw / 2 - 0.2), pyf + pd / 2, zr + ph / 2), (0.4, pd, ph))                                       # costados
+    caja(hormigon, (px, pyf + pd - 0.2, zr + ph / 2), (pw, 0.4, ph)); caja(metal, (px, pyf + pd / 2, zr + ph + 0.2), (pw + 0.6, pd + 0.6, 0.4))
     caja(LED_C, (px, pyf - 0.35, zr + ph + 0.45), (pw + 0.5, 0.06, 0.08))
-    caja(emi((1.0, 0.82, 0.55), 9.0), (px, pyf - 0.12, zr + 1.55), (4.2, 0.1, 2.5))                      # vestíbulo iluminado (vidrio)
-    for dx in (-2.1, 0.0, 2.1): caja(metal, (px + dx, pyf - 0.2, zr + 1.6), (0.12, 0.12, 2.6))              # montantes
-    caja(metal, (px, pyf - 0.2, zr + 2.9), (4.4, 0.14, 0.14)); caja(metal, (px - 1.0, pyf - 0.22, zr + 1.35), (1.8, 0.05, 2.3)); caja(metal, (px + 1.0, pyf - 0.22, zr + 1.35), (1.8, 0.05, 2.3))
-    caja(negro, (px, pyf - 0.3, zr + 1.3), (0.06, 0.04, 2.3))                                              # junta de la puerta doble
-    caja(metal, (px, pyf - 1.4, zr + 3.35), (6.0, 2.8, 0.18)); caja(LED_C, (px, pyf - 2.8, zr + 3.3), (6.0, 0.05, 0.08))   # marquesina
-    for dx in (-2.7, 2.7): caja(metal, (px + dx, pyf - 2.6, zr + 1.7), (0.14, 0.14, 3.2))
-    for i in range(3): caja(hormigon, (px, pyf - 0.9 - i * 0.35, zr + 0.45 + 0.16 - i * 0.14), (4.4, 0.7 - i * 0.0, 0.3 - i * 0.0)) if False else None
-    for dx in (-3.0, 3.0): caja(emi((1.0, 0.85, 0.6), 40.0), (px + dx, pyf - 0.3, zr + 3.0), (0.3, 0.2, 0.2))          # apliques
-    for k in range(8): caja(LAM_V, (px + 5.51, pyf + 4.0, zr + 1.0 + k * 0.4), (0.06, 4.0, 0.2))                         # rejillas del cuarto de máquinas
-    caja(ROJO, (px - 5.0, pyf - 0.1, zr + ph + 0.9), (0.3, 0.3, 0.3)); caja(emi((0.9, 0.95, 1.0), 6.0), (px, pyf - 0.12, zr + 4.1), (3.0, 0.05, 0.6))   # baliza y cartel luminoso de acceso
-    # camino señalizado de la puerta a la plataforma
-    for k in range(10): caja(emi((1, 0.78, 0.4), 12.0), (px + 4.0 + k * 1.15, DIST + 3.7 + k * 0.9, zr + 0.43), (0.7, 0.1, 0.04), 0.65)
+    # interior visible por la puerta abierta: piso, fondo cálido, escalera
+    caja(emi((1.0, 0.8, 0.5), 5.0), (px, pyf + 2.2, zr + 0.45), (2.0, 4.0, 0.05)); caja(emi((1.0, 0.78, 0.48), 9.0), (px, pyf + pd - 0.5, zr + 1.6), (3.0, 0.05, 3.0))
+    for i in range(6): caja(mat((0.5, 0.5, 0.52), 0.6), (px, pyf + 1.4 + i * 0.55, zr + 0.5 + i * 0.3), (2.0, 0.55, 0.12))
+    caja(emi((1.0, 0.85, 0.6), 14.0), (px, pyf + 1.0, zr + 3.0), (1.6, 0.4, 0.05))
+    # hojas de la puerta doble abiertas hacia afuera (90°)
+    for dx in (-1, 1):
+        caja(metal, (px + dx * 1.05, pyf - 0.55, zr + 1.3), (0.06, 1.1, 2.3)); caja(negro, (px + dx * 1.05, pyf - 0.6, zr + 1.3), (0.08, 0.3, 0.4))
+    caja(metal, (px, pyf - 1.3, zr + 3.55), (4.4, 2.6, 0.16)); caja(LED_C, (px, pyf - 2.58, zr + 3.5), (4.4, 0.05, 0.08))                                  # marquesina
+    for dx in (-2.0, 2.0): caja(metal, (px + dx, pyf - 2.45, zr + 1.8), (0.12, 0.12, 3.4))
+    for dx in (-3.2, 3.2): caja(emi((1.0, 0.85, 0.6), 40.0), (px + dx, pyf - 0.3, zr + 3.0), (0.3, 0.2, 0.2))
+    for k in range(8): caja(LAM_V, (px + pw / 2 + 0.06, pyf + 4.5, zr + 1.0 + k * 0.4), (0.06, 4.0, 0.2))
+    caja(ROJO, (px - 5.0, pyf + 0.2, zr + ph + 0.9), (0.3, 0.3, 0.3)); caja(emi((0.9, 0.95, 1.0), 6.0), (px, pyf - 0.12, zr + 4.2), (3.0, 0.05, 0.5))
+    # camino señalizado de la puerta a la plataforma (recto)
+    dxw, dyw = (hx - 3.0) - px, (hy + 4.0) - (pyf - 1.5); L = math.hypot(dxw, dyw); ang = math.atan2(dyw, dxw)
+    for k in range(int(L / 1.3)):
+        t = k * 1.3 / L; caja(emi((1, 0.78, 0.4), 12.0), (px + dxw * t, pyf - 1.5 + dyw * t, zr + 0.43), (0.7, 0.1, 0.04), ang)
     # equipos y árboles reales (CC0)
-    for k in range(5): importar("aire_acond.glb", (13.0 + k * 2.4, DIST + 4.5, zr + 0.4), 2.2, math.radians(180))
-    importar("parabolica.glb", (-3.0, DIST + 30.0, zr + 0.4), 1.4, 0.6); importar("mastil.glb", (18.0, DIST + 30, zr + 0.4), 2.2)
-    for k, (px, py) in enumerate(((-20.5, DIST + 18), (-20.5, DIST + 24), (21.0, DIST + 10), (21.0, DIST + 33))): 
+    for k in range(5): importar("aire_acond.glb", (10.0 + k * 2.6, DIST + 33.0, zr + 0.4), 2.2, math.radians(180))
+    importar("parabolica.glb", (-1.0, DIST + 32.0, zr + 0.4), 1.2, 0.6); importar("mastil.glb", (24.0, DIST + 33, zr + 0.4), 2.2)
+    for k, (px, py) in enumerate(((-21.0, DIST + 6), (-21.0, DIST + 14), (22.0, DIST + 5), (22.5, DIST + 26))): 
         caja(hormigon, (px, py, zr + 0.8), (2.2, 3.0, 0.8)); importar("arbol_%d_hd.glb" % (k % 2), (px, py, zr + 1.2), 0.5)
-    for px in (-21.0, 21.5): importar("matorral_0.glb", (px, DIST + 15, zr + 0.4), 2.0)
+    for px in (-21.0, 22.5): importar("matorral_0.glb", (px, DIST + 18, zr + 0.4), 2.0)
     # postes de luz de la plataforma (focos)
-    for pos in ((-9.0, DIST + 30.0), (23.0, DIST + 30.0), (23.0, DIST + 8.0)):
+    for pos in ((-4.0, DIST + 22.0), (23.0, DIST + 28.0), (22.0, DIST + 3.0)):
         caja(metal, (pos[0], pos[1], zr + 3.0), (0.2, 0.2, 5.5)); caja(emi((1, 0.95, 0.85), 50.0), (pos[0], pos[1], zr + 5.9), (0.6, 0.4, 0.2))
         l = bpy.data.lights.new("poste", "SPOT"); l.energy = 9000; l.spot_size = math.radians(80); l.spot_blend = 0.6; l.color = (1.0, 0.92, 0.8)
         lo = bpy.data.objects.new("poste", l); lo.location = (pos[0], pos[1], zr + 5.6); sc.collection.objects.link(lo)
@@ -372,8 +380,8 @@ def azotea():
     add(palas, "cyl", (mast.x, mast.y, mast.z + 0.2), (0.4, 0.4, 0.5))
     cola = en_h((0.49, 0, 0.17)); add(palas, "box", cola, (0.1, 0.1, 2.4))
     caja(emi((1, 1, 0.92), 80.0), en_h((-0.46, 0, 0.12)), (0.3, 0.3, 0.3)); caja(ROJO, en_h((0.45, 0, 0.3)), (0.12, 0.12, 0.12))
-    P("heli_puerta", hx - 2.5, hy - 3.0, zr + 0.5); P("heli_piloto", hx + 1.5, hy - 4.5, zr + 0.5); P("azotea_puerta", -13.5, DIST + 4.5, zr + 0.45)
-    P("heli_centro", hx, hy, zr + 0.45); P("azotea_conversa", 0.5, DIST + 14.0, zr + 0.45)
+    P("heli_puerta", hx - 2.5, hy - 3.0, zr + 0.5); P("heli_piloto", hx + 1.5, hy - 4.5, zr + 0.5); P("azotea_puerta", px, pyf - 0.8, zr + 0.45)
+    P("heli_centro", hx, hy, zr + 0.45); P("azotea_conversa", hx - 4.5, hy + 1.0, zr + 0.45)
 
 # ---------------- entorno ----------------
 def ciudad_mat(c1, haze=0.0):
@@ -447,7 +455,7 @@ CAMS = {
     "ref": (52.0, (0, DIST, TZ - DIST * math.tan(math.radians(15))), 1600, 900),
     "torre": (34.0, (0, DIST, H - 35), 1280, 1280),
     "ventana": (12.0, (bx(9), DIST, zp(47) + 1.4), 1600, 900), "pasillo": (8.0, (bx(5) + 1.7, DIST, zp(47) + 1.4), 1600, 900),
-    "cafe": (16.0, (bx(7), DIST, zp(46) + 1.4), 1600, 900), "helipuerto": (22.0, (4, DIST + 20, H + 1), 1600, 900),
+    "cafe": (16.0, (bx(7), DIST, zp(46) + 1.4), 1600, 900), "helipuerto": (22.0, (0, DIST + 16, H + 1), 1600, 900),
     "reunion_a": (6.5, (bx(1), DIST, zp(47) + 1.4), 1600, 900), "reunion_b": (7.5, (bx(12) + 1.5, DIST, zp(47) + 1.4), 1600, 900),
 }
 hf, tgt, cw, ch = CAMS[TRABAJO]

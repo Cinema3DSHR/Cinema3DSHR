@@ -950,3 +950,4 @@ Nuevo flujo propio `render_profundidad_mapa.yml` (no toca producciones): arma la
 ## 13/12/2026 · Torre Helix v2
 - Escena rehecha: arquitectura (aletas, antepechos, corona con louvers, letrero con halo, pilones con haces), pisos con ambientes separados, helipuerto de 25 m con acceso/árboles/equipos reales (CC0), azoteas cercanas que tapan la base, torres de fondo con bruma, cielo crepuscular. Vistas nuevas reunion_a / reunion_b.
 - v2b: acceso real a la azotea (casa de escaleras/ascensores con vestíbulo vidriado, puerta doble, marquesina, camino señalizado a la plataforma).
+- v3: casa de escaleras detrás de la plataforma con la puerta de frente al helicóptero, hojas abiertas, interior con escalera visible y camino señalizado; pad movido a (8, +13).
