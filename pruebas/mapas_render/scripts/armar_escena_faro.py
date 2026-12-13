@@ -113,17 +113,17 @@ def textura_real(mat, nombre, escala_m=1.6, tinte=(1.0, 1.0, 1.0), rug_mult=1.0,
         nt.links.new(geo.outputs["Position"], mz.inputs["Vector"])
         ns = N(nt, "ShaderNodeTexNoise", noise_dimensions="3D", i_Scale=1.0, i_Detail=6, i_Roughness=0.62)
         nt.links.new(mz.outputs[0], ns.inputs["Vector"])
-        ramp = N(nt, "ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.46; ramp.color_ramp.elements[1].position = 0.78
+        ramp = N(nt, "ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.40; ramp.color_ramp.elements[1].position = 0.66
         nt.links.new(ns.outputs["Fac"], ramp.inputs["Fac"])
         sep = N(nt, "ShaderNodeSeparateXYZ"); nt.links.new(geo.outputs["Position"], sep.inputs[0])
-        pie = math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", 1.0, math_(nt, "DIVIDE", sep.outputs["Z"], 1.1), clamp=True), 1.0)
+        pie = math_(nt, "MULTIPLY", math_(nt, "SUBTRACT", 1.0, math_(nt, "DIVIDE", sep.outputs["Z"], 1.9), clamp=True), 1.0)
         nz2 = N(nt, "ShaderNodeTexNoise", noise_dimensions="3D", i_Scale=5.0, i_Detail=5, i_Roughness=0.6)
         nt.links.new(geo.outputs["Position"], nz2.inputs["Vector"])
         pie2 = math_(nt, "MULTIPLY", pie, math_(nt, "MULTIPLY", nz2.outputs["Fac"], 1.6))
         masa = math_(nt, "ADD", math_(nt, "MULTIPLY", ramp.outputs["Color"], 0.55), pie2, clamp=True)
-        masa = math_(nt, "MULTIPLY", masa, desgaste, clamp=True)
+        masa = math_(nt, "MULTIPLY", masa, desgaste * 1.9, clamp=True)
         md = N(nt, "ShaderNodeMix", data_type="RGBA")
-        nt.links.new(masa, md.inputs[0]); nt.links.new(salida_color, md.inputs[6]); md.inputs[7].default_value = (0.20, 0.17, 0.13, 1)
+        nt.links.new(masa, md.inputs[0]); nt.links.new(salida_color, md.inputs[6]); md.inputs[7].default_value = (0.11, 0.095, 0.075, 1)
         salida_color = md.outputs[2]
     nt.links.new(salida_color, bsdf.inputs["Base Color"])
     rr = math_(nt, "MULTIPLY", r.outputs["Color"], rug_mult, clamp=True)
@@ -247,8 +247,8 @@ def hierba(mat):
 
 TIPOS = {
     # texturas fotográficas reales (CC0, ambientCG) proyectadas en caja; 12/12
-    "m_concrete": lambda m: textura_real(m, "Concrete034", 2.0, (0.92, 0.92, 0.90), 1.3, desgaste=0.85),
-    "m_white": lambda m: textura_real(m, "PaintedPlaster017", 2.0, (0.95, 0.95, 0.92), desgaste=0.7),
+    "m_concrete": lambda m: textura_real(m, "Concrete034", 2.0, (0.92, 0.92, 0.90), 1.3, 1.8, macro=0.22, desgaste=0.9),
+    "m_white": lambda m: textura_real(m, "PaintedPlaster017", 2.0, (0.95, 0.95, 0.92), 1.0, 1.8, macro=0.22, desgaste=0.8),
     "m_yellow": lambda m: pbr(m, (0.85, 0.62, 0.06), 0.55, escala=30.0, relieve=0.05, var=0.2),
     "m_steel": lambda m: textura_real(m, "Metal032", 1.5, (0.62, 0.66, 0.70), 0.9),
     "m_stone": lambda m: textura_real(m, "Rock030", 3.0, (0.85, 0.82, 0.78)),
