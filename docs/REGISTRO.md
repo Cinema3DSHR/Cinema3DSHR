@@ -943,3 +943,6 @@ El intento a 76800 px salió mal (Blender limita a 65536 px por lado: mosaicos r
 
 ## Faro Gris · mapa de profundidad real (Operación Nexus)
 Nuevo flujo propio `render_profundidad_mapa.yml` (no toca producciones): arma la escena del mapa y renderiza el mapa de profundidad del cuadro (1 muestra) con `render_profundidad.py`, para que los NPC queden tapados por todo lo que se ve en la imagen (árboles, objetos). Salida: artefacto `profundidad-faro_gris`.
+
+## 13/12/2026 · Torre Helix (contrato 018 de Operación Nexus)
+- Nuevo `pruebas/helix_render/helix.py` (escena nocturna de la torre, helicóptero estático con rotores propios, pisos 46/47 detallados) y flujo `render_helix.yml` (se dispara subiendo `pedido.json`). No toca otras producciones.
