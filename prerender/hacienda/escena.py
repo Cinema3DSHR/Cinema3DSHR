@@ -77,7 +77,7 @@ M = {
     "metal_pintado": (None, (0.3, 0.34, 0.3), 1, 0.55, 0.3, 0),
     "locker": (None, (0.36, 0.42, 0.36), 1, 0.45, 0.5, 0),
     "rack": (None, (0.05, 0.05, 0.06), 1, 0.4, 0.6, 0),
-    "baranda": (None, (0.75, 0.6, 0.1), 1, 0.45, 0.6, 0),
+    "baranda": (None, (0.1, 0.1, 0.11), 1, 0.4, 0.8, 0),
     "barril_azul": (None, (0.06, 0.2, 0.55), 1, 0.4, 0.2, 0),
     "caja_carton": (None, (0.6, 0.45, 0.28), 1, 0.9, 0, 0),
     "pintura_negra": (None, (0.015, 0.015, 0.018), 1, 0.18, 0.6, 0),
@@ -90,6 +90,7 @@ M = {
     "marco": (None, (0.9, 0.9, 0.88), 1, 0.5, 0, 0),
     "maceta": (None, (0.7, 0.36, 0.22), 1, 0.8, 0, 0),
     "lampara": (None, (1.0, 0.85, 0.6), 1, 0.5, 0, 0),
+    "farol": (None, (1.0, 0.72, 0.4), 1, 0.3, 0, 0),
     "led": (None, (0.1, 0.9, 0.3), 1, 0.5, 0, 0),
     "pantalla": (None, (0.01, 0.01, 0.015), 1, 0.08, 0, 0),
     "notebook": (None, (0.1, 0.1, 0.12), 1, 0.3, 0.5, 0),
@@ -132,8 +133,8 @@ def mat(name):
     tex, tint, scale, rough, metal, nk = M[name]
     bs.inputs["Roughness"].default_value = min(rough, 1.0) if tex is None else 0.6
     bs.inputs["Metallic"].default_value = metal
-    if name in ("lampara", "led"):
-        bs.inputs["Emission Color"].default_value = (*tint, 1); bs.inputs["Emission Strength"].default_value = 0.6 if name == "lampara" else 2.0
+    if name in ("lampara", "led", "farol"):
+        bs.inputs["Emission Color"].default_value = (*tint, 1); bs.inputs["Emission Strength"].default_value = {"lampara": 0.6, "led": 2.0, "farol": 6.0}[name]
     if tex:
         mp = nt.nodes.new("ShaderNodeMapping")
         if name in BOX:
