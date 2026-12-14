@@ -1,5 +1,12 @@
 # Registro
 
+## 14/12/2026 — «HACIENDA LA ROCA» (Extracción Vertical): fotos de revisión con cámara inclinada
+Carpeta propia `prerender/hacienda/` + flujo `fotos_hacienda.yml` (no toca producciones ni otros flujos). El mapa sale de
+`data/maps/hacienda.json` del juego (`tools/hacienda/layout.py`, medido sobre el plano del dueño a 25 px = 1 m): casa de 41 ambientes,
+patios, autos y la mina en la roca (12 galerías con rieles, entibado, faroles y vagonetas). `escena.py` arma todo en Blender (macizo de
+roca por trozos de 4 × 4 m, techos y bóvedas invisibles para la cámara); `fotos.py` saca una foto por cuadrante de 12 × 10 m con la cámara
+inclinada 60° + una general (25 trabajos en paralelo). Texturas Poly Haven CC0 (`bajar_texturas.py`). Release `hacienda-fotos-v1`.
+
 ## 8/12/2026 — Prerender de «Alfa Full» (Extracción Vertical)
 Flujo propio `prerender_alfa_full.yml` + `prerender/alfa_full/` (no toca producciones ni flujos de película). Exporta el mapa con el código del
 juego (Godot headless → GLB + JSON), lo arma en Blender (bpy 5.3) y renderiza 72 mosaicos (6 m, 144 px/m, ortográfica con cabeceo 10°, Cycles CPU,

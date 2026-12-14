@@ -1,0 +1,92 @@
+name: Fotos de revisión — HACIENDA LA ROCA (cámara inclinada por cuadrantes, en paralelo) → Release
+
+# Pedido del dueño (Extracción Vertical, 14/12/2026): la instalación grande con la mina en la roca, «fotos de todo en cuadrantes con la cámara
+# inclinada como en C90». La descripción del mapa es prerender/hacienda/hacienda.json (copia de data/maps/hacienda.json del juego, generada
+# por tools/hacienda/layout.py). Cada trabajo arma la escena (escena.py) y saca UNA foto (fotos.py): «general» + un cuadrante de 12 × 10 m.
+on:
+  workflow_dispatch:
+    inputs:
+      tag: {description: "Tag de la Release destino (vacío = el de orden_fotos.json)", required: false, default: ""}
+  push:
+    branches: ['ccr-32edc66f-ej3spe']
+    paths: ['prerender/hacienda/orden_fotos.json']
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      trabajos: ${{ steps.p.outputs.trabajos }}
+      tag: ${{ steps.p.outputs.tag }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      incl: ${{ steps.p.outputs.incl }}
+      cx: ${{ steps.p.outputs.cx }}
+      cz: ${{ steps.p.outputs.cz }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: {TAG: "${{ inputs.tag }}"}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, math, os
+          o = json.load(open("prerender/hacienda/orden_fotos.json"))
+          S = json.load(open("prerender/hacienda/hacienda.json")); rx, rz, rw, rd = S["rect"]
+          cx, cz = o.get("cuad_x", 12), o.get("cuad_z", 10)
+          t = ["general"] + ["%d,%d" % (c, f) for f in range(math.ceil(rd / cz)) for c in range(math.ceil(rw / cx))]
+          print("tag=" + (os.environ.get("TAG") or o["tag"])); print("muestras=%d" % o.get("muestras", 128))
+          print("incl=%s" % o.get("inclinacion", 60)); print("cx=%s" % cx); print("cz=%s" % cz)
+          print("trabajos=" + json.dumps(t))
+          PY
+
+  foto:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        m: ${{ fromJSON(needs.plan.outputs.trabajos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Blender como módulo (bpy)
+        run: pip install bpy==5.3.0
+      - name: Armar la escena y sacar la foto ${{ matrix.m }}
+        env:
+          INCLINACION: ${{ needs.plan.outputs.incl }}
+          CUAD_X: ${{ needs.plan.outputs.cx }}
+          CUAD_Z: ${{ needs.plan.outputs.cz }}
+        run: |
+          cd prerender/hacienda && mkdir -p salida
+          NOM=$(echo "${{ matrix.m }}" | tr ',' '_')
+          python3 - <<PY
+          import sys, runpy, bpy
+          sys.argv = ["x", "--", "hacienda.json", "hacienda.blend"]
+          runpy.run_path("escena.py", run_name="__main__")
+          sys.argv = ["x", "--", "hacienda.json", "${{ matrix.m }}", "salida/hacienda_$NOM.jpg", "${{ needs.plan.outputs.muestras }}"]
+          runpy.run_path("fotos.py", run_name="__main__")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hacienda-${{ strategy.job-index }}
+          path: prerender/hacienda/salida/*.jpg
+          retention-days: 7
+
+  publicar:
+    needs: [plan, foto]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: salida, pattern: "hacienda-*", merge-multiple: true}
+      - name: Release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          cp prerender/hacienda/hacienda.json salida/hacienda_layout.json
+          ls -la salida
+          gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Hacienda La Roca — fotos de revisión" --notes "Extracción Vertical: instalación + mina en la roca. Cámara inclinada por cuadrantes de 12 × 10 m (columna,fila desde el noroeste). Texturas Poly Haven CC0. Sólo revisión." salida/*
