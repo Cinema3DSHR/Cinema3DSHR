@@ -894,3 +894,8 @@ con margen), los une y publica el artefacto `objx-final`. Sin videos ni .blend e
 
 ## 2026-12-13 · Mapa C90 (Extracción Vertical)
 Casa CQB cenital 90°: `prerender/c90` (escena.py desde c90.json, render.py, bajar_texturas.py) y `.github/workflows/prerender_c90.yml` (modo previa o completo; push a `prerender/c90/orden.json`). Releases: `c90-previa-1..3` (vista de arriba), `c90-v1` (35 mosaicos de 768 px, 192 px/m). Techo simulado invisible para la cámara.
+
+## 14/12/2026 · C90 horneado (pedido del dueño, Extracción Vertical)
+Nuevo flujo `hornear_c90.yml` + `prerender/c90/hornear.py`: en vez de mosaicos vistos desde arriba, hornea con Cycles (COMBINED, con toda la luz) el PISO (plano por habitación, 192 px/m) y las CARAS VISIBLES
+de cada objeto (atlas por región, ~160 px/m; sin bases ni caras pegadas a otro objeto), región por región (35 de 4 m, en paralelo). Salida por región: `c90b_c_f_piso.webp`, `c90b_c_f_obj.webp`
+y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara puede inclinarse. Orden: `prerender/c90/orden_hornear.json`. No toca los flujos ni las producciones existentes.
