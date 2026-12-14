@@ -5,7 +5,7 @@ Carpeta propia `prerender/hacienda/` + flujo `fotos_hacienda.yml` (no toca produ
 `data/maps/hacienda.json` del juego (`tools/hacienda/layout.py`, medido sobre el plano del dueño a 25 px = 1 m): casa de 41 ambientes,
 patios, autos y la mina en la roca (12 galerías con rieles, entibado, faroles y vagonetas). `escena.py` arma todo en Blender (macizo de
 roca por trozos de 4 × 4 m, techos y bóvedas invisibles para la cámara); `fotos.py` saca una foto por cuadrante de 12 × 10 m con la cámara
-inclinada 60° + una general (25 trabajos en paralelo). Texturas Poly Haven CC0 (`bajar_texturas.py`). Release `hacienda-fotos-v1`; `v2` con los faroles de la mina corregidos (la luz quedaba dentro de la caja del farol → galerías negras) y barandas de hierro oscuro.
+inclinada 60° + una general (25 trabajos en paralelo). Texturas Poly Haven CC0 (`bajar_texturas.py`). Release `hacienda-fotos-v1`; `v2` con los faroles de la mina corregidos (la luz quedaba dentro de la caja del farol → galerías negras) y barandas de hierro oscuro; `v3` con las reglas del dueño para combate por equipos (validador del juego con 0 fallas).
 
 ## 8/12/2026 — Prerender de «Alfa Full» (Extracción Vertical)
 Flujo propio `prerender_alfa_full.yml` + `prerender/alfa_full/` (no toca producciones ni flujos de película). Exporta el mapa con el código del
