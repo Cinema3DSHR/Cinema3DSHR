@@ -917,3 +917,4 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 ### 15/12/2026 — Hacienda: estilos v1 revisados → v2 (Extracción Vertical)
 - `hacienda-estilos-v1` publicada (48 trabajos, todos bien). Revisión: «roja» con el clima pedido; «luna» y «fuego» casi iguales; mina demasiado clara (faroles de 900 W); «amanecer» con fotos negras (niebla de mundo: la luz del sol cruza niebla infinita).
 - Cambios: niebla en una caja de 10 m sobre el mapa; faroles al 6–10 %; luna fuerte (1,1) que entra por las ventanas y menos velas; fuego sin luna, fuegos ×3 y más humo; amanecer con sol a 20°. Release `hacienda-estilos-v2` (mismo flujo `fotos_hacienda.yml`).
+- `hacienda-estilos-v2` publicada (49 archivos, todos bien): los 4 estilos se distinguen; amanecer ya no sale negro (adentro de la casa sigue oscuro). Importada en Extracción Vertical (`assets/hacienda/<estilo>/`).
