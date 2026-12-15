@@ -922,3 +922,4 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 ### 15/12/2026 — C90 en emergencia roja (pedido del dueño: «emergencia roja me gusta, hacelo en C90 así lo probamos ahí»)
 - `prerender/c90/escena.py`: `ESTILO=roja` (baliza roja potente en el techo de cada ambiente + relleno tenue + luna por el patio + faroles de patio + dos velas; sin habitaciones negras) y sin hojas de puerta (puertas vivas en Godot). `render.py luz` = red de luz (lámina a 1 m, 8 px/m). Exposición por escena (`sc["exposicion"]`).
 - Flujos `prerender_c90.yml` y `hornear_c90.yml`: leen `estilo` y `luz` de su `orden*.json`; el horneado suma un trabajo `luz`. Vista previa primero (`c90r-previa-v1`), después el horneado.
+- Vista previa `c90r-previa-v2` aprobada por revisión propia (todos los ambientes legibles, rojo profundo, patio oscuro con luna). Horneado `c90r-v1` (36 trabajos: 35 regiones + `luz`).

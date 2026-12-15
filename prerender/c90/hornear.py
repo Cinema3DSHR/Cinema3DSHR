@@ -38,6 +38,8 @@ boxes = []
 for j, p in enumerate(S["partes"]):
     if p["s"] != "box" or p["m"] == "vidrio":
         continue
+    if p.get("tag") == "puerta" and bpy.data.objects.get(f"puerta_{j}") is None:        # hoja viva (no pintada): no tapa caras de nadie
+        continue
     w, h, d = p["t"]; x, z = p["c"]
     boxes.append((j, Vector((x, -z, p["y0"] + h / 2)), Vector((w / 2, d / 2, h / 2)), -math.radians(p.get("rot", 0.0))))
 

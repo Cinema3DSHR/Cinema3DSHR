@@ -1,1 +1,1 @@
-{"modo": "completo", "tag": "c90h-v1", "muestras": 192, "nota": "horneado de todo el mapa: piso 192 px/m, objetos 160 px/m, s\u00f3lo caras visibles"}
+{"modo": "completo", "tag": "c90r-v1", "muestras": 160, "estilo": "roja", "luz": true, "nota": "C90 en EMERGENCIA ROJA horneado (15/12/2026): piso 192 px/m, objetos 160 px/m, sin hojas de puerta (vivas en el juego) + red de luz (trabajo 'luz')"}
