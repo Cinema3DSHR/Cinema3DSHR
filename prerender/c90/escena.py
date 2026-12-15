@@ -219,7 +219,7 @@ else:
     # se cortó la luz; en cada ambiente queda una baliza de emergencia roja en el techo (visible desde arriba) que ilumina todo el cuarto,
     # más un relleno rojo tenue del lado opuesto, una luna fría que sólo entra por el patio (los techos simulados la tapan) y velas en dos cuartos.
     sun = bpy.data.lights.new("luna", "SUN")
-    sun.energy = 0.55; sun.color = (0.5, 0.62, 1.0); sun.angle = math.radians(0.8)
+    sun.energy = 0.6; sun.color = (0.5, 0.62, 1.0); sun.angle = math.radians(0.8)
     so = bpy.data.objects.new("luna", sun); so.rotation_euler = (math.radians(58), 0, math.radians(200)); sc.collection.objects.link(so)
     w = bpy.data.worlds.new("cielo"); w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
@@ -231,15 +231,17 @@ else:
     for f in [f for f in S["pisos"] if f.get("n")]:
         cx, cz = f["x"] + f["w"] / 2, f["z"] + f["d"] / 2
         area = f["w"] * f["d"]
-        # baliza principal en el techo (en el centro, desplazada para no quedar sobre la mesa central): luz roja potente
-        e = 150 + 3.5 * area
-        ld = bpy.data.lights.new("baliza", "POINT"); ld.energy = e; ld.color = (1.0, 0.035, 0.015); ld.shadow_soft_size = 0.12
-        lo = bpy.data.objects.new("baliza", ld); lo.location = (cx, -cz, 2.45); sc.collection.objects.link(lo)
+        apagado = f["n"] in ("Baño", "Estudio")          # dos cuartos con la baliza muerta: casi a oscuras, sólo el relleno frío y una vela
+        # baliza de emergencia = FOCO rojo hacia abajo con borde suave: charco de luz en el centro y esquinas en sombra (nada de luz pareja)
+        ld = bpy.data.lights.new("baliza", "SPOT")
+        ld.energy = (25 if apagado else 330 + 9 * area); ld.color = (1.0, 0.05, 0.02)
+        ld.spot_size = math.radians(115); ld.spot_blend = 0.9; ld.shadow_soft_size = 0.12
+        lo = bpy.data.objects.new("baliza", ld); lo.location = (cx, -cz, 2.45); lo.rotation_euler = (0, 0, 0); sc.collection.objects.link(lo)
         bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.16, radius2=0.1, depth=0.12)
-        ob = new_obj("baliza_lente", bm, bal_m); ob.location = (cx, -cz, 2.4); ob.visible_shadow = False
-        # relleno rojo-anaranjado tenue en una esquina del cuarto, bajo: leer las sombras de los muebles sin aplanar la imagen
-        ld2 = bpy.data.lights.new("relleno", "POINT"); ld2.energy = 14 + 0.8 * area; ld2.color = (1.0, 0.12, 0.05); ld2.shadow_soft_size = 0.4
-        lo2 = bpy.data.objects.new("relleno", ld2); lo2.location = (f["x"] + f["w"] * 0.2, -(f["z"] + f["d"] * 0.8), 1.2); sc.collection.objects.link(lo2)
+        ob = new_obj("baliza_lente", bm, bal_m if not apagado else mat("pantalla")); ob.location = (cx, -cz, 2.4); ob.visible_shadow = False
+        # relleno FRÍO muy tenue (luna que se cuela por las ventanas): las zonas fuera del charco rojo quedan azul-gris oscuro, no negras
+        ld2 = bpy.data.lights.new("relleno", "POINT"); ld2.energy = 7 + 0.35 * area; ld2.color = (0.45, 0.58, 1.0); ld2.shadow_soft_size = 0.5
+        lo2 = bpy.data.objects.new("relleno", ld2); lo2.location = (f["x"] + f["w"] * 0.5, -(f["z"] + f["d"] * 0.5), 1.9); sc.collection.objects.link(lo2)
     # velas: Estudio y Dormitorio NE (alguien se atrincheró)
     for (vx, vz) in [(5.6, 7.9), (17.6, 3.4)]:
         ld = bpy.data.lights.new("vela", "POINT"); ld.energy = 14; ld.color = (1.0, 0.55, 0.2); ld.shadow_soft_size = 0.05
@@ -248,7 +250,7 @@ else:
     for (px, pz) in [(2.0, 16.0), (18.0, 16.0), (-2.5, 6.0), (22.5, 6.0)]:
         ld = bpy.data.lights.new("farol", "POINT"); ld.energy = 110; ld.color = (1.0, 0.1, 0.04); ld.shadow_soft_size = 0.2
         lo = bpy.data.objects.new("farol", ld); lo.location = (px, -pz, 2.6); sc.collection.objects.link(lo)
-    sc["exposicion"] = 1.1
+    sc["exposicion"] = 1.0
 sc["estilo"] = ESTILO
 
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
