@@ -90,7 +90,7 @@ def mat(name):
     bs.inputs["Roughness"].default_value = min(rough, 1.0) if tex is None else 0.6
     bs.inputs["Metallic"].default_value = metal
     if name in ("lampara",):
-        bs.inputs["Emission Color"].default_value = (1.0, 0.8, 0.5, 1); bs.inputs["Emission Strength"].default_value = 0.6
+        bs.inputs["Emission Color"].default_value = (1.0, 0.8, 0.5, 1); bs.inputs["Emission Strength"].default_value = 0.6 if ESTILO == "dia" else 0.0   # apagadas
     if tex:
         uv = nt.nodes.new("ShaderNodeUVMap")
         mp = nt.nodes.new("ShaderNodeMapping")
@@ -219,7 +219,7 @@ else:
     # se cortó la luz; en cada ambiente queda una baliza de emergencia roja en el techo (visible desde arriba) que ilumina todo el cuarto,
     # más un relleno rojo tenue del lado opuesto, una luna fría que sólo entra por el patio (los techos simulados la tapan) y velas en dos cuartos.
     sun = bpy.data.lights.new("luna", "SUN")
-    sun.energy = 0.9; sun.color = (0.5, 0.62, 1.0); sun.angle = math.radians(0.8)
+    sun.energy = 0.55; sun.color = (0.5, 0.62, 1.0); sun.angle = math.radians(0.8)
     so = bpy.data.objects.new("luna", sun); so.rotation_euler = (math.radians(58), 0, math.radians(200)); sc.collection.objects.link(so)
     w = bpy.data.worlds.new("cielo"); w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
@@ -227,18 +227,18 @@ else:
     sc.world = w
     bal_m = bpy.data.materials.new("baliza"); bal_m.use_nodes = True
     bs = bal_m.node_tree.nodes["Principled BSDF"]
-    bs.inputs["Base Color"].default_value = (0.9, 0.02, 0.01, 1); bs.inputs["Emission Color"].default_value = (1.0, 0.05, 0.02, 1); bs.inputs["Emission Strength"].default_value = 14.0
+    bs.inputs["Base Color"].default_value = (0.9, 0.02, 0.01, 1); bs.inputs["Emission Color"].default_value = (1.0, 0.05, 0.02, 1); bs.inputs["Emission Strength"].default_value = 9.0
     for f in [f for f in S["pisos"] if f.get("n")]:
         cx, cz = f["x"] + f["w"] / 2, f["z"] + f["d"] / 2
         area = f["w"] * f["d"]
         # baliza principal en el techo (en el centro, desplazada para no quedar sobre la mesa central): luz roja potente
-        e = 700 + 18 * area
-        ld = bpy.data.lights.new("baliza", "POINT"); ld.energy = e; ld.color = (1.0, 0.1, 0.05); ld.shadow_soft_size = 0.12
+        e = 150 + 3.5 * area
+        ld = bpy.data.lights.new("baliza", "POINT"); ld.energy = e; ld.color = (1.0, 0.035, 0.015); ld.shadow_soft_size = 0.12
         lo = bpy.data.objects.new("baliza", ld); lo.location = (cx, -cz, 2.45); sc.collection.objects.link(lo)
         bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.16, radius2=0.1, depth=0.12)
         ob = new_obj("baliza_lente", bm, bal_m); ob.location = (cx, -cz, 2.4); ob.visible_shadow = False
         # relleno rojo-anaranjado tenue en una esquina del cuarto, bajo: leer las sombras de los muebles sin aplanar la imagen
-        ld2 = bpy.data.lights.new("relleno", "POINT"); ld2.energy = 90 + 5 * area; ld2.color = (1.0, 0.3, 0.12); ld2.shadow_soft_size = 0.4
+        ld2 = bpy.data.lights.new("relleno", "POINT"); ld2.energy = 14 + 0.8 * area; ld2.color = (1.0, 0.12, 0.05); ld2.shadow_soft_size = 0.4
         lo2 = bpy.data.objects.new("relleno", ld2); lo2.location = (f["x"] + f["w"] * 0.2, -(f["z"] + f["d"] * 0.8), 1.2); sc.collection.objects.link(lo2)
     # velas: Estudio y Dormitorio NE (alguien se atrincheró)
     for (vx, vz) in [(5.6, 7.9), (17.6, 3.4)]:
@@ -246,9 +246,9 @@ else:
         lo = bpy.data.objects.new("vela", ld); lo.location = (vx, -vz, 0.85); sc.collection.objects.link(lo)
     # patio: dos faroles de seguridad tenues (el patio no queda negro)
     for (px, pz) in [(2.0, 16.0), (18.0, 16.0), (-2.5, 6.0), (22.5, 6.0)]:
-        ld = bpy.data.lights.new("farol", "POINT"); ld.energy = 260; ld.color = (1.0, 0.25, 0.1); ld.shadow_soft_size = 0.2
+        ld = bpy.data.lights.new("farol", "POINT"); ld.energy = 110; ld.color = (1.0, 0.1, 0.04); ld.shadow_soft_size = 0.2
         lo = bpy.data.objects.new("farol", ld); lo.location = (px, -pz, 2.6); sc.collection.objects.link(lo)
-    sc["exposicion"] = 1.6
+    sc["exposicion"] = 1.1
 sc["estilo"] = ESTILO
 
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
