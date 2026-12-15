@@ -22,6 +22,9 @@ co = bpy.data.objects.new("cam", cam); sc.collection.objects.link(co); sc.camera
 fov = 2 * math.atan(18 / 30)
 
 def sin_niebla():
+    nb = sc.objects.get("niebla")
+    if nb:
+        nb.hide_render = True
     w = sc.world
     if w and w.use_nodes:
         out_ = w.node_tree.nodes.get("World Output")

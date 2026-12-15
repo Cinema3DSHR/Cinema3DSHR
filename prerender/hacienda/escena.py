@@ -144,7 +144,7 @@ ESTILOS = {
               "luces": {"vela": (1.0, 2.0, (1.0, 0.5, 0.16)), "fuego": (1.0, 1.6, (1.0, 0.42, 0.1)), "farol": (0.8, 0.45, (1.0, 0.55, 0.22)),
                         "lampara": (0.06, 0.25, (1.0, 0.55, 0.25))}},
     # 4. AMANECER CON NIEBLA: luz gris y fría, sol rasante, niebla espesa; todo apagado
-    "amanecer": {"sol": (1.1, (0.72, 0.8, 1.0), 80, 120), "cielo": ((0.16, 0.19, 0.25), 0.8), "niebla": 0.018, "niebla_col": (0.8, 0.85, 0.92),
+    "amanecer": {"sol": (1.1, (0.72, 0.8, 1.0), 80, 120), "cielo": ((0.16, 0.19, 0.25), 0.8), "niebla": 0.014, "niebla_col": (0.8, 0.85, 0.92),
                  "sucio": 1.0, "exp": 0.7, "baliza": 0.0,
                  "luces": {"farol": (0.3, 0.3, (1.0, 0.65, 0.35))}},
 }
@@ -389,11 +389,18 @@ w = bpy.data.worlds.new("cielo"); w.use_nodes = True
 bg = w.node_tree.nodes["Background"]
 bg.inputs["Color"].default_value = (*E["cielo"][0], 1); bg.inputs["Strength"].default_value = E["cielo"][1]
 if E.get("niebla", 0) > 0:
-    # niebla/humo en todo el mundo: rayos de luna por las ventanas, halos de las velas y de las balizas
-    vol = w.node_tree.nodes.new("ShaderNodeVolumePrincipled")
+    # niebla/humo en una CAJA de 10 m de alto sobre el mapa (no en todo el mundo): con niebla de mundo la luz del sol o de la luna
+    # atraviesa niebla infinita y llega apagada (el amanecer de hacienda-estilos-v1 salió negro). Rayos por las ventanas y halos de luces.
+    rx, rz, rw, rd = S["rect"]
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    nmat = bpy.data.materials.new("niebla"); nmat.use_nodes = True
+    nt = nmat.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"])
+    vol = nt.nodes.new("ShaderNodeVolumePrincipled")
     vol.inputs["Density"].default_value = E["niebla"]; vol.inputs["Color"].default_value = (*E.get("niebla_col", (1, 1, 1)), 1)
     vol.inputs["Anisotropy"].default_value = 0.35
-    w.node_tree.links.new(vol.outputs["Volume"], w.node_tree.nodes["World Output"].inputs["Volume"])
+    nt.links.new(vol.outputs["Volume"], nt.nodes["Material Output"].inputs["Volume"])
+    nb = new_obj("niebla", bm, nmat)
+    nb.scale = (rw + 40, rd + 40, 10.0); nb.location = (rx + rw / 2, -(rz + rd / 2), 5.0 - 0.05)
 sc.world = w
 cfg = E["luces"]
 prendidas = 0
