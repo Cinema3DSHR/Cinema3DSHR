@@ -918,3 +918,7 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 - `hacienda-estilos-v1` publicada (48 trabajos, todos bien). Revisión: «roja» con el clima pedido; «luna» y «fuego» casi iguales; mina demasiado clara (faroles de 900 W); «amanecer» con fotos negras (niebla de mundo: la luz del sol cruza niebla infinita).
 - Cambios: niebla en una caja de 10 m sobre el mapa; faroles al 6–10 %; luna fuerte (1,1) que entra por las ventanas y menos velas; fuego sin luna, fuegos ×3 y más humo; amanecer con sol a 20°. Release `hacienda-estilos-v2` (mismo flujo `fotos_hacienda.yml`).
 - `hacienda-estilos-v2` publicada (49 archivos, todos bien): los 4 estilos se distinguen; amanecer ya no sale negro (adentro de la casa sigue oscuro). Importada en Extracción Vertical (`assets/hacienda/<estilo>/`).
+
+### 15/12/2026 — C90 en emergencia roja (pedido del dueño: «emergencia roja me gusta, hacelo en C90 así lo probamos ahí»)
+- `prerender/c90/escena.py`: `ESTILO=roja` (baliza roja potente en el techo de cada ambiente + relleno tenue + luna por el patio + faroles de patio + dos velas; sin habitaciones negras) y sin hojas de puerta (puertas vivas en Godot). `render.py luz` = red de luz (lámina a 1 m, 8 px/m). Exposición por escena (`sc["exposicion"]`).
+- Flujos `prerender_c90.yml` y `hornear_c90.yml`: leen `estilo` y `luz` de su `orden*.json`; el horneado suma un trabajo `luz`. Vista previa primero (`c90r-previa-v1`), después el horneado.

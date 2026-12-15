@@ -25,6 +25,7 @@ jobs:
       muestras: ${{ steps.p.outputs.muestras }}
       modo: ${{ steps.p.outputs.modo }}
       ppm_previa: ${{ steps.p.outputs.ppm_previa }}
+      estilo: ${{ steps.p.outputs.estilo }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -36,9 +37,9 @@ jobs:
           modo = os.environ["MODO"] or o["modo"]; tag = os.environ["TAG"] or o["tag"]; mu = os.environ["MUESTRAS"] or str(o.get("muestras", 160))
           S = json.load(open("prerender/c90/c90.json")); rx, rz, rw, rd = S["rect"]
           tile = 4.0
-          if modo == "previa": t = ["previa"]
+          if modo == "previa": t = ["previa"] + (["luz"] if o.get("luz") else [])
           else: t = ["%d,%d" % (c, f) for f in range(int(rd // tile)) for c in range(int(rw // tile))]
-          print("modo=" + modo); print("tag=" + tag); print("muestras=" + mu); print("ppm_previa=" + str(o.get("ppm_previa", 64)))
+          print("estilo=" + o.get("estilo", "dia")); print("modo=" + modo); print("tag=" + tag); print("muestras=" + mu); print("ppm_previa=" + str(o.get("ppm_previa", 64)))
           print("trabajos=" + json.dumps(t))
           PY
 
@@ -60,6 +61,7 @@ jobs:
       - name: Armar y renderizar ${{ matrix.m }}
         env:
           PPM_PREVIA: ${{ needs.plan.outputs.ppm_previa }}
+          ESTILO: ${{ needs.plan.outputs.estilo }}
         run: |
           cd prerender/c90 && mkdir -p salida
           NOM=$(echo "${{ matrix.m }}" | tr ',' '_')

@@ -25,6 +25,7 @@ jobs:
       muestras: ${{ steps.p.outputs.muestras }}
       modo: ${{ steps.p.outputs.modo }}
       ppm_previa: ${{ steps.p.outputs.ppm_previa }}
+      estilo: ${{ steps.p.outputs.estilo }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -36,8 +37,8 @@ jobs:
           modo = os.environ["MODO"] or o["modo"]; tag = os.environ["TAG"] or o["tag"]; mu = os.environ["MUESTRAS"] or str(o.get("muestras", 160))
           S = json.load(open("prerender/c90/c90.json")); rx, rz, rw, rd = S["rect"]
           tile = 4.0
-          t = ["%d,%d" % (c, f) for f in range(int(rd // tile)) for c in range(int(rw // tile))]
-          print("modo=" + modo); print("tag=" + tag); print("muestras=" + mu); print("ppm_previa=" + str(o.get("ppm_previa", 64)))
+          t = ["%d,%d" % (c, f) for f in range(int(rd // tile)) for c in range(int(rw // tile))] + (["luz"] if o.get("luz") else [])
+          print("estilo=" + o.get("estilo", "dia")); print("modo=" + modo); print("tag=" + tag); print("muestras=" + mu); print("ppm_previa=" + str(o.get("ppm_previa", 64)))
           print("trabajos=" + json.dumps(t))
           PY
 
@@ -57,14 +58,20 @@ jobs:
       - name: Blender como módulo (bpy) + Pillow
         run: pip install bpy==4.2.0 pillow numpy
       - name: Armar y hornear ${{ matrix.m }}
+        env:
+          ESTILO: ${{ needs.plan.outputs.estilo }}
         run: |
           cd prerender/c90 && mkdir -p salida
           python3 - <<PY
           import sys, runpy, bpy
           sys.argv = ["x", "--", "c90.json", "c90.blend"]
           runpy.run_path("escena.py", run_name="__main__")
-          sys.argv = ["x", "--", "c90.json", "${{ matrix.m }}", "salida", "${{ needs.plan.outputs.muestras }}"]
-          runpy.run_path("hornear.py", run_name="__main__")
+          if "${{ matrix.m }}" == "luz":          # la red de luz (una imagen para todo el mapa) en vez de una región horneada
+              sys.argv = ["x", "--", "c90.json", "luz", "salida/c90b_luz.png", "64"]
+              runpy.run_path("render.py", run_name="__main__")
+          else:
+              sys.argv = ["x", "--", "c90.json", "${{ matrix.m }}", "salida", "${{ needs.plan.outputs.muestras }}"]
+              runpy.run_path("hornear.py", run_name="__main__")
           PY
       - name: PNG → WebP sin pérdida
         run: |

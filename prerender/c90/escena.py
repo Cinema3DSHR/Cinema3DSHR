@@ -11,6 +11,8 @@ SPEC, OUT = a[0], a[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(HERE, "tex")
 S = json.load(open(SPEC))
+ESTILO = os.environ.get("ESTILO", "dia")          # dia (el de siempre) | roja (emergencia roja, 15/12/2026)
+SIN_HOJAS = bool(S.get("puertas")) and ESTILO != "dia"      # las hojas son puertas VIVAS del juego: no van pintadas en el render
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
@@ -181,6 +183,8 @@ for i, f in enumerate(S["pisos"]):
     p = {"s": "box", "c": [f["x"] + f["w"] / 2, f["z"] + f["d"] / 2], "y0": -0.12 + off, "t": [f["w"], 0.12, f["d"]], "m": f["m"], "tag": "piso"}
     ob = add_part(p, i)
 for i, p in enumerate(S["partes"]):
+    if SIN_HOJAS and p.get("tag") == "puerta":
+        continue
     add_part(p, i)
 
 # ------------------------------------------------------------------ techo SIMULADO: existe para la luz y las sombras pero la cámara no lo ve
@@ -192,21 +196,60 @@ for i, f in enumerate([f for f in S["pisos"] if f.get("n")]):
     roof.location = (f["x"] + f["w"] / 2, -(f["z"] + f["d"] / 2), ROOF_Y + 0.15)
     roof.visible_camera = False                  # invisible para la cámara; sigue tapando sol y cielo y proyectando sombra
 
-# ------------------------------------------------------------------ luz: sol alto y cálido + cielo claro (la casa no tiene techo: todo entra luz)
-sun = bpy.data.lights.new("sol", "SUN")
-sun.energy = 6.5; sun.color = (1.0, 0.96, 0.88); sun.angle = math.radians(1.6)
-so = bpy.data.objects.new("sol", sun)
-so.rotation_euler = (math.radians(48), 0, math.radians(215))      # elevación ≈ 42°: sombras largas hacia el sudeste
-sc.collection.objects.link(so)
-w = bpy.data.worlds.new("cielo"); w.use_nodes = True
-bg = w.node_tree.nodes["Background"]
-bg.inputs["Color"].default_value = (0.62, 0.76, 1.0, 1); bg.inputs["Strength"].default_value = 1.3
-sc.world = w
+# ------------------------------------------------------------------ luz
+if ESTILO == "dia":
+    # ------------------------------------------------------------------ luz: sol alto y cálido + cielo claro (la casa no tiene techo: todo entra luz)
+    sun = bpy.data.lights.new("sol", "SUN")
+    sun.energy = 6.5; sun.color = (1.0, 0.96, 0.88); sun.angle = math.radians(1.6)
+    so = bpy.data.objects.new("sol", sun)
+    so.rotation_euler = (math.radians(48), 0, math.radians(215))      # elevación ≈ 42°: sombras largas hacia el sudeste
+    sc.collection.objects.link(so)
+    w = bpy.data.worlds.new("cielo"); w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (0.62, 0.76, 1.0, 1); bg.inputs["Strength"].default_value = 1.3
+    sc.world = w
 
-# luces cálidas de relleno en los interiores (lámparas): suben la sensación acogedora sin tocar la regla «luz sólo de Blender»
-for (lx, lz) in [(3.4, 11.5), (3.4, 2.5), (10.0, 3.6), (10.0, 11.0), (17.0, 2.5), (3.5, 7.0), (14.7, 6.5), (18.2, 6.5), (16.5, 11.5)]:
-    ld = bpy.data.lights.new("lamp", "POINT"); ld.energy = 260; ld.color = (1.0, 0.82, 0.6); ld.shadow_soft_size = 0.3
-    lo = bpy.data.objects.new("lamp", ld); lo.location = (lx, -lz, 2.35); sc.collection.objects.link(lo)
+    # luces cálidas de relleno en los interiores (lámparas): suben la sensación acogedora sin tocar la regla «luz sólo de Blender»
+    for (lx, lz) in [(3.4, 11.5), (3.4, 2.5), (10.0, 3.6), (10.0, 11.0), (17.0, 2.5), (3.5, 7.0), (14.7, 6.5), (18.2, 6.5), (16.5, 11.5)]:
+        ld = bpy.data.lights.new("lamp", "POINT"); ld.energy = 260; ld.color = (1.0, 0.82, 0.6); ld.shadow_soft_size = 0.3
+        lo = bpy.data.objects.new("lamp", ld); lo.location = (lx, -lz, 2.35); sc.collection.objects.link(lo)
+    sc["exposicion"] = 0.7
+else:
+    # EMERGENCIA ROJA (15/12/2026, pedido del dueño: casa desolada, luces bajas, oscura, alguna luz roja, pero SIN habitaciones muy oscuras):
+    # se cortó la luz; en cada ambiente queda una baliza de emergencia roja en el techo (visible desde arriba) que ilumina todo el cuarto,
+    # más un relleno rojo tenue del lado opuesto, una luna fría que sólo entra por el patio (los techos simulados la tapan) y velas en dos cuartos.
+    sun = bpy.data.lights.new("luna", "SUN")
+    sun.energy = 0.9; sun.color = (0.5, 0.62, 1.0); sun.angle = math.radians(0.8)
+    so = bpy.data.objects.new("luna", sun); so.rotation_euler = (math.radians(58), 0, math.radians(200)); sc.collection.objects.link(so)
+    w = bpy.data.worlds.new("cielo"); w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (0.012, 0.018, 0.04, 1); bg.inputs["Strength"].default_value = 1.0
+    sc.world = w
+    bal_m = bpy.data.materials.new("baliza"); bal_m.use_nodes = True
+    bs = bal_m.node_tree.nodes["Principled BSDF"]
+    bs.inputs["Base Color"].default_value = (0.9, 0.02, 0.01, 1); bs.inputs["Emission Color"].default_value = (1.0, 0.05, 0.02, 1); bs.inputs["Emission Strength"].default_value = 14.0
+    for f in [f for f in S["pisos"] if f.get("n")]:
+        cx, cz = f["x"] + f["w"] / 2, f["z"] + f["d"] / 2
+        area = f["w"] * f["d"]
+        # baliza principal en el techo (en el centro, desplazada para no quedar sobre la mesa central): luz roja potente
+        e = 700 + 18 * area
+        ld = bpy.data.lights.new("baliza", "POINT"); ld.energy = e; ld.color = (1.0, 0.1, 0.05); ld.shadow_soft_size = 0.12
+        lo = bpy.data.objects.new("baliza", ld); lo.location = (cx, -cz, 2.45); sc.collection.objects.link(lo)
+        bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.16, radius2=0.1, depth=0.12)
+        ob = new_obj("baliza_lente", bm, bal_m); ob.location = (cx, -cz, 2.4); ob.visible_shadow = False
+        # relleno rojo-anaranjado tenue en una esquina del cuarto, bajo: leer las sombras de los muebles sin aplanar la imagen
+        ld2 = bpy.data.lights.new("relleno", "POINT"); ld2.energy = 90 + 5 * area; ld2.color = (1.0, 0.3, 0.12); ld2.shadow_soft_size = 0.4
+        lo2 = bpy.data.objects.new("relleno", ld2); lo2.location = (f["x"] + f["w"] * 0.2, -(f["z"] + f["d"] * 0.8), 1.2); sc.collection.objects.link(lo2)
+    # velas: Estudio y Dormitorio NE (alguien se atrincheró)
+    for (vx, vz) in [(5.6, 7.9), (17.6, 3.4)]:
+        ld = bpy.data.lights.new("vela", "POINT"); ld.energy = 14; ld.color = (1.0, 0.55, 0.2); ld.shadow_soft_size = 0.05
+        lo = bpy.data.objects.new("vela", ld); lo.location = (vx, -vz, 0.85); sc.collection.objects.link(lo)
+    # patio: dos faroles de seguridad tenues (el patio no queda negro)
+    for (px, pz) in [(2.0, 16.0), (18.0, 16.0), (-2.5, 6.0), (22.5, 6.0)]:
+        ld = bpy.data.lights.new("farol", "POINT"); ld.energy = 260; ld.color = (1.0, 0.25, 0.1); ld.shadow_soft_size = 0.2
+        lo = bpy.data.objects.new("farol", ld); lo.location = (px, -pz, 2.6); sc.collection.objects.link(lo)
+    sc["exposicion"] = 1.6
+sc["estilo"] = ESTILO
 
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print("guardado", OUT, "objetos", len(bpy.data.objects))
