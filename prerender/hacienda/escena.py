@@ -129,22 +129,21 @@ ESTILOS = {
     "dia": {"sol": (6.0, (1.0, 0.94, 0.84), 46, 215), "cielo": ((0.62, 0.76, 1.0), 1.3), "niebla": 0.0, "sucio": 0.0, "exp": 0.5,
             "luces": {"lampara": (1.0, 1.0, (1.0, 0.82, 0.6)), "farol": (1.0, 1.0, (1.0, 0.68, 0.36))}},
     # 1. LUNA: noche con luna fría que entra por las ventanas; casi todo apagado, alguna lámpara que quedó y velas de sobrevivientes
-    "luna": {"sol": (0.32, (0.52, 0.64, 1.0), 52, 200), "cielo": ((0.012, 0.018, 0.04), 1.0), "niebla": 0.0035, "niebla_col": (0.55, 0.65, 1.0),
+    "luna": {"sol": (1.1, (0.52, 0.64, 1.0), 58, 200), "cielo": ((0.012, 0.018, 0.04), 1.0), "niebla": 0.0035, "niebla_col": (0.55, 0.65, 1.0),
              "sucio": 1.0, "exp": 1.3, "baliza": 0.0,
-             "luces": {"lampara": (0.12, 0.22, (1.0, 0.6, 0.3)), "vela": (1.0, 1.4, (1.0, 0.55, 0.2)), "fuego": (0.5, 1.0, (1.0, 0.45, 0.12)),
-                       "farol": (0.3, 0.25, (1.0, 0.62, 0.3))}},
+             "luces": {"lampara": (0.12, 0.15, (1.0, 0.6, 0.3)), "vela": (0.6, 0.8, (1.0, 0.55, 0.2)), "fuego": (0.5, 1.0, (1.0, 0.45, 0.12)),
+                       "farol": (0.25, 0.06, (1.0, 0.62, 0.3))}},
     # 2. EMERGENCIA: se cortó la luz; sólo balizas rojas en los pasillos y algún farol de la mina en rojo
     "roja": {"sol": (0.08, (0.45, 0.55, 1.0), 52, 200), "cielo": ((0.004, 0.005, 0.01), 1.0), "niebla": 0.005, "niebla_col": (1.0, 0.75, 0.75),
              "sucio": 1.0, "exp": 1.5, "baliza": 18.0,
              "luces": {"emergencia": (1.0, 2.2, (1.0, 0.04, 0.02)), "vela": (0.3, 1.0, (1.0, 0.5, 0.2)),
-                       "farol": (0.5, 0.25, (1.0, 0.12, 0.04)), "lampara": (0.05, 0.3, (1.0, 0.1, 0.05))}},
+                       "farol": (0.4, 0.06, (1.0, 0.12, 0.04)), "lampara": (0.05, 0.3, (1.0, 0.1, 0.05))}},
     # 3. FUEGO: tambores encendidos afuera, velas por toda la casa, humo; oscuridad casi total entre los focos
-    "fuego": {"sol": (0.04, (0.45, 0.55, 1.0), 52, 200), "cielo": ((0.003, 0.003, 0.006), 1.0), "niebla": 0.004, "niebla_col": (1.0, 0.8, 0.6),
+    "fuego": {"sol": (0.0, (0.45, 0.55, 1.0), 52, 200), "cielo": ((0.003, 0.003, 0.006), 1.0), "niebla": 0.007, "niebla_col": (1.0, 0.8, 0.6),
               "sucio": 1.0, "exp": 1.4, "baliza": 0.0,
-              "luces": {"vela": (1.0, 2.0, (1.0, 0.5, 0.16)), "fuego": (1.0, 1.6, (1.0, 0.42, 0.1)), "farol": (0.8, 0.45, (1.0, 0.55, 0.22)),
-                        "lampara": (0.06, 0.25, (1.0, 0.55, 0.25))}},
+              "luces": {"vela": (1.0, 1.2, (1.0, 0.45, 0.12)), "fuego": (1.0, 3.0, (1.0, 0.4, 0.08)), "farol": (0.5, 0.1, (1.0, 0.5, 0.18))}},
     # 4. AMANECER CON NIEBLA: luz gris y fría, sol rasante, niebla espesa; todo apagado
-    "amanecer": {"sol": (1.1, (0.72, 0.8, 1.0), 80, 120), "cielo": ((0.16, 0.19, 0.25), 0.8), "niebla": 0.014, "niebla_col": (0.8, 0.85, 0.92),
+    "amanecer": {"sol": (1.6, (0.72, 0.8, 1.0), 70, 120), "cielo": ((0.16, 0.19, 0.25), 0.8), "niebla": 0.014, "niebla_col": (0.8, 0.85, 0.92),
                  "sucio": 1.0, "exp": 0.7, "baliza": 0.0,
                  "luces": {"farol": (0.3, 0.3, (1.0, 0.65, 0.35))}},
 }

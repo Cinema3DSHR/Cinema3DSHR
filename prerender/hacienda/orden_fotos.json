@@ -1,5 +1,26 @@
-{"tag": "hacienda-estilos-v1", "muestras": 128, "inclinacion": 60, "cuad_x": 12, "cuad_z": 10,
- "estilos": ["luna", "roja", "fuego", "amanecer"],
- "fotos": ["general", "1,1", "2,2", "4,2", "5,2", "2,3", "3,3"],
- "orto_n": 4, "orto_ppm": 40, "luz_ppm": 8,
- "nota": "v2 del plano (más abierto, casa abandonada) en 4 estilos nocturnos + fondo cenital para el juego + red de luz (15/12/2026)."}
+{
+ "tag": "hacienda-estilos-v2",
+ "muestras": 128,
+ "inclinacion": 60,
+ "cuad_x": 12,
+ "cuad_z": 10,
+ "estilos": [
+  "luna",
+  "roja",
+  "fuego",
+  "amanecer"
+ ],
+ "fotos": [
+  "general",
+  "1,1",
+  "2,2",
+  "4,2",
+  "5,2",
+  "2,3",
+  "3,3"
+ ],
+ "orto_n": 4,
+ "orto_ppm": 40,
+ "luz_ppm": 8,
+ "nota": "v2: mina más oscura, luna con luna fuerte, fuego sin luna y con más humo, amanecer con niebla en caja y sol más alto"
+}
