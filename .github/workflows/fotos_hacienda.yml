@@ -24,6 +24,9 @@ jobs:
       incl: ${{ steps.p.outputs.incl }}
       cx: ${{ steps.p.outputs.cx }}
       cz: ${{ steps.p.outputs.cz }}
+      orto_n: ${{ steps.p.outputs.orto_n }}
+      orto_ppm: ${{ steps.p.outputs.orto_ppm }}
+      luz_ppm: ${{ steps.p.outputs.luz_ppm }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -34,16 +37,23 @@ jobs:
           o = json.load(open("prerender/hacienda/orden_fotos.json"))
           S = json.load(open("prerender/hacienda/hacienda.json")); rx, rz, rw, rd = S["rect"]
           cx, cz = o.get("cuad_x", 12), o.get("cuad_z", 10)
-          t = ["general"] + ["%d,%d" % (c, f) for f in range(math.ceil(rd / cz)) for c in range(math.ceil(rw / cx))]
+          estilos = o.get("estilos", ["dia"])
+          fotos = o.get("fotos") or (["general"] + ["%d,%d" % (c, f) for f in range(math.ceil(rd / cz)) for c in range(math.ceil(rw / cx))])
+          t = []
+          for e in estilos:
+              t += [e + "|" + f for f in fotos]
+              t += [e + "|orto:%d" % k for k in range(o.get("orto_n", 0))]
+              if o.get("luz_ppm"): t.append(e + "|luz")
           print("tag=" + (os.environ.get("TAG") or o["tag"])); print("muestras=%d" % o.get("muestras", 128))
           print("incl=%s" % o.get("inclinacion", 60)); print("cx=%s" % cx); print("cz=%s" % cz)
+          print("orto_n=%s" % o.get("orto_n", 4)); print("orto_ppm=%s" % o.get("orto_ppm", 40)); print("luz_ppm=%s" % o.get("luz_ppm", 8))
           print("trabajos=" + json.dumps(t))
           PY
 
   foto:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       max-parallel: 60
@@ -60,20 +70,26 @@ jobs:
           INCLINACION: ${{ needs.plan.outputs.incl }}
           CUAD_X: ${{ needs.plan.outputs.cx }}
           CUAD_Z: ${{ needs.plan.outputs.cz }}
+          ORTO_N: ${{ needs.plan.outputs.orto_n }}
+          ORTO_PPM: ${{ needs.plan.outputs.orto_ppm }}
+          LUZ_PPM: ${{ needs.plan.outputs.luz_ppm }}
+          TRABAJO: ${{ matrix.m }}
         run: |
           cd prerender/hacienda && mkdir -p salida
-          NOM=$(echo "${{ matrix.m }}" | tr ',' '_')
+          export ESTILO="${TRABAJO%%|*}"; QUE="${TRABAJO#*|}"
+          NOM=$(echo "$QUE" | tr ',:' '__')
+          case "$QUE" in orto:*|luz) EXT=png ;; *) EXT=jpg ;; esac
           python3 - <<PY
           import sys, runpy, bpy
           sys.argv = ["x", "--", "hacienda.json", "hacienda.blend"]
           runpy.run_path("escena.py", run_name="__main__")
-          sys.argv = ["x", "--", "hacienda.json", "${{ matrix.m }}", "salida/hacienda_$NOM.jpg", "${{ needs.plan.outputs.muestras }}"]
+          sys.argv = ["x", "--", "hacienda.json", "$QUE", "salida/hacienda_${ESTILO}_$NOM.$EXT", "${{ needs.plan.outputs.muestras }}"]
           runpy.run_path("fotos.py", run_name="__main__")
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: hacienda-${{ strategy.job-index }}
-          path: prerender/hacienda/salida/*.jpg
+          path: prerender/hacienda/salida/*
           retention-days: 7
 
   publicar:
@@ -89,4 +105,4 @@ jobs:
         run: |
           cp prerender/hacienda/hacienda.json salida/hacienda_layout.json
           ls -la salida
-          gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Hacienda La Roca — fotos de revisión" --notes "Extracción Vertical: instalación + mina en la roca. Cámara inclinada por cuadrantes de 12 × 10 m (columna,fila desde el noroeste). Texturas Poly Haven CC0. Sólo revisión." salida/*
+          gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Hacienda La Roca — ${{ needs.plan.outputs.tag }}" --notes "Extracción Vertical: instalación + mina en la roca. Archivos hacienda_<estilo>_<vista>: fotos con cámara inclinada (general y cuadrantes col_fila de 12 × 10 m desde el noroeste), orto_k = franjas del fondo cenital para el juego, luz = red de luz (lámina a 1 m). Texturas Poly Haven CC0." salida/*

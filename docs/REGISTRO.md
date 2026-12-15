@@ -1,5 +1,12 @@
 # Registro
 
+## 15/12/2026 — Hacienda v2 en 4 estilos nocturnos + fondo cenital + red de luz (Extracción Vertical)
+Mismo flujo `fotos_hacienda.yml`, ahora con matriz estilo × vista (`orden_fotos.json`: estilos, fotos, orto_n, luz_ppm). `escena.py` suma
+la variable `ESTILO` (luna, roja, fuego, amanecer; «dia» = v1): sol/luna, cielo, niebla volumétrica, mugre sobre todo lo texturado y qué
+luces del JSON se prenden por tipo (lámpara, emergencia, vela, fuego, farol). Las hojas de las puertas no se dibujan (son puertas vivas
+en el juego). `fotos.py` suma `orto:k` (franjas del fondo cenital a 40 px/m) y `luz` (lámina blanca a 1 m sólo visible para la cámara:
+la «red de luz» que usa el juego para aclarar u oscurecer a los personajes). Release `hacienda-estilos-v1`.
+
 ## 14/12/2026 — «HACIENDA LA ROCA» (Extracción Vertical): fotos de revisión con cámara inclinada
 Carpeta propia `prerender/hacienda/` + flujo `fotos_hacienda.yml` (no toca producciones ni otros flujos). El mapa sale de
 `data/maps/hacienda.json` del juego (`tools/hacienda/layout.py`, medido sobre el plano del dueño a 25 px = 1 m): casa de 41 ambientes,

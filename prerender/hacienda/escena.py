@@ -102,7 +102,56 @@ M = {
     "libro_a": (None, (0.6, 0.15, 0.12), 1, 0.7, 0, 0), "libro_b": (None, (0.15, 0.3, 0.55), 1, 0.7, 0, 0),
     "libro_c": (None, (0.2, 0.45, 0.25), 1, 0.7, 0, 0), "libro_d": (None, (0.8, 0.7, 0.4), 1, 0.7, 0, 0),
 }
-BOX = {"roca", "follaje", "hoja", "corteza", "mineral"}          # proyección triplanar (coordenadas del mundo): sin estiramientos en las caras de la roca
+BOX = {"roca", "follaje", "hoja", "corteza", "mineral", "hoja_seca"}   # proyección triplanar (coordenadas del mundo): sin estiramientos en las caras de la roca
+# casa abandonada (v2)
+M.update({
+    "arpillera": ("rough_linen", (0.62, 0.52, 0.36), 0.5, 1.0, 0, 1.2),
+    "yeso_caido": ("white_stucco", (0.7, 0.68, 0.64), 0.8, 1.0, 0, 1.0),
+    "tabla": ("weathered_brown_planks", (0.8, 0.7, 0.58), 1.2, 1.0, 0, 1.0),
+    "sabana_sucia": ("rough_linen", (0.62, 0.58, 0.48), 0.6, 1.0, 0, 0.8),
+    "quemado": ("rusty_metal_02", (0.18, 0.15, 0.13), 1.2, 1.0, 0.3, 1.2),
+    "papel": (None, (0.82, 0.8, 0.74), 1, 0.7, 0, 0),
+    "mancha": (None, (0.16, 0.035, 0.025), 1, 0.35, 0, 0),
+    "mancha_aceite": (None, (0.02, 0.02, 0.02), 1, 0.15, 0, 0),
+    "mancha_agua": (None, (0.09, 0.08, 0.07), 1, 0.1, 0, 0),
+    "metal_oscuro": (None, (0.12, 0.11, 0.1), 1, 0.4, 0.8, 0),
+    "vidrio_roto": (None, (0.75, 0.82, 0.85), 1, 0.05, 0, 0),
+    "brasas": (None, (1.0, 0.35, 0.06), 1, 0.9, 0, 0),
+    "baliza": (None, (0.4, 0.05, 0.04), 1, 0.3, 0, 0),
+    "vela": (None, (0.92, 0.88, 0.75), 1, 0.6, 0, 0),
+    "hoja_seca": ("forrest_ground_01", (0.45, 0.32, 0.18), 0.8, 1.0, 0, 0.5),
+    "llama": (None, (1.0, 0.5, 0.1), 1, 1.0, 0, 0),
+})
+
+# ------------------------------------------------------------------ ESTILOS de iluminación (variable de entorno ESTILO). «dia» = la versión de revisión v1.
+# Cada tipo de luz del JSON (lampara, emergencia, vela, fuego, farol): fracción que queda prendida (según su "azar"), multiplicador de fuerza y color.
+ESTILOS = {
+    "dia": {"sol": (6.0, (1.0, 0.94, 0.84), 46, 215), "cielo": ((0.62, 0.76, 1.0), 1.3), "niebla": 0.0, "sucio": 0.0, "exp": 0.5,
+            "luces": {"lampara": (1.0, 1.0, (1.0, 0.82, 0.6)), "farol": (1.0, 1.0, (1.0, 0.68, 0.36))}},
+    # 1. LUNA: noche con luna fría que entra por las ventanas; casi todo apagado, alguna lámpara que quedó y velas de sobrevivientes
+    "luna": {"sol": (0.32, (0.52, 0.64, 1.0), 52, 200), "cielo": ((0.012, 0.018, 0.04), 1.0), "niebla": 0.0035, "niebla_col": (0.55, 0.65, 1.0),
+             "sucio": 1.0, "exp": 1.3, "baliza": 0.0,
+             "luces": {"lampara": (0.12, 0.22, (1.0, 0.6, 0.3)), "vela": (1.0, 1.4, (1.0, 0.55, 0.2)), "fuego": (0.5, 1.0, (1.0, 0.45, 0.12)),
+                       "farol": (0.3, 0.25, (1.0, 0.62, 0.3))}},
+    # 2. EMERGENCIA: se cortó la luz; sólo balizas rojas en los pasillos y algún farol de la mina en rojo
+    "roja": {"sol": (0.08, (0.45, 0.55, 1.0), 52, 200), "cielo": ((0.004, 0.005, 0.01), 1.0), "niebla": 0.005, "niebla_col": (1.0, 0.75, 0.75),
+             "sucio": 1.0, "exp": 1.5, "baliza": 18.0,
+             "luces": {"emergencia": (1.0, 2.2, (1.0, 0.04, 0.02)), "vela": (0.3, 1.0, (1.0, 0.5, 0.2)),
+                       "farol": (0.5, 0.25, (1.0, 0.12, 0.04)), "lampara": (0.05, 0.3, (1.0, 0.1, 0.05))}},
+    # 3. FUEGO: tambores encendidos afuera, velas por toda la casa, humo; oscuridad casi total entre los focos
+    "fuego": {"sol": (0.04, (0.45, 0.55, 1.0), 52, 200), "cielo": ((0.003, 0.003, 0.006), 1.0), "niebla": 0.004, "niebla_col": (1.0, 0.8, 0.6),
+              "sucio": 1.0, "exp": 1.4, "baliza": 0.0,
+              "luces": {"vela": (1.0, 2.0, (1.0, 0.5, 0.16)), "fuego": (1.0, 1.6, (1.0, 0.42, 0.1)), "farol": (0.8, 0.45, (1.0, 0.55, 0.22)),
+                        "lampara": (0.06, 0.25, (1.0, 0.55, 0.25))}},
+    # 4. AMANECER CON NIEBLA: luz gris y fría, sol rasante, niebla espesa; todo apagado
+    "amanecer": {"sol": (1.1, (0.72, 0.8, 1.0), 80, 120), "cielo": ((0.16, 0.19, 0.25), 0.8), "niebla": 0.018, "niebla_col": (0.8, 0.85, 0.92),
+                 "sucio": 1.0, "exp": 0.7, "baliza": 0.0,
+                 "luces": {"farol": (0.3, 0.3, (1.0, 0.65, 0.35))}},
+}
+ESTILO = os.environ.get("ESTILO", "dia")
+E = ESTILOS[ESTILO]
+SUCIO = E["sucio"]
+
 _imgs, _mats = {}, {}
 
 def img(tex, kind, color):
@@ -133,8 +182,12 @@ def mat(name):
     tex, tint, scale, rough, metal, nk = M[name]
     bs.inputs["Roughness"].default_value = min(rough, 1.0) if tex is None else 0.6
     bs.inputs["Metallic"].default_value = metal
-    if name in ("lampara", "led", "farol"):
-        bs.inputs["Emission Color"].default_value = (*tint, 1); bs.inputs["Emission Strength"].default_value = {"lampara": 0.6, "led": 2.0, "farol": 6.0}[name]
+    if name in ("lampara", "led", "farol", "brasas", "llama", "vela", "baliza"):
+        em = {"lampara": 0.6 if ESTILO == "dia" else 0.0, "led": 2.0, "farol": 6.0 if ESTILO in ("dia", "fuego", "luna") else 1.0,
+              "brasas": 0.0 if ESTILO in ("dia", "amanecer") else 4.0, "llama": 12.0, "vela": 0.0 if ESTILO in ("dia", "amanecer", "roja") else 1.5,
+              "baliza": E.get("baliza", 0.0)}[name]
+        col_e = {"vela": (1.0, 0.7, 0.35), "baliza": (1.0, 0.05, 0.02)}.get(name, tint)
+        bs.inputs["Emission Color"].default_value = (*col_e, 1); bs.inputs["Emission Strength"].default_value = em
     if tex:
         mp = nt.nodes.new("ShaderNodeMapping")
         if name in BOX:
@@ -160,6 +213,19 @@ def mat(name):
             nt.links.new(col, ao.inputs[6]); nt.links.new(sp.outputs["Red"], ao.inputs[7]); col = ao.outputs[2]
             r = nt.nodes.new("ShaderNodeMath"); r.operation = "MULTIPLY"; r.use_clamp = True; r.inputs[1].default_value = rough
             nt.links.new(sp.outputs["Green"], r.inputs[0]); nt.links.new(r.outputs[0], bs.inputs["Roughness"])
+        if SUCIO > 0 and name not in BOX:
+            # mugre de casa abandonada: ruido en coordenadas del mundo → manchas de humedad y hollín, más fuertes cerca del piso
+            tc2 = nt.nodes.new("ShaderNodeTexCoord"); nz = nt.nodes.new("ShaderNodeTexNoise")
+            nz.inputs["Scale"].default_value = 0.55; nz.inputs["Detail"].default_value = 8.0; nz.inputs["Roughness"].default_value = 0.62
+            nt.links.new(tc2.outputs["Object"], nz.inputs["Vector"])
+            cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].position = 0.42; cr.color_ramp.elements[1].position = 0.72
+            cr.color_ramp.elements[0].color = (1, 1, 1, 1); cr.color_ramp.elements[1].color = (0.32, 0.27, 0.21, 1)
+            nt.links.new(nz.outputs["Fac"], cr.inputs["Fac"])
+            gm = nt.nodes.new("ShaderNodeMix"); gm.data_type = "RGBA"; gm.blend_type = "MULTIPLY"; gm.inputs[0].default_value = SUCIO
+            nt.links.new(col, gm.inputs[6]); nt.links.new(cr.outputs["Color"], gm.inputs[7]); col = gm.outputs[2]
+            # todo un poco más gris y apagado
+            hs = nt.nodes.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 0.72; hs.inputs["Value"].default_value = 0.82
+            nt.links.new(col, hs.inputs["Color"]); col = hs.outputs["Color"]
         nt.links.new(col, bs.inputs["Base Color"])
         if tn and nk > 0:
             nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = nk
@@ -202,7 +268,7 @@ def box_bm(w, h, d, uvscale, taper=0.0):
 
 def add_part(p, i):
     s = p["s"]; x, z = p["c"]; w, h, d = p["t"]; y0 = p["y0"]; rot = p.get("rot", 0.0)
-    if p.get("invis"):
+    if p.get("invis") or p.get("tag") == "puerta":         # puertas: vivas en Godot (el vano queda libre en la imagen)
         return None
     if s == "roca":
         return roca(p, i)
@@ -312,19 +378,42 @@ for gi, g in enumerate(GAL):
         r.location = ((ax + bx) / 2, -(az + bz) / 2, 2.9 + 0.125); r.rotation_euler = (0, 0, -ang)
         r.visible_camera = False
 
-# ------------------------------------------------------------------ luz: sol de media tarde + cielo; lámparas de las habitaciones y faroles de la mina
+# ------------------------------------------------------------------ luz según el ESTILO: sol/luna + cielo + luces del JSON por tipo + niebla
+energia, color_sol, elev, rumbo = E["sol"]
 sun = bpy.data.lights.new("sol", "SUN")
-sun.energy = 6.0; sun.color = (1.0, 0.94, 0.84); sun.angle = math.radians(1.6)
+sun.energy = energia; sun.color = color_sol; sun.angle = math.radians(1.6 if ESTILO == "dia" else 0.8)
 so = bpy.data.objects.new("sol", sun)
-so.rotation_euler = (math.radians(46), 0, math.radians(215))
+so.rotation_euler = (math.radians(elev), 0, math.radians(rumbo))
 sc.collection.objects.link(so)
 w = bpy.data.worlds.new("cielo"); w.use_nodes = True
 bg = w.node_tree.nodes["Background"]
-bg.inputs["Color"].default_value = (0.62, 0.76, 1.0, 1); bg.inputs["Strength"].default_value = 1.3
+bg.inputs["Color"].default_value = (*E["cielo"][0], 1); bg.inputs["Strength"].default_value = E["cielo"][1]
+if E.get("niebla", 0) > 0:
+    # niebla/humo en todo el mundo: rayos de luna por las ventanas, halos de las velas y de las balizas
+    vol = w.node_tree.nodes.new("ShaderNodeVolumePrincipled")
+    vol.inputs["Density"].default_value = E["niebla"]; vol.inputs["Color"].default_value = (*E.get("niebla_col", (1, 1, 1)), 1)
+    vol.inputs["Anisotropy"].default_value = 0.35
+    w.node_tree.links.new(vol.outputs["Volume"], w.node_tree.nodes["World Output"].inputs["Volume"])
 sc.world = w
+cfg = E["luces"]
+prendidas = 0
 for k, L in enumerate(S.get("luces", [])):
-    ld = bpy.data.lights.new(f"luz_{k}", "POINT"); ld.energy = L["e"]; ld.color = L["col"]; ld.shadow_soft_size = 0.25
-    lo = bpy.data.objects.new(f"luz_{k}", ld); lo.location = (L["c"][0], -L["c"][1], L["y"]); sc.collection.objects.link(lo)
+    tipo = L.get("tipo", "lampara")
+    if tipo not in cfg:
+        continue
+    frac, mult, col = cfg[tipo]
+    if L.get("azar", 0.0) >= frac:
+        continue
+    ld = bpy.data.lights.new(f"luz_{tipo}_{k}", "POINT"); ld.energy = L["e"] * mult; ld.color = col
+    ld.shadow_soft_size = {"vela": 0.05, "fuego": 0.25, "emergencia": 0.08}.get(tipo, 0.2)
+    lo = bpy.data.objects.new(f"luz_{tipo}_{k}", ld); lo.location = (L["c"][0], -L["c"][1], L["y"]); sc.collection.objects.link(lo)
+    prendidas += 1
+    if tipo == "fuego" and ESTILO != "amanecer":           # llama visible sobre el tambor
+        bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=False, segments=10, radius1=0.24, radius2=0.0, depth=0.55)
+        fl = new_obj(f"llama_{k}", bm, mat("llama")); fl.location = (L["c"][0], -L["c"][1], 1.15); fl.visible_shadow = False
+print("estilo", ESTILO, "luces prendidas", prendidas)
+sc["exposicion"] = E["exp"]
+sc["estilo"] = ESTILO
 
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print("guardado", OUT, "objetos", len(bpy.data.objects))
