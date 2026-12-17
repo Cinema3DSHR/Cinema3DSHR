@@ -1,0 +1,123 @@
+name: Horneado HACIENDA (cajas 3D con la luz de Cycles, nocturno) — regiones en paralelo → Release
+
+# Orden del dueño (Extracción Vertical, 13/12/2026): mapa de prueba «C90». Blender/Cycles dibuja TODO lo estático desde arriba (cámara ortográfica 90°);
+# Godot sólo dibuja lo vivo. La descripción del mapa es prerender/hacienda/hacienda.json (copia de data/maps/c90.json del juego, generada por tools/c90/layout.py).
+# modo «previa»: UNA imagen del mapa completo (para que el dueño apruebe antes del render final).  modo «completo»: mosaicos de 4 m en hasta 60 máquinas.
+on:
+  workflow_dispatch:
+    inputs:
+      modo: {description: "completo", required: true, default: "completo"}
+      tag: {description: "Tag de la Release destino", required: true}
+      muestras: {description: "Muestras de Cycles", required: false, default: "160"}
+  push:
+    branches: ['ccr-32edc66f-ej3spe']
+    paths: ['prerender/hacienda/orden_hornear.json']
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      trabajos: ${{ steps.p.outputs.trabajos }}
+      tag: ${{ steps.p.outputs.tag }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      modo: ${{ steps.p.outputs.modo }}
+      ppm_previa: ${{ steps.p.outputs.ppm_previa }}
+      estilo: ${{ steps.p.outputs.estilo }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: {MODO: "${{ inputs.modo }}", TAG: "${{ inputs.tag }}", MUESTRAS: "${{ inputs.muestras }}"}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          o = json.load(open("prerender/hacienda/orden_hornear.json"))
+          modo = os.environ["MODO"] or o["modo"]; tag = os.environ["TAG"] or o["tag"]; mu = os.environ["MUESTRAS"] or str(o.get("muestras", 160))
+          S = json.load(open("prerender/hacienda/hacienda.json")); rx, rz, rw, rd = S["rect"]
+          tile = 4.0
+          t = ["%d,%d" % (c, f) for f in range(int(rd // tile)) for c in range(int(rw // tile))] + (["luz"] if o.get("luz") else [])
+          print("estilo=" + o.get("estilo", "dia")); print("modo=" + modo); print("tag=" + tag); print("muestras=" + mu); print("ppm_previa=" + str(o.get("ppm_previa", 64)))
+          print("trabajos=" + json.dumps(t))
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        m: ${{ fromJSON(needs.plan.outputs.trabajos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Blender como módulo (bpy) + Pillow
+        run: pip install bpy==4.2.0 pillow numpy
+      - name: Armar y hornear ${{ matrix.m }}
+        env:
+          ESTILO: ${{ needs.plan.outputs.estilo }}
+          FLOOR_PPM: "96"
+          OBJ_PPM: "96"
+          MAX_ATLAS: "2048"
+        run: |
+          cd prerender/hacienda && mkdir -p salida
+          python3 - <<PY
+          import sys, os, runpy, bpy
+          sys.argv = ["x", "--", "hacienda.json", "hacienda.blend"]
+          runpy.run_path("escena.py", run_name="__main__")
+          if "${{ matrix.m }}" == "luz":          # la red de luz (una imagen para todo el mapa) en vez de una región horneada
+              os.environ["LUZ_PPM"] = "8"
+              sys.argv = ["x", "--", "hacienda.json", "luz", "salida/hb_luz.png", "64"]
+              runpy.run_path("fotos.py", run_name="__main__")
+          else:
+              sys.argv = ["x", "--", "hacienda.json", "${{ matrix.m }}", "salida", "${{ needs.plan.outputs.muestras }}"]
+              runpy.run_path("hornear.py", run_name="__main__")
+          PY
+      - name: PNG → WebP (q90; la red de luz sin pérdida)
+        run: |
+          cd prerender/hacienda/salida && python3 - <<'PY'
+          import glob, os
+          from PIL import Image
+          tot = 0
+          for p in sorted(glob.glob("*.png")):
+              Image.open(p).convert("RGB").save(p[:-4] + ".webp", lossless=("luz" in p), quality=90, method=6)
+              tot += os.path.getsize(p[:-4] + ".webp"); os.remove(p)
+          print("webp bytes", tot)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hbh-${{ strategy.job-index }}
+          path: prerender/hacienda/salida/*
+          retention-days: 7
+
+  publicar:
+    needs: [plan, render]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: salida, pattern: "hbh-*", merge-multiple: true}
+      - name: Release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          cp prerender/hacienda/hacienda.json salida/hb_layout.json
+          cd salida && python3 - <<'PY'
+          import glob, os, re, tarfile
+          tot = 0
+          filas = {}
+          for p in glob.glob("hb_*_*"):
+              m = re.match(r"hb_(\d+)_(\d+)(_|\.)", p)
+              if m: filas.setdefault(int(m.group(2)), []).append(p)
+          for f, L in sorted(filas.items()):
+              with tarfile.open("hb_fila_%02d.tar" % f, "w") as t:
+                  for p in sorted(L): t.add(p); tot += os.path.getsize(p)
+              for p in L: os.remove(p)
+          print("TOTAL MB:", round(tot / 1e6, 1), "filas", len(filas))
+          PY
+          ls -la; cd ..
+          gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Hacienda horneada nocturna (${{ needs.plan.outputs.modo }})" --notes "Hacienda: piso + caras de objetos con la luz de Cycles, en tar por fila. Texturas Poly Haven CC0." salida/*
