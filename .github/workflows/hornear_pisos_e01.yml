@@ -1,0 +1,95 @@
+name: "Hornear Edificio 01 · pisos completos (BLACK VEIL)"
+# pruebas/edificio01/piso.py: cada piso del edificio (el mismo generador que el juego) horneado por zonas en paralelo.
+# Entrada: pruebas/edificio01/pisos/piso<N>.json.gz (exportado por el juego) + pisos/pedido.json (pisos, zonas, muestras, px/m).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/edificio01/pisos/pedido.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      ppm: ${{ steps.p.outputs.ppm }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/edificio01/pisos/pedido.json"))
+          m = [{"p": int(n), "z": z} for n in p["pisos"] for z in p["zonas"]]
+          print("matriz=" + json.dumps(m))
+          print("muestras=" + str(p.get("muestras", 128)))
+          print("ppm=" + str(p.get("px_por_m", 100)))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          if [ ! -x "$HOME/blender/blender" ]; then
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              for URL in "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"; do
+                curl -sSL --retry 3 -o /tmp/b.tar.xz "$URL" && xz -t /tmp/b.tar.xz 2>/dev/null && ok=1 && break
+              done
+              [ $ok = 1 ] && break
+              sleep $((RANDOM % 20 + 10))
+            done
+            [ $ok = 1 ] || { echo "::error::no se pudo bajar Blender"; exit 1; }
+            tar -xJ -C "$HOME" -f /tmp/b.tar.xz
+            mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
+          fi
+      - name: Hornear piso ${{ matrix.job.p }} zona ${{ matrix.job.z }}
+        run: |
+          mkdir -p out
+          gunzip -c "pruebas/edificio01/pisos/piso${{ matrix.job.p }}.json.gz" > /tmp/piso.json
+          "$HOME/blender/blender" -b -P pruebas/edificio01/piso.py -- /tmp/piso.json "${{ matrix.job.z }}" out "${{ needs.plan.outputs.muestras }}" "${{ needs.plan.outputs.ppm }}" 2>&1 | grep -E "LISTO|Error|Traceback|área|aviso" || true
+          test -f "out/e01p${{ matrix.job.p }}_${{ matrix.job.z }}.png" || { echo "::error::falló"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e01p${{ matrix.job.p }}-${{ matrix.job.z }}
+          path: out
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
+  juntar:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: e01p*
+          merge-multiple: true
+          path: todo
+      - run: ls -la todo | head -100
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edificio01-pisos
+          path: todo
+          compression-level: 0
+          retention-days: 30

@@ -957,3 +957,9 @@ Nuevo flujo propio `render_profundidad_mapa.yml` (no toca producciones): arma la
 modular de un edificio abandonado (casco + muebles de stock), horneada por caras como C90 (`prerender/c90/hornear.py`, rama `ccr-32edc66f-ej3spe`):
 atlas con toda la luz de Cycles a 160 px/m + JSON de triángulos en coordenadas de Godot. Texturas CC0 de ambientCG (`pruebas/torres_render/texturas`).
 Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la distancia entre edificios); no toca producciones.
+
+## 17/12/2026 — Edificio 01 (BLACK VEIL): pisos completos horneados (`pruebas/edificio01/piso.py`)
+- Pedido del dueño del juego: un solo edificio horneado (todas las caras y todos los objetos) que el juego replica enfrente.
+- `piso.py` arma el piso entero exportado por el juego (`tools/edificio01/exportar_piso.gd` en Operaci-n-Nexus-1) y hornea
+  una zona por trabajo (habitaciones, núcleo, pasillo, fachada). Flujo: `hornear_pisos_e01.yml` (pedido en `pisos/pedido.json`).
+- Prueba 1: piso 4, 9 zonas, 128 muestras, 100 px/m. Salida: artefacto `edificio01-pisos`.
