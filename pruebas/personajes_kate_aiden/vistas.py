@@ -24,7 +24,7 @@ def dueno(o):
 def del_personaje(o, nombre):
     return any(nombre in x.name.lower() for x in dueno(o))
 
-ARMAZON = {"kate": "Armature", "aiden": "Armature2"}
+ARMAZON = {"kate": "Armature", "aiden": "Armature2.001"}
 def meshes_de(nombre):
     arm = bpy.data.objects.get(ARMAZON[nombre])
     return [o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm and not o.name.startswith("Rotulo")]
@@ -35,7 +35,7 @@ for o in bpy.data.objects:
 for w in bpy.data.worlds:
     pass
 sc.render.engine = "CYCLES"
-sc.cycles.samples = 96
+sc.cycles.samples = int(os.environ.get("MUESTRAS","96"))
 sc.cycles.use_denoising = True
 sc.render.resolution_x = 900; sc.render.resolution_y = 1200
 sc.render.film_transparent = False
@@ -44,11 +44,23 @@ w.node_tree.nodes["Background"].inputs[0].default_value = (0.32, 0.33, 0.36, 1)
 w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 sc.world = w
 sc.view_settings.view_transform = "Standard"
+def activar(lc):
+    lc.exclude = False
+    for h in lc.children: activar(h)
+activar(bpy.context.view_layer.layer_collection)
+for col in bpy.data.collections:
+    col.hide_render = False; col.hide_viewport = False
+def _lc(lc):
+    lc.hide_viewport = False
+    for h in lc.children: _lc(h)
+_lc(bpy.context.view_layer.layer_collection)
 for c in [o for o in bpy.data.objects if o.type in ("CAMERA", "LIGHT")]:
     c.hide_render = True
 
+sc.timeline_markers.clear()
 cam_d = bpy.data.cameras.new("cv"); cam = bpy.data.objects.new("cv", cam_d); sc.collection.objects.link(cam); sc.camera = cam
 cam_d.lens = 85
+cam_d.clip_end = 1000
 luces = []
 def luz(nombre, tipo, e, loc):
     d = bpy.data.lights.new(nombre, tipo); d.energy = e
@@ -64,10 +76,27 @@ for nombre in ("aiden", "kate"):
     if solo and solo != nombre:
         continue
     ms = meshes_de(nombre)
+    arm = bpy.data.objects[ARMAZON[nombre]]
+    arm.hide_viewport = False; arm.hide_render = False; arm.hide_set(False)
+    if arm.parent: arm.parent.hide_viewport = False; arm.parent.hide_render = False
+    arm.animation_data_clear(); arm.data.pose_position = "REST"
+    for pb in arm.pose.bones:
+        pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0); pb.rotation_euler = (0, 0, 0); pb.scale = (1, 1, 1)
+    bpy.context.view_layer.update()
+    ex = bpy.context.evaluated_depsgraph_get()
+    from mathutils import Matrix
+    zz = [max((m.evaluated_get(ex).matrix_world @ Vector(c)).z for c in m.bound_box) for m in ms]
+    yy = [max((m.evaluated_get(ex).matrix_world @ Vector(c)).y for c in m.bound_box) for m in ms]
+    if max(yy) > max(zz) * 1.5:      # modelo «Y arriba» y en centímetros: en reposo la malla manda
+        T = Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Scale(0.01, 4)
+        for m in ms:
+            m.matrix_world = T @ m.matrix_world
+        bpy.context.view_layer.update()
     print(nombre, "mallas:", [m.name for m in ms])
     if not ms:
         continue
     for m in ms:
+        for md in m.modifiers: md.show_render = True; md.show_viewport = True
         m.hide_render = False
         m.hide_viewport = False
         m.hide_set(False)
@@ -112,5 +141,8 @@ for nombre in ("aiden", "kate"):
         sc.render.filepath = os.path.join(out, f"{nombre}_{vn}.png")
         bpy.ops.render.render(write_still=True)
         hechos.append(sc.render.filepath)
+        if vn == "completo_frente":
+            from bpy_extras.object_utils import world_to_camera_view
+            print("DEBUG cam", tuple(cam.matrix_world.translation), "centro en cam", tuple(world_to_camera_view(sc, cam, ctr)), "visibles", sum(1 for m in ms if m.visible_get()), len(ms), "render-hide", sum(1 for m in ms if m.hide_render), "camara escena", sc.camera.name, "res", sc.render.resolution_percentage)
     for m in ms: m.hide_render = True
 print("HECHOS", len(hechos))
