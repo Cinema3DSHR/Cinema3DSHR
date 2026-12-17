@@ -24,15 +24,10 @@ def dueno(o):
 def del_personaje(o, nombre):
     return any(nombre in x.name.lower() for x in dueno(o))
 
+ARMAZON = {"kate": "Armature", "aiden": "Armature2"}
 def meshes_de(nombre):
-    res = []
-    for o in bpy.data.objects:
-        if o.type != "MESH":
-            continue
-        arm = next((m.object for m in o.modifiers if m.type == "ARMATURE" and m.object), None)
-        if del_personaje(o, nombre) or (arm and del_personaje(arm, nombre)):
-            res.append(o)
-    return res
+    arm = bpy.data.objects.get(ARMAZON[nombre])
+    return [o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm and not o.name.startswith("Rotulo")]
 
 # estado base: ocultar todo salvo el personaje
 for o in bpy.data.objects:
@@ -75,8 +70,7 @@ for nombre in ("aiden", "kate"):
     for m in ms:
         m.hide_render = False
         m.hide_viewport = False
-        for x in dueno(m):
-            x.hide_render = False if x.type != "EMPTY" else x.hide_render
+        m.hide_set(False)
     # caja envolvente en mundo (con deformación del rig)
     dg = bpy.context.evaluated_depsgraph_get()
     mn = Vector((1e9,) * 3); mx = Vector((-1e9,) * 3)
