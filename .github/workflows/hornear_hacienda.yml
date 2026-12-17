@@ -87,7 +87,12 @@ jobs:
           from PIL import Image
           tot = 0
           for p in sorted(glob.glob("*.png")):
-              Image.open(p).convert("RGB").save(p[:-4] + ".webp", lossless=("luz" in p), quality=90, method=6)
+              im = Image.open(p).convert("RGB")
+              if "luz" not in p:                     # sombras profundas: el negro puro se lee como un agujero; se levanta un poco (sólo por debajo de ~40/255)
+                  import numpy as np
+                  a = np.asarray(im, dtype=np.float32); k = np.clip(1.0 - a / 40.0, 0.0, 1.0) ** 2
+                  im = Image.fromarray(np.clip(a + k * np.array([9.0, 10.0, 13.0]), 0, 255).astype(np.uint8))
+              im.save(p[:-4] + ".webp", lossless=("luz" in p), quality=90, method=6)
               tot += os.path.getsize(p[:-4] + ".webp"); os.remove(p)
           print("webp bytes", tot)
           PY

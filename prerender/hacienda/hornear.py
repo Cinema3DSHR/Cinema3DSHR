@@ -215,7 +215,8 @@ for i, p in enumerate(S["partes"]):
     kill = []
     for fc in bm.faces:
         n = fc.normal.normalized(); c = fc.calc_center_median()
-        if not en_region(c) or n.z < -0.5 or (p["s"] == "box" and inside_other(c + n * 0.012, i)):
+        suelo_roca = p["s"] == "roca" and (c.z < -0.03 or (c.z < 0.06 and n.z > 0.5))    # base de la roca a ras del suelo o bajo tierra: el piso ya la cubre y sólo da manchas negras
+        if not en_region(c) or n.z < -0.5 or suelo_roca or (p["s"] == "box" and inside_other(c + n * 0.012, i)):
             kill.append(fc)
     faces_out += len(kill); faces_in += len(bm.faces) - len(kill)
     if len(kill) == len(bm.faces):
@@ -224,6 +225,8 @@ for i, p in enumerate(S["partes"]):
     bm.normal_update()
     for v in bm.verts:
         v.co += v.normal * 0.002                               # 2 mm hacia afuera: la copia no queda coplanar con el original que sigue en la escena (da sombra)
+    if p["s"] == "roca":                                        # el trozo de roca coincide con la región: su copia reemplaza al original (si no, la roca irregular se sombrea a sí misma → triángulos negros)
+        ob.visible_shadow = False; ob.visible_diffuse = False; ob.visible_glossy = False; ob.visible_transmission = False; ob.visible_camera = False
     nm = bpy.data.meshes.new(f"{ob.name}_r"); bm.to_mesh(nm); bm.free()
     nob = bpy.data.objects.new(f"{ob.name}_r", nm); sc.collection.objects.link(nob)
     for sl in ob.material_slots:
