@@ -923,3 +923,7 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 - `prerender/c90/escena.py`: `ESTILO=roja` (baliza roja potente en el techo de cada ambiente + relleno tenue + luna por el patio + faroles de patio + dos velas; sin habitaciones negras) y sin hojas de puerta (puertas vivas en Godot). `render.py luz` = red de luz (lámina a 1 m, 8 px/m). Exposición por escena (`sc["exposicion"]`).
 - Flujos `prerender_c90.yml` y `hornear_c90.yml`: leen `estilo` y `luz` de su `orden*.json`; el horneado suma un trabajo `luz`. Vista previa primero (`c90r-previa-v1`), después el horneado.
 - Vista previa `c90r-previa-v2` aprobada por revisión propia (todos los ambientes legibles, rojo profundo, patio oscuro con luna). Horneado `c90r-v1` (36 trabajos: 35 regiones + `luz`).
+
+### 17/12/2026 — Hacienda v3 NOCTURNA horneada (pedido del dueño, Extracción Vertical)
+- `prerender/hacienda/escena.py`: estilo `nocturno` (luna fuerte de costado, lámparas cálidas, fogatas y faroles, baliza roja sólo de acento, sin niebla). Previa `hacienda-nocturno-prev1` revisada.
+- Nuevo flujo propio `hornear_hacienda.yml` + `prerender/hacienda/hornear.py` (orden: `prerender/hacienda/orden_hornear.json`): 378 regiones de 4 m (2 por máquina por el límite de 256 de la matriz) + red de luz; piso y objetos a 96 px/m, WebP q90; publica un tar por fila. Release `hb-nocturno-v1` (192 trabajos, todos bien, 32,7 MB). No toca otros flujos ni producciones.
