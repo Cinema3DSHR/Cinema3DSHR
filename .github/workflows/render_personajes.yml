@@ -3,6 +3,9 @@ name: Vistas de personajes (Aiden y Kate) desde el BLEND publicado
 # Prueba del dueño (sesión Black Veil): fotos de Aiden y Kate (completo, frente, espalda, costado, cara, partes).
 # Sólo descarga la Release del BLEND y renderiza; no publica nada ni toca producciones.
 on:
+  push:
+    branches: [claude/nexus-1-infiltration-mission-gpzymj]
+    paths: ['pruebas/personajes_kate_aiden/pedido.txt']
   workflow_dispatch:
     inputs:
       tag: {description: "Release del BLEND", required: false, default: "blend-p021_a_la_deriva_cap3-v001"}
@@ -29,10 +32,10 @@ jobs:
           pip install -q -r requirements-produccion.txt zstandard
       - name: Descargar y descomprimir el BLEND
         run: |
-          gh release download "${{ inputs.tag }}" -p "${{ inputs.archivo }}" -D b
+          gh release download "${{ inputs.tag || 'blend-p021_a_la_deriva_cap3-v001' }}" -p "${{ inputs.archivo || 'p021_a_la_deriva_cap3_v001.blend' }}" -D b
           python - <<'PY'
           import zstandard, shutil, sys
-          p = "b/${{ inputs.archivo }}"
+          p = "b/${{ inputs.archivo || 'p021_a_la_deriva_cap3_v001.blend' }}"
           h = open(p, "rb").read(4)
           if h == b"\x28\xb5\x2f\xfd":
               with open(p, "rb") as f, open("b/e.blend", "wb") as o: zstandard.ZstdDecompressor().copy_stream(f, o)
