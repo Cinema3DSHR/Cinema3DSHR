@@ -106,8 +106,8 @@ def baldosa():
     b.inputs["Roughness"].default_value = 0.62; nt.links.new(b.outputs["BSDF"], out.inputs["Surface"])
     _mc["baldosa"] = m; return m
 
-HORM = tex_mat("Concrete034", 2.0, (0.62, 0.60, 0.56), viejo=0.85, chorreado=0.7)            # estructura: columnas, losas, frente
-HORM_EXT = tex_mat("hormigon", 2.2, (0.55, 0.53, 0.49), viejo=1.0, humedad=0.5, chorreado=0.9)
+HORM = tex_mat("Concrete034", 2.0, (0.50, 0.48, 0.45), viejo=0.85, chorreado=0.7)            # estructura: columnas, losas, frente
+HORM_EXT = tex_mat("hormigon", 2.2, (0.44, 0.42, 0.39), viejo=1.0, humedad=0.5, chorreado=0.9)
 REVOQUE = tex_mat("revoque", 2.0, (0.80, 0.76, 0.68), viejo=0.8, humedad=0.75)  # paredes interiores (pintura vieja)
 YESO_V = tex_mat("PaintedPlaster017", 1.8, (0.62, 0.66, 0.60), viejo=0.85, humedad=0.6)   # pared verde agua descolorida
 TECHO = tex_mat("Concrete034", 1.6, (0.62, 0.60, 0.57), viejo=0.9)
@@ -250,11 +250,11 @@ sp = nt.nodes.new("ShaderNodeSeparateXYZ"); mr = nt.nodes.new("ShaderNodeMapRang
 nt.links.new(g.outputs["Incoming"], sp.inputs[0]); mr.inputs["From Min"].default_value = 0.05; mr.inputs["From Max"].default_value = -0.6
 nt.links.new(sp.outputs["Z"], mr.inputs["Value"]); nt.links.new(mr.outputs[0], rp.inputs[0])
 rp.color_ramp.elements[0].color = (0.85, 0.72, 0.55, 1); rp.color_ramp.elements[1].color = (0.25, 0.42, 0.75, 1)
-bg.inputs["Strength"].default_value = 1.6; nt.links.new(rp.outputs[0], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs["Surface"])
-sol = bpy.data.lights.new("sol", "SUN"); sol.energy = 4.2; sol.angle = math.radians(1.0); sol.color = (1.0, 0.86, 0.68)
+bg.inputs["Strength"].default_value = 2.4; nt.links.new(rp.outputs[0], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs["Surface"])
+sol = bpy.data.lights.new("sol", "SUN"); sol.energy = 4.6; sol.angle = math.radians(1.0); sol.color = (1.0, 0.86, 0.68)
 so = bpy.data.objects.new("sol", sol); sc.collection.objects.link(so)
 # sol de la tarde desde el frente-izquierda, bajo: los rayos entran 3–5 m
-so.rotation_euler = (Vector((0.0, 0.0, 0.0)) - Vector((-0.5, -1.0, 0.55))).to_track_quat("-Z", "Y").to_euler()
+so.rotation_euler = (Vector((0.0, 0.0, 0.0)) - Vector((-0.45, -1.0, 0.36))).to_track_quat("-Z", "Y").to_euler()
 # entorno exterior: piso de la calle lejos y una pared enfrente (rebote de luz del otro edificio), fuera del módulo
 caja("entorno", tex_mat("asfalto", 3.0), (W / 2, -60.0, -30.0), (200.0, 120.0, 0.2))
 caja("entorno", HORM_EXT, (W / 2, -180.0, 10.0), (200.0, 2.0, 80.0))
@@ -268,7 +268,7 @@ sc.view_settings.view_transform = "AgX" if "AgX" in vt else "Filmic"
 for lk in ("AgX - Medium High Contrast", "Medium High Contrast"):
     try: sc.view_settings.look = lk; break
     except Exception: pass
-sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "0.0"))
+sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "0.7"))
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
 
 if GRUPO == "foto":   # render de control (no es el entregable): desde 40 m al frente, para revisar la composición
