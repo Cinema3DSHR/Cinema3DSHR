@@ -951,3 +951,9 @@ Nuevo flujo propio `render_profundidad_mapa.yml` (no toca producciones): arma la
 - Escena rehecha: arquitectura (aletas, antepechos, corona con louvers, letrero con halo, pilones con haces), pisos con ambientes separados, helipuerto de 25 m con acceso/árboles/equipos reales (CC0), azoteas cercanas que tapan la base, torres de fondo con bruma, cielo crepuscular. Vistas nuevas reunion_a / reunion_b.
 - v2b: acceso real a la azotea (casa de escaleras/ascensores con vestíbulo vidriado, puerta doble, marquesina, camino señalizado a la plataforma).
 - v3: casa de escaleras detrás de la plataforma con la puerta de frente al helicóptero, hojas abiertas, interior con escalera visible y camino señalizado; pad movido a (8, +13).
+
+## 17/12/2026 — BLACK VEIL · Edificio 01 (prueba P1, partidas online)
+`pruebas/edificio01/sala.py` + `.github/workflows/hornear_edificio01.yml` (se dispara subiendo `pruebas/edificio01/pedido.json`): UNA habitación
+modular de un edificio abandonado (casco + muebles de stock), horneada por caras como C90 (`prerender/c90/hornear.py`, rama `ccr-32edc66f-ej3spe`):
+atlas con toda la luz de Cycles a 160 px/m + JSON de triángulos en coordenadas de Godot. Texturas CC0 de ambientCG (`pruebas/torres_render/texturas`).
+Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la distancia entre edificios); no toca producciones.
