@@ -203,6 +203,7 @@ for i, p in enumerate(S["partes"]):
     bb = [ob.matrix_world @ Vector(v) for v in ob.bound_box]
     if max(v.x for v in bb) < x0 or min(v.x for v in bb) > x1 or max(-v.y for v in bb) < z0 or min(-v.y for v in bb) > z1:
         continue
+    OFF_OBJ = 0.003 + 0.006 * ((i * 7 + 3) % 5)               # 3, 9, 15, 21 o 27 mm según el objeto
     me = ob.data
     if "atlas" not in me.uv_layers:
         me.uv_layers.new(name="atlas")
@@ -224,7 +225,7 @@ for i, p in enumerate(S["partes"]):
     bmesh.ops.delete(bm, geom=kill, context="FACES")
     bm.normal_update()
     for v in bm.verts:
-        v.co += v.normal * 0.002                               # 2 mm hacia afuera: la copia no queda coplanar con el original que sigue en la escena (da sombra)
+        v.co += v.normal * OFF_OBJ                             # hacia afuera: la copia no queda coplanar con el original que sigue en la escena (da sombra) y cada objeto tiene un escalón distinto → dos caras coplanares de objetos distintos (cruces de paredes en T, papeles apilados) ya no se pelean en el buffer de profundidad
     if p["s"] == "roca":                                        # el trozo de roca coincide con la región: su copia reemplaza al original (si no, la roca irregular se sombrea a sí misma → triángulos negros)
         ob.visible_shadow = False; ob.visible_diffuse = False; ob.visible_glossy = False; ob.visible_transmission = False; ob.visible_camera = False
     nm = bpy.data.meshes.new(f"{ob.name}_r"); bm.to_mesh(nm); bm.free()
