@@ -1,4 +1,4 @@
-"""TORRE HELIX v2 (Black Veil · contrato 018). Escena nocturna estática (Cycles). Sólo se mueven los NPC (en Godot).
+"""TORRE HELIX v4 (Black Veil · contrato 018). Escena nocturna estática (Cycles). Sólo se mueven los NPC (en Godot).
 Uso: blender -b -P helix.py -- <vista> <salida.png> <muestras> [ancho alto]
 Vistas: ref | torre | ventana (despacho de Voss) | pasillo (recepción) | cafe | helipuerto | reunion_a | reunion_b
 Blender: X derecha, Y hacia la torre, Z arriba. Tirador en (0,0,TZ). Fachada en y=DIST. Reglas: docs/REGLAS_PARA_HACER_TORRES.md (repo del juego)."""
@@ -52,7 +52,7 @@ def mat(c, rough=0.6, emi=0.0, metal=0.0, ec=None, spec=0.5):
         b.inputs["Emission Color"].default_value = (*(ec or c), 1); b.inputs["Emission Strength"].default_value = emi
     _mc[k] = m; return m
 
-def vidrio(tinte=(0.5, 0.72, 0.85), base=0.16):
+def vidrio(tinte=(0.82, 0.9, 0.95), base=0.07):
     k = ("vidrio", tinte, base)
     if k in _mc: return _mc[k]
     m = bpy.data.materials.new("vidrio"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
@@ -93,7 +93,7 @@ def importar(nombre, loc, esc=1.0, rz=0.0):
     return root
 
 # ---------------- paleta ----------------
-alfombra = tex_mat("alfombra", 1.5, (0.8, 0.78, 0.76)); alf_clara = tex_mat("alfombra", 1.2, (1.0, 0.95, 0.88))
+alfombra = tex_mat("alfombra", 1.5, (1.05, 0.98, 0.9)); alf_clara = tex_mat("alfombra", 1.2, (1.1, 1.0, 0.9))
 madera = tex_mat("Wood049", 1.2, (1.0, 0.92, 0.85)); madera_osc = tex_mat("Wood049", 1.2, (0.55, 0.42, 0.34))
 yeso = tex_mat("PaintedPlaster017", 2.0, (1.0, 0.98, 0.94)); yeso_c = tex_mat("PaintedPlaster017", 2.0, (0.75, 0.82, 0.88))
 hormigon = tex_mat("Concrete034", 2.5, (0.45, 0.47, 0.5)); metal = mat((0.06, 0.065, 0.07), 0.32, metal=0.9)
@@ -102,13 +102,13 @@ cuero_c = mat((0.55, 0.45, 0.33), 0.5); tela = mat((0.22, 0.28, 0.36), 0.9); tel
 verde = mat((0.04, 0.22, 0.06), 0.8); maceta = mat((0.7, 0.68, 0.62), 0.6)
 def emi(c, e): return mat(c, 0.5, emi=e)
 LED_C = emi((1.0, 0.8, 0.5), 28.0); LED_F = emi((0.6, 0.8, 1.0), 20.0)
-PANEL_C = emi((1.0, 0.82, 0.58), 16.0); PANEL_F = emi((0.82, 0.92, 1.0), 14.0); PANEL_B = emi((1.0, 0.95, 0.85), 14.0)
+PANEL_C = emi((1.0, 0.76, 0.46), 22.0); PANEL_F = emi((0.78, 0.9, 1.0), 19.0); PANEL_B = emi((1.0, 0.9, 0.74), 20.0)
 PANT = [emi((0.2, 0.55, 1.0), 6.0), emi((0.9, 0.9, 1.0), 5.0), emi((0.15, 0.75, 0.55), 5.0), emi((1.0, 0.55, 0.2), 4.5)]
 LAMP = emi((1.0, 0.78, 0.45), 90.0); ROJO = emi((1, 0.05, 0.03), 60.0); AZUL = emi((0.2, 0.5, 1.0), 40.0)
 LIBROS = [mat((random.random() * 0.8, random.random() * 0.5, random.random() * 0.5), 0.8) for _ in range(8)]
 ART = [emi((0.9, 0.35, 0.2), 1.6), emi((0.2, 0.5, 0.8), 1.6), emi((0.85, 0.75, 0.3), 1.4), emi((0.3, 0.7, 0.55), 1.4)]
-APAG = mat((0.012, 0.013, 0.018), 0.8); PERSIANA = mat((0.82, 0.74, 0.6), 0.9, emi=1.4); LAM_V = mat((0.8, 0.84, 0.88), 0.3, metal=0.9)
-vid = vidrio(); vid_int = vidrio((0.8, 0.9, 1.0), 0.1)
+APAG = mat((0.012, 0.013, 0.018), 0.8); PERSIANA = mat((0.62, 0.5, 0.36), 0.85, emi=0.6); LAM_V = mat((0.8, 0.84, 0.88), 0.3, metal=0.9)
+vid = vidrio(); vid_int = vidrio((0.9, 0.95, 1.0), 0.05)
 
 # ---------------- mobiliario ----------------
 def escritorio(x, y, z, rz=0.0, w=1.8, d=0.8, pant=True, m_top=None, silla=True):
@@ -127,11 +127,13 @@ def sillon(x, y, z, rz=0.0, m=None):
     caja(m, (x, y, z + 0.46), (0.5, 0.5, 0.07), rz); caja(m, (x, y - 0.24, z + 0.78), (0.48, 0.07, 0.56), rz)
     add(metal_c, "cyl", (x, y, z + 0.24), (0.03, 0.03, 0.4)); caja(metal_c, (x, y, z + 0.05), (0.55, 0.05, 0.04)); caja(metal_c, (x, y, z + 0.05), (0.05, 0.55, 0.04))
 
+HOJAS = [mat((0.07, 0.30, 0.09), 0.55), mat((0.12, 0.38, 0.10), 0.55), mat((0.04, 0.20, 0.07), 0.6)]
 def planta(x, y, z, h=1.4):
-    add(maceta, "cyl", (x, y, z + 0.25), (0.26, 0.2, 0.5))
-    for i in range(9):
-        a = i * 0.7; r = 0.1 + (i % 3) * 0.06
-        add(verde, "ico", (x + math.cos(a) * r, y + math.sin(a) * r, z + 0.7 + i * (h - 0.7) / 9), (0.3, 0.3, 0.2))
+    add(maceta, "cyl", (x, y, z + 0.25), (0.26, 0.2, 0.5)); add(madera_osc, "cyl", (x, y, z + 0.5 + (h - 0.5) / 2), (0.025, 0.025, h - 0.5))
+    for i in range(7):   # hojas largas y finas que salen del tallo (no una mancha)
+        a = i * 2.4; zz = z + 0.65 + (h - 0.65) * (i / 6.0) ** 0.8; r = 0.16 + 0.05 * (i % 3)
+        add(HOJAS[i % 3], "box", (x + math.cos(a) * r, y + math.sin(a) * r, zz), (0.34, 0.07, 0.015 + 0.02 * (i % 2)), a)
+        add(HOJAS[(i + 1) % 3], "ico", (x + math.cos(a) * r * 1.6, y + math.sin(a) * r * 1.6, zz - 0.05), (0.09, 0.09, 0.05))
 
 def sofa(x, y, z, w=2.2, rz=0.0, m=None):
     m = m or cuero; ca, sa = math.cos(rz), math.sin(rz)
@@ -260,8 +262,9 @@ def cuarto_generico(n, b, detalle=True):
     caja(yeso if est != "apagado" else APAG, (x, YB - 0.12, zp(n) + PISO_H / 2), (BAY - 0.12, 0.1, PISO_H - 0.45))
     caja(alfombra if est != "apagado" else APAG, (x, DIST + ROOM_D / 2, zp(n) + 0.2), (BAY - 0.12, ROOM_D, 0.05))
     if est == "persiana":
-        caja(PERSIANA, (x, YF + 0.35, zp(n) + PISO_H / 2 - 0.1), (BAY - 0.16, 0.04, PISO_H - 0.55)); 
-        if random.random() < 0.5: caja(emi((1.0, 0.8, 0.55), 10.0), (x, DIST + 5, zp(n) + PISO_H - 0.4), (1.2, 0.6, 0.04))
+        base = zp(n) + 0.55; alto = random.uniform(0.55, 1.0) * (PISO_H - 0.9)     # cortina a medio bajar
+        for k in range(int(alto / 0.14)): caja(PERSIANA, (x, YF + 0.35, base + (PISO_H - 0.9) - k * 0.14), (BAY - 0.2, 0.03, 0.09))
+        caja(alfombra, (x, DIST + ROOM_D / 2, zp(n) + 0.2), (BAY - 0.12, ROOM_D, 0.05)); caja(PANEL_C, (x, DIST + 3.0, zp(n) + PISO_H - 0.32), (1.0, 0.5, 0.04))
         return
     if col:
         for fy in (2.2, 5.5, 8.8): caja(col, (x, DIST + fy, zp(n) + PISO_H - 0.32), (1.2, 0.5, 0.04))
@@ -287,7 +290,7 @@ def torre():
     for b in range(NBAY + 1):
         borde = b in (0, NBAY); centro = b == NBAY // 2
         caja(metal, (bx(b), YF - 0.5, H / 2), (0.5 if borde else 0.22, 1.0, H))
-        if borde or centro:
+        if borde:
             caja(LED_C, (bx(b), YF - 1.05, H / 2), (0.1, 0.08, H)); caja(LED_C, (bx(b) + (0.38 if not borde else (0.3 if b == 0 else -0.3)), YF - 0.9, H / 2), (0.05, 0.06, H))
     # bandas LED horizontales (cada 13 pisos) y zócalo de la corona
     for n in (13, 26, 39):
@@ -303,7 +306,7 @@ def torre():
         px = sx * (TW / 2 + 0.2); caja(metal, (px, YF + 1.2, H + 5.0), (1.4, 2.4, 10.0)); caja(LED_F, (px - sx * 0.72, YF + 0.0, H + 5.0), (0.08, 0.08, 10.0))
         add(emi((0.3, 0.55, 1.0), 2.2), "cone", (px, YF + 1.2, H + 10.0 + 38), (0.5, 3.5, 76.0))
     # antena central
-    add(metal, "cyl", (0, DIST + 18, H + 14), (0.4, 0.4, 28)); add(ROJO, "ico", (0, DIST + 18, H + 28.4), (0.5, 0.5, 0.5))
+    add(metal, "cyl", (-24.0, DIST + 34, H + 14), (0.3, 0.3, 28)); add(ROJO, "ico", (-24.0, DIST + 34, H + 28.4), (0.5, 0.5, 0.5))
 
 def letrero():
     zc = zp(50) + 1.2
@@ -390,13 +393,16 @@ def ciudad_mat(c1, haze=0.0):
     geo = nt.nodes.new("ShaderNodeNewGeometry"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.30, 0.30, 0.256)
     fl = nt.nodes.new("ShaderNodeVectorMath"); fl.operation = "FLOOR"; wn = nt.nodes.new("ShaderNodeTexWhiteNoise"); wn.noise_dimensions = "3D"
     fr = nt.nodes.new("ShaderNodeVectorMath"); fr.operation = "FRACTION"; sp = nt.nodes.new("ShaderNodeSeparateXYZ")
-    cr = nt.nodes.new("ShaderNodeMapRange"); cr.inputs["From Min"].default_value = 0.78; cr.inputs["From Max"].default_value = 0.80
-    zm = nt.nodes.new("ShaderNodeMapRange"); zm.inputs["From Min"].default_value = 0.2; zm.inputs["From Max"].default_value = 0.24
-    xm = nt.nodes.new("ShaderNodeMapRange"); xm.inputs["From Min"].default_value = 0.1; xm.inputs["From Max"].default_value = 0.14
-    mk = nt.nodes.new("ShaderNodeMath"); mk.operation = "MULTIPLY"; mk2 = nt.nodes.new("ShaderNodeMath"); mk2.operation = "MULTIPLY"; mk3 = nt.nodes.new("ShaderNodeMath"); mk3.operation = "MULTIPLY"; mk3.inputs[1].default_value = 2.5
+    cr = nt.nodes.new("ShaderNodeMapRange"); cr.inputs["From Min"].default_value = 0.72; cr.inputs["From Max"].default_value = 0.74
+    def _ven(nombre, ancho):      # 1 dentro de la ventana (centrada en la celda), 0 en el parante
+        a = nt.nodes.new("ShaderNodeMath"); a.operation = "SUBTRACT"; a.inputs[1].default_value = 0.5
+        b = nt.nodes.new("ShaderNodeMath"); b.operation = "ABSOLUTE"; c = nt.nodes.new("ShaderNodeMath"); c.operation = "LESS_THAN"; c.inputs[1].default_value = ancho
+        nt.links.new(a.outputs[0], b.inputs[0]); nt.links.new(b.outputs[0], c.inputs[0]); return a, c
+    za, zm = _ven("z", 0.22); xa, xm = _ven("x", 0.30)
+    mk = nt.nodes.new("ShaderNodeMath"); mk.operation = "MULTIPLY"; mk2 = nt.nodes.new("ShaderNodeMath"); mk2.operation = "MULTIPLY"; mk3 = nt.nodes.new("ShaderNodeMath"); mk3.operation = "MULTIPLY"; mk3.inputs[1].default_value = 1.1
     nt.links.new(geo.outputs["Position"], mp.inputs["Vector"]); nt.links.new(mp.outputs[0], fl.inputs[0]); nt.links.new(fl.outputs[0], wn.inputs["Vector"])
     nt.links.new(mp.outputs[0], fr.inputs[0]); nt.links.new(fr.outputs[0], sp.inputs[0]); nt.links.new(wn.outputs["Value"], cr.inputs["Value"])
-    nt.links.new(sp.outputs["Z"], zm.inputs["Value"]); nt.links.new(sp.outputs["X"], xm.inputs["Value"])
+    nt.links.new(sp.outputs["Z"], za.inputs[0]); nt.links.new(sp.outputs["X"], xa.inputs[0])
     nt.links.new(cr.outputs[0], mk.inputs[0]); nt.links.new(zm.outputs[0], mk.inputs[1]); nt.links.new(mk.outputs[0], mk2.inputs[0]); nt.links.new(xm.outputs[0], mk2.inputs[1])
     nt.links.new(mk2.outputs[0], mk3.inputs[0]); nt.links.new(mk3.outputs[0], em.inputs["Strength"]); em.inputs["Color"].default_value = (*c1, 1)
     ad = nt.nodes.new("ShaderNodeAddShader"); bg.inputs["Color"].default_value = (0.03, 0.04, 0.06, 1)
@@ -436,11 +442,16 @@ def entorno():
         edificio(x, y, random.uniform(60, 280), random.uniform(28, 70), random.uniform(28, 70))
 
 def mundo():
+    # cielo propio (igual en cualquier versión de Blender): crepúsculo, horizonte cálido -> cénit azul noche
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputWorld"); bg = nt.nodes.new("ShaderNodeBackground"); sky = nt.nodes.new("ShaderNodeTexSky")
-    sky.sky_type = "NISHITA"; sky.sun_elevation = math.radians(-1.8); sky.sun_rotation = math.radians(200); sky.air_density = 1.6; sky.dust_density = 2.0; sky.sun_disc = False
-    bg.inputs["Strength"].default_value = 3.5
-    nt.links.new(sky.outputs[0], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs["Surface"])
+    out = nt.nodes.new("ShaderNodeOutputWorld"); bg = nt.nodes.new("ShaderNodeBackground"); tc = nt.nodes.new("ShaderNodeNewGeometry")
+    sp = nt.nodes.new("ShaderNodeSeparateXYZ"); rp = nt.nodes.new("ShaderNodeValToRGB"); mr = nt.nodes.new("ShaderNodeMapRange")
+    nt.links.new(tc.outputs["Incoming"], sp.inputs[0]); mr.inputs["From Min"].default_value = 0.02; mr.inputs["From Max"].default_value = -0.55
+    nt.links.new(sp.outputs["Z"], mr.inputs["Value"]); nt.links.new(mr.outputs[0], rp.inputs[0])
+    e = rp.color_ramp.elements; e[0].position = 0.0; e[0].color = (0.62, 0.30, 0.20, 1); e[1].position = 1.0; e[1].color = (0.03, 0.06, 0.17, 1)
+    m = rp.color_ramp.elements.new(0.22); m.color = (0.20, 0.14, 0.30, 1)
+    bg.inputs["Strength"].default_value = 1.1
+    nt.links.new(rp.outputs[0], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs["Surface"])
     sun = bpy.data.lights.new("luna", "SUN"); sun.energy = 0.25; sun.color = (0.6, 0.72, 1.0); so = bpy.data.objects.new("luna", sun); so.rotation_euler = (math.radians(55), 0, math.radians(25)); sc.collection.objects.link(so)
 
 # ---------------- armado ----------------
@@ -465,7 +476,9 @@ cam.sensor_fit = "HORIZONTAL"; cam.sensor_width = 36.0; cam.lens = 18.0 / math.t
 sc.render.resolution_x = RW or cw; sc.render.resolution_y = RH or ch; sc.render.resolution_percentage = 100
 sc.render.engine = "CYCLES"; sc.cycles.samples = MUESTRAS; sc.cycles.use_denoising = True; sc.cycles.device = "CPU"
 sc.cycles.max_bounces = 6; sc.cycles.transparent_max_bounces = 20; sc.cycles.glossy_bounces = 4; sc.cycles.sample_clamp_indirect = 8.0
-sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"
+sc.view_settings.view_transform = "AgX"; 
+try: sc.view_settings.look = "AgX - Punchy"
+except TypeError: sc.view_settings.look = "Punchy"
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"; sc.render.filepath = SALIDA
 bpy.ops.render.render(write_still=True)
 json.dump(cal, open(os.path.join(os.path.dirname(os.path.abspath(SALIDA)) or ".", "calibracion_helix.json"), "w"), indent=1)
