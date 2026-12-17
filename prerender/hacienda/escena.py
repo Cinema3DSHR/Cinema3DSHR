@@ -146,6 +146,12 @@ ESTILOS = {
     "amanecer": {"sol": (1.6, (0.72, 0.8, 1.0), 70, 120), "cielo": ((0.16, 0.19, 0.25), 0.8), "niebla": 0.014, "niebla_col": (0.8, 0.85, 0.92),
                  "sucio": 1.0, "exp": 0.7, "baliza": 0.0,
                  "luces": {"farol": (0.3, 0.3, (1.0, 0.65, 0.35))}},
+    # 5. NOCTURNO (pedido del dueño 17/12/2026): noche con luna fuerte y cielo azulado (lados claros y oscuros bien marcados, se ve para jugar),
+    # algunas lámparas cálidas prendidas, balizas rojas apenas como acento, fogatas y faroles del patio y de la mina. Sin niebla (el horneado la ve igual en todas las caras).
+    "nocturno": {"sol": (2.6, (0.55, 0.68, 1.0), 48, 215), "cielo": ((0.035, 0.05, 0.1), 1.0), "niebla": 0.0, "niebla_col": (0.6, 0.7, 1.0),
+                 "sucio": 0.8, "exp": 1.2, "baliza": 3.0,
+                 "luces": {"lampara": (0.5, 1.0, (1.0, 0.78, 0.5)), "emergencia": (1.0, 0.35, (1.0, 0.08, 0.04)), "vela": (0.7, 1.0, (1.0, 0.6, 0.25)),
+                           "fuego": (1.0, 1.7, (1.0, 0.5, 0.15)), "farol": (0.8, 0.45, (1.0, 0.7, 0.38))}},
 }
 ESTILO = os.environ.get("ESTILO", "dia")
 E = ESTILOS[ESTILO]
@@ -182,7 +188,7 @@ def mat(name):
     bs.inputs["Roughness"].default_value = min(rough, 1.0) if tex is None else 0.6
     bs.inputs["Metallic"].default_value = metal
     if name in ("lampara", "led", "farol", "brasas", "llama", "vela", "baliza"):
-        em = {"lampara": 0.6 if ESTILO == "dia" else 0.0, "led": 2.0, "farol": 6.0 if ESTILO in ("dia", "fuego", "luna") else 1.0,
+        em = {"lampara": 0.6 if ESTILO == "dia" else 0.0, "led": 2.0, "farol": 6.0 if ESTILO in ("dia", "fuego", "luna", "nocturno") else 1.0,
               "brasas": 0.0 if ESTILO in ("dia", "amanecer") else 4.0, "llama": 12.0, "vela": 0.0 if ESTILO in ("dia", "amanecer", "roja") else 1.5,
               "baliza": E.get("baliza", 0.0)}[name]
         col_e = {"vela": (1.0, 0.7, 0.35), "baliza": (1.0, 0.05, 0.02)}.get(name, tint)

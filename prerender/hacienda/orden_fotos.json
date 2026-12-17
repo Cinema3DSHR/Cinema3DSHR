@@ -1,26 +1,12 @@
 {
- "tag": "hacienda-estilos-v2",
+ "tag": "hacienda-nocturno-prev1",
  "muestras": 128,
  "inclinacion": 60,
  "cuad_x": 12,
  "cuad_z": 10,
- "estilos": [
-  "luna",
-  "roja",
-  "fuego",
-  "amanecer"
- ],
- "fotos": [
-  "general",
-  "1,1",
-  "2,2",
-  "4,2",
-  "5,2",
-  "2,3",
-  "3,3"
- ],
- "orto_n": 4,
- "orto_ppm": 40,
+ "estilos": ["nocturno"],
+ "fotos": ["general", "1,5", "2,3", "4,5", "6,5", "5,1", "4,2", "1,2"],
+ "orto_n": 0,
  "luz_ppm": 8,
- "nota": "v2: mina más oscura, luna con luna fuerte, fuego sin luna y con más humo, amanecer con niebla en caja y sol más alto"
+ "nota": "Hacienda v3 (galpon + patio relleno), estilo NOCTURNO: luna fuerte + lamparas calidas + fogatas. Previa antes de hornear."
 }
