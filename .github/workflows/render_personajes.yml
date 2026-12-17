@@ -1,0 +1,45 @@
+name: Vistas de personajes (Aiden y Kate) desde el BLEND publicado
+
+# Prueba del dueño (sesión Black Veil): fotos de Aiden y Kate (completo, frente, espalda, costado, cara, partes).
+# Sólo descarga la Release del BLEND y renderiza; no publica nada ni toca producciones.
+on:
+  workflow_dispatch:
+    inputs:
+      tag: {description: "Release del BLEND", required: false, default: "blend-p021_a_la_deriva_cap3-v001"}
+      archivo: {description: "Nombre del .blend", required: false, default: "p021_a_la_deriva_cap3_v001.blend"}
+permissions:
+  contents: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  vistas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        quien: [aiden, kate]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: bpy
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 >/dev/null
+          pip install -q -r requirements-produccion.txt zstandard
+      - name: Descargar y descomprimir el BLEND
+        run: |
+          gh release download "${{ inputs.tag }}" -p "${{ inputs.archivo }}" -D b
+          python - <<'PY'
+          import zstandard, shutil, sys
+          p = "b/${{ inputs.archivo }}"
+          h = open(p, "rb").read(4)
+          if h == b"\x28\xb5\x2f\xfd":
+              with open(p, "rb") as f, open("b/e.blend", "wb") as o: zstandard.ZstdDecompressor().copy_stream(f, o)
+          else: shutil.copy(p, "b/e.blend")
+          PY
+      - name: Renderizar vistas
+        run: python pruebas/personajes_kate_aiden/vistas.py b/e.blend salida ${{ matrix.quien }} 2>&1 | tail -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "vistas-${{ matrix.quien }}", path: salida, retention-days: 7}
