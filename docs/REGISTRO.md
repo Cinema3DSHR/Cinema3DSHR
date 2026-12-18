@@ -978,3 +978,14 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - **Regla del dueño (18/12):** antes de lanzar un horneado hay que preguntarle si una opción lo hace más lento (rebotes,
   muestras, densidad). No se agrega tiempo por «más luz». Para el próximo mapa: 4 rebotes como C90 y compensar la
   oscuridad con más luz (cielo/relleno), que salga como con 8; si con 8 sale lindo y él lo aprueba, se mantiene.
+
+## 18/12/2026 · Edificio 01 · planta MODELO 0 vidriada, de noche (BLACK VEIL)
+- Pedido del dueño: habitaciones con vidrio grande de piso a techo, muchos objetos a tamaño real que sirven de obstáculo,
+  noche con las oficinas apagadas pero un velador/lamparita encendido por habitación («que se vea un poco»), pasillo
+  de atrás liviano y claro con carteles; ascensor del tamaño justo (lo que sobra agranda la habitación de al lado);
+  8 rebotes; 70 px/m. Es la primera de 6 plantas modelo (después se mezclan habitaciones para los pisos de arriba).
+- `piso.py`: modo NOCHE (si el JSON trae `"noche": true`): cielo nocturno con resplandor de ciudad, luna, calle con brillo
+  naranja, sin las luces de cabecera; piezas `luces` emisivas (tubos del pasillo, salidas, pantallas de los veladores, no
+  se hornean) y `lamparas` = luces puntuales cálidas. Exposición 3,6 adentro y 2,0 en la fachada. Archivos con
+  `prefijo` (`e01m0_<zona>`). Calibrado con fotos de control locales de 640×360 (no son entregables).
+- `hornear_pisos_e01.yml`: acepta pisos con nombre («m0»). Pedido: 20 trabajos (s2 en 3 pedazos porque mide 12,35 m).

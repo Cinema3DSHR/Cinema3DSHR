@@ -17,7 +17,7 @@ MAXN = int(os.environ.get("MAX_ATLAS", "4096"))
 AQUI = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(AQUI, "..", "torres_render", "texturas")
 os.makedirs(OUT, exist_ok=True)
 D = json.load(open(ENTRADA))
-PISO = int(D["piso"]); ALTO = float(D["alto"]); PROF = float(D["prof"]); CORR = float(D["corr"]); ANCHO = float(D["ancho_total"])
+PISO = int(D["piso"]); PREF = D.get("prefijo", f"e01p{PISO}"); NOCHE = bool(D.get("noche", False)); ALTO = float(D["alto"]); PROF = float(D["prof"]); CORR = float(D["corr"]); ANCHO = float(D["ancho_total"])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
@@ -101,6 +101,21 @@ def objeto(nombre, datos, mat):
 
 casco = objeto("casco", D["casco"], material("m_casco", True))
 detalle = objeto("detalle", D["detalle"], material("m_detalle", False))
+# piezas que DAN luz (tubos del pasillo, carteles de salida): emiten con su color; no se hornean (en el juego quedan encendidas)
+if D.get("luces") and len(D["luces"]["c"]) > 0:
+    ml = bpy.data.materials.new("m_luz"); ml.use_nodes = True; t = ml.node_tree; t.nodes.clear()
+    o_ = t.nodes.new("ShaderNodeOutputMaterial"); em = t.nodes.new("ShaderNodeEmission"); vc = t.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "col"
+    em.inputs["Strength"].default_value = float(os.environ.get("LUZ", "3")); t.links.new(vc.outputs["Color"], em.inputs["Color"]); t.links.new(em.outputs[0], o_.inputs["Surface"])
+    # la pantalla brilla pero no tapa la luz de su lamparita (los rayos de sombra la atraviesan)
+    tr = t.nodes.new("ShaderNodeBsdfTransparent"); lp_ = t.nodes.new("ShaderNodeLightPath"); mx_ = t.nodes.new("ShaderNodeMixShader")
+    t.links.new(lp_.outputs["Is Shadow Ray"], mx_.inputs[0]); t.links.new(em.outputs[0], mx_.inputs[1]); t.links.new(tr.outputs[0], mx_.inputs[2])
+    t.links.new(mx_.outputs[0], o_.inputs["Surface"])
+    objeto("luces", D["luces"], ml)
+# veladores y lamparitas encendidas (pedido del dueño: «una luz chica para que se vea un poco la habitación»)
+for i, l in enumerate(D.get("lamparas", [])):
+    pl = bpy.data.lights.new(f"velador{i}", "POINT"); pl.energy = float(os.environ.get("VELADOR", "18")) * float(l[3])
+    pl.color = (1.0, 0.7, 0.42); pl.shadow_soft_size = 0.08
+    po = bpy.data.objects.new(pl.name, pl); sc.collection.objects.link(po); po.location = gb(l[0], l[1], l[2])
 
 # losa de arriba (el piso de encima) y la de abajo por fuera, para que no entre cielo por donde no hay
 def bloque(nombre, c, s):
@@ -112,7 +127,7 @@ def bloque(nombre, c, s):
 fondo = PROF + CORR + 0.4
 bloque("losa_sup", (ANCHO / 2, fondo / 2 - 0.2, ALTO + 0.15), (ANCHO + 0.6, fondo + 0.6, 0.3))
 # entorno: calle y el otro edificio (rebote de luz), fuera del piso
-bloque("calle", (ANCHO / 2, -60.0, -PISO * ALTO - 0.5), (300, 110, 0.2))
+calle_o = bloque("calle", (ANCHO / 2, -60.0, -PISO * ALTO - 0.5), (300, 110, 0.2))
 bloque("enfrente", (ANCHO / 2, -100.0, -PISO * ALTO + 4.0), (200, 2, 9.0))   # bajo: rebota luz sin tapar el sol
 
 # ------------------------------------------------------------------ luz: tarde de sol + cielo (igual que la prueba P1)
@@ -141,6 +156,21 @@ for z in D["zonas"]:
         al.energy = float(os.environ.get("TUBO", "90")); al.color = (0.9, 0.93, 1.0)
         ao = bpy.data.objects.new("tubo", al); sc.collection.objects.link(ao)
         ao.location = ((z["x0"] + z["x1"]) / 2, PROF - 1.0, ALTO - 0.4); ao.rotation_euler = (0, 0, 0)
+if NOCHE:
+    # NOCHE (pedido del dueño, 18/12/2026): oficinas apagadas; entra poca luz: cielo nocturno con el resplandor naranja de la
+    # ciudad abajo, la luna de frente y alto, y la calle iluminada que rebota en los techos. El pasillo tiene sus tubos encendidos.
+    rp.color_ramp.elements[0].color = (0.25, 0.14, 0.07, 1); rp.color_ramp.elements[1].color = (0.03, 0.05, 0.11, 1)
+    mr.inputs["From Min"].default_value = 0.12; mr.inputs["From Max"].default_value = -0.35
+    bg.inputs["Strength"].default_value = float(os.environ.get("CIELO", "0.35"))
+    sol.energy = float(os.environ.get("LUNA", "0.6")); sol.color = (0.72, 0.8, 1.0); sol.angle = math.radians(0.6)
+    so.rotation_euler = (Vector((0.0, 0.0, 0.0)) - Vector((0.3, -1.0, 0.75))).to_track_quat("-Z", "Y").to_euler()
+    for ob in list(sc.objects):
+        if ob.type == "LIGHT" and ob.name.startswith(("cabecera", "tubo")): bpy.data.objects.remove(ob)
+    mc = calle_o.data.materials[0]; tc = mc.node_tree; ec = tc.nodes.new("ShaderNodeEmission")
+    ec.inputs["Color"].default_value = (1.0, 0.5, 0.2, 1); ec.inputs["Strength"].default_value = float(os.environ.get("CALLE", "0.15"))
+    ad = tc.nodes.new("ShaderNodeAddShader"); outn = [n for n in tc.nodes if n.type == "OUTPUT_MATERIAL"][0]
+    bsdf = outn.inputs["Surface"].links[0].from_node
+    tc.links.new(bsdf.outputs[0], ad.inputs[0]); tc.links.new(ec.outputs[0], ad.inputs[1]); tc.links.new(ad.outputs[0], outn.inputs["Surface"])
 sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS
 cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = 8; cy.diffuse_bounces = 8; cy.glossy_bounces = 3
 cy.sample_clamp_indirect = 8; cy.seed = 1234
@@ -149,7 +179,7 @@ sc.view_settings.view_transform = "AgX" if "AgX" in vt else "Filmic"
 for lk in ("AgX - Medium High Contrast", "Medium High Contrast"):
     try: sc.view_settings.look = lk; break
     except Exception: pass
-sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "1.6"))
+sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "3.6" if NOCHE else "1.6"))
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
 
 if ZONA == "foto":   # render de control local (no es el entregable)
@@ -215,7 +245,12 @@ if cortes2:
         bmesh.ops.bisect_plane(bm, geom=g, plane_co=(x, 0, 0), plane_no=(1, 0, 0))
     bm.to_mesh(casco.data); bm.free()
 
+EXP_BASE = sc.view_settings.exposure
 def hornear(zona):
+    # de noche la fachada recibe mucho más cielo que el interior: va con menos exposición para que se lea como noche
+    # (y el interior con más, para que se vea poco pero se vea)
+    if NOCHE:
+        sc.view_settings.exposure = float(os.environ.get("EXPOSICION_FACHADA", "2.0")) if zona.startswith("fachada") else EXP_BASE
     # duplicar las caras de la zona (casco + detalle) en un objeto aparte; el resto de la escena sigue haciendo sombra
     partes = []
     respaldo = {}
@@ -277,7 +312,7 @@ def hornear(zona):
         sc.cycles.samples = m0; b.use_pass_direct = True; b.use_pass_indirect = True
         guias = (al, no)
     for t, nd in nodos: t.nodes.remove(nd)
-    ruta = os.path.join(OUT, f"e01p{PISO}_{zona}.png"); guardar(im, ruta, guias)
+    ruta = os.path.join(OUT, f"{PREF}_{zona}.png"); guardar(im, ruta, guias)
     data = {"v": [], "uv": [], "n": 0}
     me.calc_loop_triangles()
     for tri in me.loop_triangles:
@@ -286,7 +321,7 @@ def hornear(zona):
             data["v"].extend(to_godot(co)); u = uva[li].uv; data["uv"].extend((round(u.x, 5), round(1.0 - u.y, 5)))
         data["n"] += 1
     json.dump({"piso": PISO, "zona": zona, "atlas": n, "px_m": round(n * dens, 1), "area_m2": round(Ar, 1), "muestras": MUESTRAS, "malla": data},
-              open(os.path.join(OUT, f"e01p{PISO}_{zona}.json"), "w"), separators=(",", ":"))
+              open(os.path.join(OUT, f"{PREF}_{zona}.json"), "w"), separators=(",", ":"))
     bpy.data.objects.remove(jo)
     for src, m0 in respaldo.items():                   # devolver la zona al original para la siguiente
         old = src.data; src.data = m0; bpy.data.meshes.remove(old)
