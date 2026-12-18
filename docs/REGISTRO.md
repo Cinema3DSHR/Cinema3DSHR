@@ -992,3 +992,14 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - **Regla del dueño (18/12/2026): usar SIEMPRE las 60 máquinas.** Repartir cada pedido para que haya ≥ 60 trabajos (pedazos más chicos si
   es un solo piso, p. ej. habitaciones en 6–8 franjas, o varios pisos juntos). La corrida de la planta modelo 0 salió con 20 trabajos
   (error: se copió el reparto de cuando eran 8 pisos).
+
+## 18/12/2026 · BLACK VEIL · Duelo de francotiradores: horneado del puesto defensivo (`hornear_duelo.yml`)
+- Pedido del dueño: texturas reales en todo lo que se ve adelante (piedras, tierra, pasto), la misma densidad en todo (70 px/m),
+  sol de frente con sombra de verdad para esconderse, 8 rebotes, un solo puesto horneado que el juego usa para los dos.
+- `pruebas/duelo/puesto.py` (Blender 4.2, Cycles CPU): el puesto que exporta el juego (`puesto7.json.gz`, semilla 7) + el suelo de su
+  meseta (52 × 31 m; tierra adentro de la zona permitida, pasto afuera). Texturas Poly Haven CC0 a escala real (`texturas.py` las baja
+  y el flujo las cachea; no se suben al repositorio): arpillera (sacos, HESCO, lona), tablas gastadas, metal pintado oxidado, chapa,
+  hormigón, roca, barro con piedras, tierra seca y pasto. Árboles simples sólo para la sombra moteada (no se hornean).
+- 60 teselas (10 × 6 sobre el suelo) = 60 máquinas; 256 muestras, OpenImageDenoise con guías; `empaquetar.py` junta las teselas en
+  páginas de 4096 (en el juego: 1 malla por página y por puesto).
+- Probado local con 4 teselas a 16 muestras (sólo control de la cadena, no es entregable): 70–75 px/m logrados, el juego las carga.

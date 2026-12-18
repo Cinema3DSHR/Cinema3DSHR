@@ -1,0 +1,58 @@
+"""DUELO · junta las teselas horneadas (duelo_t<i>_<j>.png + .json, una por máquina) en POCAS páginas de textura
+(4096 × 4096): en el juego cada puesto se dibuja con 1 malla por página (pocos dibujos en el Mali-G57) y los dos puestos
+comparten las mismas mallas y texturas. Las UV de cada tesela se corren a su lugar en la página.
+Uso: python3 empaquetar.py <carpeta_teselas> <salida> [lado_pagina]"""
+import json, os, sys, glob
+from PIL import Image
+
+SRC, DST = sys.argv[1], sys.argv[2]
+LADO = int(sys.argv[3]) if len(sys.argv) > 3 else 4096
+PAD = 8                                       # borde repetido alrededor de cada tesela (los mipmaps no mezclan vecinas)
+os.makedirs(DST, exist_ok=True)
+teselas = []
+for js in sorted(glob.glob(os.path.join(SRC, "duelo_t*.json"))):
+    d = json.load(open(js)); png = js[:-5] + ".png"
+    if not os.path.exists(png): print("aviso: falta", png); continue
+    teselas.append((d, Image.open(png).convert("RGB")))
+teselas.sort(key=lambda t: -t[1].size[1])
+paginas = []                                   # cada una: {"img", "x", "y", "fila", "v", "uv", "teselas"}
+def nueva():
+    p = {"img": Image.new("RGB", (LADO, LADO), (0, 0, 0)), "x": 0, "y": 0, "fila": 0, "v": [], "uv": [], "teselas": []}
+    paginas.append(p); return p
+def lugar(w, h):
+    for p in paginas:
+        if p["x"] + w > LADO:
+            p["x"] = 0; p["y"] += p["fila"]; p["fila"] = 0
+        if p["y"] + h <= LADO and p["x"] + w <= LADO:
+            return p
+    return nueva()
+semilla = None
+for d, im in teselas:
+    n = im.size[0]; w = n + PAD * 2
+    if w > LADO: raise SystemExit("tesela más grande que la página: " + d["tesela"])
+    p = lugar(w, w)
+    if p["x"] + w > LADO: p["x"] = 0; p["y"] += p["fila"]; p["fila"] = 0
+    x0, y0 = p["x"] + PAD, p["y"] + PAD
+    # borde: se estira el filo de la tesela PAD píxeles para afuera
+    big = im.resize((n + PAD * 2, n + PAD * 2), Image.NEAREST)
+    p["img"].paste(big, (p["x"], p["y"])); p["img"].paste(im, (x0, y0))
+    m = d["malla"]; uv = m["uv"]
+    p["v"].extend(m["v"])
+    for k in range(0, len(uv), 2):
+        p["uv"].extend((round((x0 + uv[k] * n) / LADO, 6), round((y0 + uv[k + 1] * n) / LADO, 6)))
+    p["teselas"].append(d["tesela"]); semilla = d.get("semilla", semilla)
+    p["x"] += w; p["fila"] = max(p["fila"], w)
+info = {"semilla": semilla, "lado": LADO, "paginas": []}
+for k, p in enumerate(paginas):
+    alto = p["y"] + p["fila"]                  # la última página puede quedar más baja: se recorta a potencia de 2
+    h = LADO
+    while h // 2 >= alto: h //= 2
+    img = p["img"].crop((0, 0, LADO, h))
+    if h != LADO:
+        p["uv"] = [u if i % 2 == 0 else round(u * LADO / h, 6) for i, u in enumerate(p["uv"])]
+    img.save(os.path.join(DST, f"duelo_pag{k}.webp"), "WEBP", quality=90, method=6)
+    json.dump({"semilla": semilla, "pagina": k, "teselas": p["teselas"], "malla": {"v": p["v"], "uv": p["uv"]}},
+              open(os.path.join(DST, f"duelo_pag{k}.json"), "w"), separators=(",", ":"))
+    info["paginas"].append({"pagina": k, "alto": h, "teselas": len(p["teselas"]), "triangulos": len(p["v"]) // 9})
+    print("página", k, LADO, "×", h, len(p["teselas"]), "teselas", len(p["v"]) // 9, "triángulos")
+json.dump(info, open(os.path.join(DST, "duelo_horneado.json"), "w"), indent=1)
