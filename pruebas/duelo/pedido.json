@@ -1,2 +1,2 @@
 {"entrada": "puesto7.json.gz", "nx": 10, "nz": 6, "muestras": 256, "px_por_m": 70,
- "nota": "Duelo de francotiradores (BLACK VEIL), pedido del dueño 18/12/2026: texturas reales (Poly Haven CC0), sol de frente, 8 rebotes, 70 px/m en todo, 60 teselas = 60 máquinas; un puesto que se replica en los dos."}
+ "nota": "Duelo (BLACK VEIL) ronda 2, pedido del dueño 18/12/2026: densidad POR CARA (70 px/m lo que mira al tirador, 45 costados, 25 techos, fondo, redes e interior), páginas por zona (frente/fondo × izq./der.) y árboles de atrás 30 % más chicos. Texturas reales (Poly Haven CC0), sol de frente, 8 rebotes, 60 teselas = 60 máquinas."}

@@ -1005,3 +1005,13 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - Probado local con 4 teselas a 16 muestras (sólo control de la cadena, no es entregable): 70–75 px/m logrados, el juego las carga.
 - Corrida 50402548211: 60/60 teselas OK (~1,5 min cada una) → 3 páginas de 4096 (WebP, 4 MB). Instaladas en Operación Nexus
   (`game/assets/duelo/horneado/`, commit 2ef6344).
+
+## 18/12/2026 · BLACK VEIL · Duelo, ronda 2 del horneado: densidad por cara y páginas por zona
+- Pedido del dueño (fotos del teléfono): techos, fachada de atrás, redes e interior oscuro a 25 px/m; lo que ve el tirador a
+  50–70; menos triángulos y llamadas de dibujo.
+- `puesto.py`: tres clases de densidad por cara (70 lo que mira hacia el otro puesto, 45 costados, 25 techos/fondo/redes/
+  interior/caras de abajo), caras largas cortadas cada 2,5 m (que una tarima de 24 m no ocupe todo el alto del atlas), islas
+  escaladas por clase antes de empaquetar. Prueba local t5_3: atlas 1728 → 1024 con 70 px/m en el frente.
+- `empaquetar.py`: páginas por ZONA (frente/fondo × izquierda/derecha) para que el juego descarte con la mira la parte del puesto
+  que queda detrás de la cámara; páginas recortadas a lo usado (múltiplos de 64).
+- `puesto7.json.gz` re-exportado: sólo cambian los árboles de atrás (30 % más bajos; sombras).

@@ -205,6 +205,56 @@ def tesela_de(c):               # c: centro de la cara en Blender → (i, j) de 
     return i, j
 pedidas = [f"t{i}_{j}" for i in range(NX) for j in range(NZ)] if TESELA == "todas" else [TESELA]
 
+# ------------------------------------------------------------------ densidad por cara (pedido del dueño 18/12/2026)
+D_FRENTE = PPM                                  ## caras que miran al enemigo (lo que se ve con la mira): 70
+D_MEDIA = float(os.environ.get("D_MEDIA", "45"))  ## piso, arriba de los sacos, costados, caras de atrás dentro del puesto
+D_BAJA = float(os.environ.get("D_BAJA", "25"))    ## techos, red, toldos, lo de abajo, la parte de atrás del puesto, el interior oscuro
+def densidad(mat, c, nb):
+    nx, ny, nz = nb.x, nb.z, -nb.y              # normal en ejes de Godot (z = hacia el enemigo)
+    gz = -c.y; gy = c.z
+    if mat in ("m_interior",): return D_BAJA
+    if ny < -0.5: return D_BAJA                 # caras de abajo (bajo techos, tablas, red)
+    if mat in ("m_red", "m_chapa", "m_lona") and ny > 0.35: return D_BAJA   # techos, red y carpa vistos de arriba
+    if nz < -0.4 and gz < -12.0: return D_BAJA  # la parte de atrás del puesto (HESCO, fondo): nadie la mira
+    if gy > 2.6 and ny > 0.5: return D_BAJA     # techo de la torre / lo alto
+    if nz > 0.4: return D_FRENTE                # de frente al enemigo
+    return D_MEDIA
+
+def escalar_islas(me, k_cara):
+    """Achica cada isla de UV según la densidad de sus caras (todas las caras de una isla tienen la misma: se separaron antes)."""
+    uva = me.uv_layers["atlas"].data
+    padre = list(range(len(me.polygons)))
+    def raiz(i):
+        while padre[i] != i: padre[i] = padre[padre[i]]; i = padre[i]
+        return i
+    arista = {}
+    for p in me.polygons:
+        for li in p.loop_indices:
+            l = me.loops[li]; e = l.edge_index
+            arista.setdefault(e, []).append((p.index, l.vertex_index, tuple(round(x, 6) for x in uva[li].uv)))
+    for e, lst in arista.items():
+        if len(lst) != 2: continue
+        (pa, va, ua), (pb, vb, ub) = lst
+        # dos caras comparten la isla si el vértice de arranque de cada lado tiene la misma UV en las dos
+        uv_a = {}; uv_b = {}
+        for p_, d_ in ((pa, uv_a), (pb, uv_b)):
+            for li in me.polygons[p_].loop_indices:
+                d_[me.loops[li].vertex_index] = tuple(round(x, 6) for x in uva[li].uv)
+        ed = me.edges[e].vertices
+        if all(uv_a.get(v) == uv_b.get(v) for v in ed):
+            ra, rb = raiz(pa), raiz(pb)
+            if ra != rb: padre[ra] = rb
+    islas = {}
+    for p in me.polygons: islas.setdefault(raiz(p.index), []).append(p.index)
+    print("islas", len(islas), "caras", len(me.polygons))
+    for r, caras in islas.items():
+        k = k_cara[caras[0]]
+        if abs(k - 1.0) < 1e-3: continue
+        lis = [li for c_ in caras for li in me.polygons[c_].loop_indices]
+        cx = sum(uva[li].uv.x for li in lis) / len(lis); cy = sum(uva[li].uv.y for li in lis) / len(lis)
+        for li in lis:
+            u = uva[li].uv; uva[li].uv = (cx + (u.x - cx) * k, cy + (u.y - cy) * k)
+
 def hornear(tes):
     ti, tj = [int(x) for x in tes[1:].split("_")]
     partes = []; respaldo = {}
@@ -225,17 +275,62 @@ def hornear(tes):
     bpy.ops.object.select_all(action="DESELECT")
     for o in partes: o.select_set(True)
     bpy.context.view_layer.objects.active = partes[0]; bpy.ops.object.join(); jo = bpy.context.view_layer.objects.active; me = jo.data
-    uv = me.uv_layers.new(name="atlas")
-    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); me.uv_layers.active = uv
+    # caras largas (tablas de 24 m, el borde de la tarima) se cortan cada CORTE m: si no, una sola isla ocupa todo el alto del atlas
+    # y el resto queda vacío (el atlas salía 2–4 veces más grande de lo necesario)
+    CORTE = float(os.environ.get("CORTE", "2.5"))
+    bm = bmesh.new(); bm.from_mesh(me)
+    mn = [min(v.co[k] for v in bm.verts) for k in range(3)]; mx = [max(v.co[k] for v in bm.verts) for k in range(3)]
+    for k in range(3):
+        nrm = [0.0, 0.0, 0.0]; nrm[k] = 1.0
+        x = math.floor(mn[k] / CORTE) * CORTE + CORTE
+        while x < mx[k]:
+            g = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            r = bmesh.ops.bisect_plane(bm, geom=g, plane_co=(x if k == 0 else 0, x if k == 1 else 0, x if k == 2 else 0), plane_no=nrm)
+            cortes = [e for e in r["geom_cut"] if isinstance(e, bmesh.types.BMEdge) and len(e.link_faces) == 2]
+            if cortes: bmesh.ops.split_edges(bm, edges=cortes)     # costura: cada pedazo es su propia isla de UV
+            x += CORTE
+    bm.to_mesh(me); bm.free()
+    uv = me.uv_layers.new(name="atlas"); me.uv_layers.active = uv
+    nombres = [s_.material.name for s_ in jo.material_slots]
+    # densidad por cara (px/m): lo que se ve de frente a PPM; techos, red, cara de atrás, interior y abajo a la mínima
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    clase = {}
+    for f in bm.faces:
+        clase[f.index] = densidad(nombres[f.material_index], f.calc_center_median(), f.normal)
+    bordes = [e for e in bm.edges if len(e.link_faces) == 2 and clase[e.link_faces[0].index] != clase[e.link_faces[1].index]]
+    if bordes:
+        bmesh.ops.split_edges(bm, edges=bordes)
+    bm.to_mesh(me); bm.free()
+    dcara = []
+    bm = bmesh.new(); bm.from_mesh(me)
+    for f in bm.faces:
+        dcara.append(densidad(nombres[f.material_index], f.calc_center_median(), f.normal))
+    bm.free()
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.003, scale_to_bounds=False)
     bpy.ops.object.mode_set(mode="OBJECT")
-    uva = me.uv_layers["atlas"].data; Ar = 0.0; Auv = 0.0
+    escalar_islas(me, [d_ / PPM for d_ in dcara])
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT")
+    try:
+        bpy.ops.uv.pack_islands(rotate=True, scale=True, margin=0.003)
+    except TypeError:
+        bpy.ops.uv.pack_islands(rotate=True, margin=0.003)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    uva = me.uv_layers["atlas"].data; Ar = 0.0; Auv = 0.0; Arp = 0.0; por = {}; _uvc = {}
     for p in me.polygons:
-        Ar += p.area; pts = [uva[li].uv for li in p.loop_indices]; s = 0.0
+        pts = [uva[li].uv for li in p.loop_indices]; s = 0.0
         for k in range(len(pts)): q0, q1 = pts[k], pts[(k + 1) % len(pts)]; s += q0.x * q1.y - q1.x * q0.y
-        Auv += abs(s) * 0.5
-    dens = math.sqrt(Auv / max(Ar, 1e-6)); n = int(math.ceil(PPM / max(dens, 1e-6) / 64.0) * 64); n = max(256, min(MAXN, n))
-    print(tes, "área m2", round(Ar, 1), "atlas", n, "px/m logrado", round(n * dens, 1))
+        Auv += abs(s) * 0.5; Ar += p.area; d_ = dcara[p.index]; Arp += p.area * (d_ / PPM) ** 2
+        por[d_] = por.get(d_, 0.0) + p.area
+        _uvc[d_] = _uvc.get(d_, 0.0) + abs(s) * 0.5
+    print("uv/m por clase", {k: round(math.sqrt(_uvc[k] / max(por[k], 1e-9)), 5) for k in por})
+    if os.environ.get("DEBUG_UV"):
+        xs=[uva[i].uv.x for i in range(len(uva))]; ys=[uva[i].uv.y for i in range(len(uva))]
+        print("uv bbox", min(xs), max(xs), min(ys), max(ys))
+        big = sorted(me.polygons, key=lambda p_: -p_.area)[:5]
+        for p_ in big: print("cara grande", round(p_.area,2), nombres[p_.material_index], dcara[p_.index], [tuple(round(c,1) for c in me.vertices[v].co) for v in p_.vertices][:4])
+    dens = math.sqrt(Auv / max(Arp, 1e-6)); n = int(math.ceil(PPM / max(dens, 1e-6) / 64.0) * 64); n = max(256, min(MAXN, n))
+    print(tes, "área m2", round(Ar, 1), "por densidad", {k: round(v, 1) for k, v in sorted(por.items())}, "atlas", n, "px/m logrado (frente)", round(n * dens, 1))
     im = bpy.data.images.new("atlas_" + tes, n, n, alpha=False, float_buffer=True); im.colorspace_settings.name = "Linear Rec.709"
     nodos = []
     for s in jo.material_slots:
@@ -269,7 +364,7 @@ def hornear(tes):
             co = jo.matrix_world @ me.vertices[me.loops[li].vertex_index].co
             data["v"].extend(to_godot(co)); u = uva[li].uv; data["uv"].extend((round(u.x, 5), round(1.0 - u.y, 5)))
         data["n"] += 1
-    json.dump({"tesela": tes, "atlas": n, "px_m": round(n * dens, 1), "area_m2": round(Ar, 1), "muestras": MUESTRAS, "semilla": D["semilla"], "malla": data},
+    json.dump({"tesela": tes, "atlas": n, "px_m": round(n * dens, 1), "densidades": [D_FRENTE, D_MEDIA, D_BAJA], "area_m2": round(Ar, 1), "muestras": MUESTRAS, "semilla": D["semilla"], "malla": data},
               open(os.path.join(OUT, f"duelo_{tes}.json"), "w"), separators=(",", ":"))
     bpy.data.objects.remove(jo)
     for src, m0 in respaldo.items():
