@@ -6,5 +6,5 @@
  "nota": "v3 PARCIAL: sólo las zonas que cambiaron respecto de la v2 (coberturas a los costados de los pasillos); el resto se reutiliza de lab02-horneado-v2. Para forzar todo: \"todo\": true.",
  "base_commit": "6e2075a",
  "base_tag": "lab02-horneado-v2",
- "margen": 1.0
+ "margen": 0.3
 }
