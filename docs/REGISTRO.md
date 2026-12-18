@@ -966,3 +966,5 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - Prueba 1 salió NEGRA: las caras venían con el orden de Godot (horario) y en Blender la normal quedaba hacia adentro;
   el horneado usa esa normal. Corregido (se invierte el orden). Prueba 2: cielo 4,0, exposición 2,2 y luz de las cabeceras en el pasillo.
 - Prueba 3: normales recalculadas por pieza (cajas con base espejada), menos contraste (sol 3,0, cielo 6,5, exposición 1,6), cielorraso más claro y luz del tubo vidriado en el vestíbulo del ascensor.
+- 18/12: el dueño aprobó la luz de la prueba 3 («así oscuro»). Edificio completo: 8 pisos partidos en 19 pedazos cada uno
+  (habitaciones en 2, pasillo y fachada en 3) = 152 trabajos para usar las 60 máquinas; 64 muestras + denoise.

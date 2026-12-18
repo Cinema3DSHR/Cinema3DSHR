@@ -184,6 +184,37 @@ bm.to_mesh(casco.data); bm.free()
 TODAS = [z["id"] for z in ZONAS] + ["pasillo", "fachada"]
 pedidas = TODAS if ZONA == "todas" else [ZONA]
 
+# PEDAZOS: «s1.2-3» = la habitación s1 partida en 3 franjas a lo ancho (x), la franja 2. Así un piso se reparte en muchos
+# trabajos chicos y se usan las 60 máquinas a la vez (pedido del dueño). Sin sufijo = la zona entera.
+def _rango(zid):
+    for z in ZONAS:
+        if z["id"] == zid: return z["x0"], z["x1"]
+    return 0.0, ANCHO
+def partir(nombre):
+    if "." not in nombre: return nombre, 1, 1
+    zid, pq = nombre.split("."); k, n = pq.split("-"); return zid, int(k), int(n)
+def limites(nombre):
+    zid, k, n = partir(nombre); a, b = _rango(zid)
+    return a + (b - a) * (k - 1) / n, a + (b - a) * k / n
+def en_pedazo(nombre, c, n):
+    zid, k, np_ = partir(nombre)
+    if zona_de(c, n) != zid: return False
+    if np_ == 1: return True
+    a, b = limites(nombre); x = (c + n * 0.05).x
+    lo, hi = _rango(zid)
+    return (a <= x < b) or (k == 1 and x < a) or (k == np_ and x >= b)
+cortes2 = set()
+for nm in pedidas:
+    zid, k, n = partir(nm)
+    if n > 1:
+        a, b = limites(nm); cortes2.update([a, b])
+if cortes2:
+    bm = bmesh.new(); bm.from_mesh(casco.data)
+    for x in sorted(cortes2):
+        g = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        bmesh.ops.bisect_plane(bm, geom=g, plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+    bm.to_mesh(casco.data); bm.free()
+
 def hornear(zona):
     # duplicar las caras de la zona (casco + detalle) en un objeto aparte; el resto de la escena sigue haciendo sombra
     partes = []
@@ -192,9 +223,9 @@ def hornear(zona):
         respaldo[src] = src.data.copy()
         bm = bmesh.new(); bm.from_mesh(src.data); bm.normal_update()
         resto = bm.copy()
-        kill = [f for f in bm.faces if zona_de(f.calc_center_median(), f.normal) != zona]
+        kill = [f for f in bm.faces if not en_pedazo(zona, f.calc_center_median(), f.normal)]
         bmesh.ops.delete(bm, geom=kill, context="FACES")
-        quedan = [f for f in resto.faces if zona_de(f.calc_center_median(), f.normal) == zona]
+        quedan = [f for f in resto.faces if en_pedazo(zona, f.calc_center_median(), f.normal)]
         bmesh.ops.delete(resto, geom=quedan, context="FACES")
         resto.to_mesh(src.data); resto.free()           # la zona sale del original (no hay caras duplicadas)
         if len(bm.faces) == 0: bm.free(); continue
