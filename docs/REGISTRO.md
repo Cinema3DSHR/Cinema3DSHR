@@ -1,5 +1,10 @@
 # Registro
 
+## 18/12/2026 · Armas de Extracción Vertical: texturas propias (flujo nuevo, no toca producciones)
+- Pedido del dueño: hacer nosotros las texturas de las armas (desgaste, realismo, livianas) en vez de Tripo3D. Muestra con el M4A1.
+- `prerender/armas/texturizar_arma.py` (Blender: forma + UV + materiales procedurales + horneado color/ORM/normal) y
+  `.github/workflows/texturizar_armas.yml` (una máquina por arma, Release `armas-texturas-v1`). Pedido: `prerender/armas/orden_armas.json`.
+
 ## 18/12/2026 — LAB-02 horneado v4 PARCIAL (Extracción Vertical)
 - Pedido del dueño tras probar en el teléfono: puertas tapadas (pizarra, trajes, coberturas), subsuelo y escaleras muy oscuros, pasos angostos.
 - `laboratorio.json` nuevo (despeje de puertas, 34 plafones de luz mínima, apliques en descansos, molinetes a 2,6 m). 0 fallas en el validador.
