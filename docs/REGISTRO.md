@@ -989,3 +989,6 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   se hornean) y `lamparas` = luces puntuales cálidas. Exposición 4,2 adentro (igual que las fotos de control que vio el dueño) y 2,0 en la fachada. Archivos con
   `prefijo` (`e01m0_<zona>`). Calibrado con fotos de control locales de 640×360 (no son entregables).
 - `hornear_pisos_e01.yml`: acepta pisos con nombre («m0»). Pedido: 20 trabajos (s2 en 3 pedazos porque mide 12,35 m).
+- **Regla del dueño (18/12/2026): usar SIEMPRE las 60 máquinas.** Repartir cada pedido para que haya ≥ 60 trabajos (pedazos más chicos si
+  es un solo piso, p. ej. habitaciones en 6–8 franjas, o varios pisos juntos). La corrida de la planta modelo 0 salió con 20 trabajos
+  (error: se copió el reparto de cuando eran 8 pisos).
