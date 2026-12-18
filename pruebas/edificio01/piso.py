@@ -85,7 +85,7 @@ def objeto(nombre, datos, mat):
     bm = bmesh.new(); capa = bm.loops.layers.float_color.new("col")
     for t in range(nt):
         vs = [bm.verts.new(gb(v[(t * 3 + k) * 3], v[(t * 3 + k) * 3 + 1], v[(t * 3 + k) * 3 + 2])) for k in range(3)]
-        try: f = bm.faces.new(vs)
+        try: f = bm.faces.new(vs[::-1])      # Godot dibuja el frente en sentido horario: se invierte para que la normal mire afuera (el horneado la usa)
         except ValueError: continue
         cc = lin(c[t * 3:t * 3 + 3]) + (1.0,)
         for l in f.loops: l[capa] = cc
@@ -117,11 +117,18 @@ sp = nt.nodes.new("ShaderNodeSeparateXYZ"); mr = nt.nodes.new("ShaderNodeMapRang
 nt.links.new(g.outputs["Incoming"], sp.inputs[0]); mr.inputs["From Min"].default_value = 0.05; mr.inputs["From Max"].default_value = -0.6
 nt.links.new(sp.outputs["Z"], mr.inputs["Value"]); nt.links.new(mr.outputs[0], rp.inputs[0])
 rp.color_ramp.elements[0].color = (0.85, 0.72, 0.55, 1); rp.color_ramp.elements[1].color = (0.25, 0.42, 0.75, 1)
-bg.inputs["Strength"].default_value = float(os.environ.get("CIELO", "2.6")); nt.links.new(rp.outputs[0], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs["Surface"])
+bg.inputs["Strength"].default_value = float(os.environ.get("CIELO", "4.0")); nt.links.new(rp.outputs[0], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs["Surface"])
 sol = bpy.data.lights.new("sol", "SUN"); sol.energy = 4.6; sol.angle = math.radians(1.0); sol.color = (1.0, 0.86, 0.68)
 so = bpy.data.objects.new("sol", sol); sc.collection.objects.link(so)
 so.rotation_euler = (Vector((0.0, 0.0, 0.0)) - Vector((-0.45, -1.0, 0.36))).to_track_quat("-Z", "Y").to_euler()
 
+# pasillo trasero: no tiene ventanas al frente; entra luz por las ventanas de los EXTREMOS (cabeceras del edificio).
+# Se simula con dos áreas suaves en las puntas (no son lámparas: el edificio está abandonado y sin luz eléctrica).
+for xe, sg in ((0.3, 1), (ANCHO - 0.3, -1)):
+    al = bpy.data.lights.new("cabecera", "AREA"); al.shape = "RECTANGLE"; al.size = CORR * 0.9; al.size_y = 2.2
+    al.energy = float(os.environ.get("CABECERA", "260")); al.color = (0.85, 0.9, 1.0)
+    ao = bpy.data.objects.new("cabecera", al); sc.collection.objects.link(ao)
+    ao.location = (xe, PROF + CORR * 0.5, 1.4); ao.rotation_euler = (0, math.radians(90 * sg), 0)
 sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS
 cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = 8; cy.diffuse_bounces = 5; cy.glossy_bounces = 3
 cy.sample_clamp_indirect = 8; cy.seed = 1234
@@ -130,7 +137,7 @@ sc.view_settings.view_transform = "AgX" if "AgX" in vt else "Filmic"
 for lk in ("AgX - Medium High Contrast", "Medium High Contrast"):
     try: sc.view_settings.look = lk; break
     except Exception: pass
-sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "1.6"))
+sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "2.2"))
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
 
 if ZONA == "foto":   # render de control local (no es el entregable)
@@ -187,6 +194,7 @@ def hornear(zona):
     bpy.ops.object.select_all(action="DESELECT")
     for o in partes: o.select_set(True)
     bpy.context.view_layer.objects.active = partes[0]; bpy.ops.object.join(); jo = bpy.context.view_layer.objects.active; me = jo.data
+    print("atributos", zona, [a.name for a in me.attributes], len(me.polygons))
     uv = me.uv_layers.new(name="atlas")
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); me.uv_layers.active = uv
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.002, scale_to_bounds=False)
@@ -206,7 +214,8 @@ def hornear(zona):
     b.margin = 6; b.margin_type = "EXTEND"; b.use_clear = True; b.use_selected_to_active = False; b.target = "IMAGE_TEXTURES"
     b.use_cage = False; b.cage_extrusion = 0.0
     bpy.ops.object.select_all(action="DESELECT"); jo.select_set(True); bpy.context.view_layer.objects.active = jo
-    bpy.ops.object.bake(type="COMBINED")
+    bpy.ops.object.bake(type=os.environ.get("TIPO_BAKE", "COMBINED"))
+    import numpy as _np; _px = _np.empty(n * n * 4, dtype=_np.float32); im.pixels.foreach_get(_px); print("pixeles", zona, float(_px.reshape(-1, 4)[:, :3].mean()), float(_px.reshape(-1, 4)[:, :3].max()), int((_px.reshape(-1, 4)[:, :3].sum(1) > 0).sum()))
     for t, nd in nodos: t.nodes.remove(nd)
     ruta = os.path.join(OUT, f"e01p{PISO}_{zona}.png"); guardar(im, ruta)
     data = {"v": [], "uv": [], "n": 0}

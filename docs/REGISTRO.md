@@ -963,3 +963,5 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - `piso.py` arma el piso entero exportado por el juego (`tools/edificio01/exportar_piso.gd` en Operaci-n-Nexus-1) y hornea
   una zona por trabajo (habitaciones, núcleo, pasillo, fachada). Flujo: `hornear_pisos_e01.yml` (pedido en `pisos/pedido.json`).
 - Prueba 1: piso 4, 9 zonas, 128 muestras, 100 px/m. Salida: artefacto `edificio01-pisos`.
+- Prueba 1 salió NEGRA: las caras venían con el orden de Godot (horario) y en Blender la normal quedaba hacia adentro;
+  el horneado usa esa normal. Corregido (se invierte el orden). Prueba 2: cielo 4,0, exposición 2,2 y luz de las cabeceras en el pasillo.

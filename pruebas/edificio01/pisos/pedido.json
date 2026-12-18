@@ -1,2 +1,1 @@
-{"pisos": [4], "zonas": ["s0", "s1", "s2", "s3", "s4", "s5", "nucleo", "pasillo", "fachada"], "muestras": 128, "px_por_m": 100,
- "nota": "Prueba de un piso completo horneado (texturas y luz) para mostrarle al dueño antes del edificio entero"}
+{"pisos": [4], "zonas": ["s0", "s1", "s2", "s3", "s4", "s5", "nucleo", "pasillo", "fachada"], "muestras": 128, "px_por_m": 100, "nota": "Prueba 2: normales corregidas (antes horneaba negro), cielo y exposición más altos, luz de cabecera en el pasillo"}
