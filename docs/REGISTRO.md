@@ -1003,3 +1003,5 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - 60 teselas (10 × 6 sobre el suelo) = 60 máquinas; 256 muestras, OpenImageDenoise con guías; `empaquetar.py` junta las teselas en
   páginas de 4096 (en el juego: 1 malla por página y por puesto).
 - Probado local con 4 teselas a 16 muestras (sólo control de la cadena, no es entregable): 70–75 px/m logrados, el juego las carga.
+- Corrida 50402548211: 60/60 teselas OK (~1,5 min cada una) → 3 páginas de 4096 (WebP, 4 MB). Instaladas en Operación Nexus
+  (`game/assets/duelo/horneado/`, commit 2ef6344).
