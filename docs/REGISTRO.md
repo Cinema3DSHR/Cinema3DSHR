@@ -927,3 +927,9 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 ### 17/12/2026 — Hacienda v3 NOCTURNA horneada (pedido del dueño, Extracción Vertical)
 - `prerender/hacienda/escena.py`: estilo `nocturno` (luna fuerte de costado, lámparas cálidas, fogatas y faroles, baliza roja sólo de acento, sin niebla). Previa `hacienda-nocturno-prev1` revisada.
 - Nuevo flujo propio `hornear_hacienda.yml` + `prerender/hacienda/hornear.py` (orden: `prerender/hacienda/orden_hornear.json`): 378 regiones de 4 m (2 por máquina por el límite de 256 de la matriz) + red de luz; piso y objetos a 96 px/m, WebP q90; publica un tar por fila. Release `hb-nocturno-v1` (192 trabajos, todos bien, 32,7 MB). No toca otros flujos ni producciones.
+
+## 18/12/2026 · LAB-02 horneado (Extracción Vertical, pedido del dueño)
+- Laboratorio de dos torres (mapa interior para 1.ª/3.ª persona). Descripción: `prerender/laboratorio/laboratorio.json` (copia de `data/maps/laboratorio.json` del juego).
+- `prerender/laboratorio/hornear.py`: arma el complejo entero y hornea una zona (sala o media sala) por trabajo a 70 px/m. Usa texturas Poly Haven CC0 (`../hacienda/tex`), líneas en las aristas (nodo Bevel), las luces del JSON ×8 y techo incluido. Los vidrios grandes no se hornean. Fuente de los carteles: DejaVu Sans Bold (licencia libre Bitstream Vera/DejaVu).
+- `hornear_laboratorio.yml`: 89 zonas con hasta 60 máquinas; cada atlas pasa a WebP q88 y su JSON a gzip; todo se publica en la Release `lab02-horneado-v1`. Se dispara al cambiar `prerender/laboratorio/orden_hornear.json`.
+- Prueba en el contenedor: una zona de 296 m² a 72 px/m con 32 muestras tardó 5 min.

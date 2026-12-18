@@ -1,0 +1,123 @@
+name: Hornear LAB-02 (Extracción Vertical) — salas en paralelo (60 máquinas) → WebP → Release
+
+# Pedido del dueño (18/12/2026): laboratorio de dos torres (mapa interior para 1.ª y 3.ª persona), horneado con Cycles a 70 px/m,
+# luces ×8, con techo, texturas Poly Haven, líneas en las aristas, oscuridad inmersiva; WebP para que pese poco.
+# Descripción: prerender/laboratorio/laboratorio.json (copia de data/maps/laboratorio.json del juego). Script: prerender/laboratorio/hornear.py.
+on:
+  workflow_dispatch:
+    inputs:
+      tag: {description: "Tag de la Release destino", required: false, default: ""}
+      muestras: {description: "Muestras de Cycles", required: false, default: ""}
+  push:
+    branches: ['ccr-32edc66f-ej3spe']
+    paths: ['prerender/laboratorio/orden_hornear.json']
+
+permissions:
+  contents: write
+
+env:
+  BLENDER_VERSION: "4.2.3"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      trabajos: ${{ steps.p.outputs.trabajos }}
+      tag: ${{ steps.p.outputs.tag }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      ppm: ${{ steps.p.outputs.ppm }}
+      luz: ${{ steps.p.outputs.luz }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: {TAG: "${{ inputs.tag }}", MUESTRAS: "${{ inputs.muestras }}"}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          o = json.load(open("prerender/laboratorio/orden_hornear.json"))
+          S = json.load(open("prerender/laboratorio/laboratorio.json"))
+          Z = []
+          for k, a in enumerate(S["ambientes"]):          # misma partición que hornear.py → zonas()
+              x0, z0, x1, z1 = a["rect"]; area = (x1 - x0) * (z1 - z0)
+              n = 3 if area > 150 else (2 if area > 70 else 1)
+              Z += ["z%02d" % k + ("" if n == 1 else "_%d" % (i + 1)) for i in range(n)]
+          print("trabajos=" + json.dumps(Z))
+          print("tag=" + (os.environ["TAG"] or o["tag"]))
+          print("muestras=" + (os.environ["MUESTRAS"] or str(o.get("muestras", 128))))
+          print("ppm=" + str(o.get("px_por_m", 70)))
+          print("luz=" + str(o.get("luz", 8)))
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        zona: ${{ fromJSON(needs.plan.outputs.trabajos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 webp >/dev/null
+          if [ ! -x "$HOME/blender/blender" ]; then
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              for URL in "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"; do
+                curl -sSL --retry 3 -o /tmp/b.tar.xz "$URL" && xz -t /tmp/b.tar.xz 2>/dev/null && ok=1 && break
+              done
+              [ $ok = 1 ] && break
+              sleep $((RANDOM % 20 + 10))
+            done
+            [ $ok = 1 ] || { echo "::error::no se pudo bajar Blender"; exit 1; }
+            tar -xJ -C "$HOME" -f /tmp/b.tar.xz
+            mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
+          fi
+      - name: Hornear ${{ matrix.zona }}
+        env: {LUZ: "${{ needs.plan.outputs.luz }}"}
+        run: |
+          cd prerender/laboratorio && mkdir -p salida
+          "$HOME/blender/blender" -b -P hornear.py -- laboratorio.json "${{ matrix.zona }}" salida "${{ needs.plan.outputs.muestras }}" "${{ needs.plan.outputs.ppm }}" 2>&1 \
+            | grep -E "LISTO|Error|Traceback|área|aviso|caras|line [0-9]" || true
+          ls salida/lab_${{ matrix.zona }}.png salida/lab_${{ matrix.zona }}.json
+      - name: PNG → WebP (q88) + JSON comprimido
+        run: |
+          cd prerender/laboratorio/salida
+          for p in *.png; do cwebp -quiet -q 88 -m 6 "$p" -o "${p%.png}.webp" && rm "$p"; done
+          gzip -9 *.json
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-${{ matrix.zona }}
+          path: prerender/laboratorio/salida/*
+          retention-days: 14
+
+  publicar:
+    needs: [plan, render]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: salida, pattern: "lab-*", merge-multiple: true}
+      - name: Release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          cp prerender/laboratorio/laboratorio.json salida/lab_layout.json
+          cd salida
+          n=$(ls lab_z*.webp | wc -l); echo "zonas horneadas: $n de ${{ strategy.job-total }}"
+          du -ch *.webp | tail -1
+          tar -cf lab02_horneado.tar lab_z*.webp lab_z*.json.gz lab_layout.json
+          cd ..
+          gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "LAB-02 horneado (70 px/m, luces ×8, WebP)" \
+            --notes "LAB-02 · Complejo táctico (Extracción Vertical): una zona por sala o media sala, atlas WebP + triángulos (JSON.gz, coordenadas de Godot). Texturas Poly Haven CC0; fuente DejaVu Sans." \
+            salida/lab02_horneado.tar
