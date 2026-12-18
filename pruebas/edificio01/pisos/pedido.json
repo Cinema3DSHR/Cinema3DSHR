@@ -1,1 +1,1 @@
-{"pisos": [4], "zonas": ["s0", "s1", "s2", "s3", "s4", "s5", "nucleo", "pasillo", "fachada"], "muestras": 128, "px_por_m": 100, "nota": "Prueba 2: normales corregidas (antes horneaba negro), cielo y exposición más altos, luz de cabecera en el pasillo"}
+{"pisos": [4], "zonas": ["s0", "s1", "s2", "s3", "s4", "s5", "nucleo", "pasillo", "fachada"], "muestras": 128, "px_por_m": 100, "nota": "Prueba 3: normales recalculadas por pieza, sol 3,0, cielo 6,5, exposición 1,6, techo más claro, luz del tubo del ascensor en el vestíbulo"}

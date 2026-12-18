@@ -60,6 +60,10 @@ def material(nombre, casco):
         mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "FLOAT"; nt.links.new(st.outputs[0], mx.inputs[0])
         nt.links.new(pared, mx.inputs[2]); nt.links.new(piso, mx.inputs[3])
         k = mx.outputs[0]
+        tch = nt.nodes.new("ShaderNodeMath"); tch.operation = "LESS_THAN"; tch.inputs[1].default_value = -0.5; nt.links.new(sp.outputs["Z"], tch.inputs[0])
+        tk = nt.nodes.new("ShaderNodeMath"); tk.operation = "MULTIPLY_ADD"; tk.inputs[1].default_value = 0.9; tk.inputs[2].default_value = 1.0
+        nt.links.new(tch.outputs[0], tk.inputs[0])
+        k3 = nt.nodes.new("ShaderNodeMath"); k3.operation = "MULTIPLY"; nt.links.new(k, k3.inputs[0]); nt.links.new(tk.outputs[0], k3.inputs[1]); k = k3.outputs[0]
         nn = _img(nt, "revoque", "NormalGL", mp.outputs[0]); nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 0.6
         nt.links.new(nn.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
         b.inputs["Roughness"].default_value = 0.88
@@ -90,6 +94,7 @@ def objeto(nombre, datos, mat):
         cc = lin(c[t * 3:t * 3 + 3]) + (1.0,)
         for l in f.loops: l[capa] = cc
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)   # normales hacia afuera en cada pieza cerrada (cajas con base espejada venían al revés)
     me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(nombre, me); sc.collection.objects.link(o); me.materials.append(mat)
     return o
@@ -117,8 +122,8 @@ sp = nt.nodes.new("ShaderNodeSeparateXYZ"); mr = nt.nodes.new("ShaderNodeMapRang
 nt.links.new(g.outputs["Incoming"], sp.inputs[0]); mr.inputs["From Min"].default_value = 0.05; mr.inputs["From Max"].default_value = -0.6
 nt.links.new(sp.outputs["Z"], mr.inputs["Value"]); nt.links.new(mr.outputs[0], rp.inputs[0])
 rp.color_ramp.elements[0].color = (0.85, 0.72, 0.55, 1); rp.color_ramp.elements[1].color = (0.25, 0.42, 0.75, 1)
-bg.inputs["Strength"].default_value = float(os.environ.get("CIELO", "4.0")); nt.links.new(rp.outputs[0], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs["Surface"])
-sol = bpy.data.lights.new("sol", "SUN"); sol.energy = 4.6; sol.angle = math.radians(1.0); sol.color = (1.0, 0.86, 0.68)
+bg.inputs["Strength"].default_value = float(os.environ.get("CIELO", "6.5")); nt.links.new(rp.outputs[0], bg.inputs["Color"]); nt.links.new(bg.outputs[0], out.inputs["Surface"])
+sol = bpy.data.lights.new("sol", "SUN"); sol.energy = float(os.environ.get("SOL", "3.0")); sol.angle = math.radians(1.0); sol.color = (1.0, 0.86, 0.68)
 so = bpy.data.objects.new("sol", sol); sc.collection.objects.link(so)
 so.rotation_euler = (Vector((0.0, 0.0, 0.0)) - Vector((-0.45, -1.0, 0.36))).to_track_quat("-Z", "Y").to_euler()
 
@@ -129,15 +134,22 @@ for xe, sg in ((0.3, 1), (ANCHO - 0.3, -1)):
     al.energy = float(os.environ.get("CABECERA", "260")); al.color = (0.85, 0.9, 1.0)
     ao = bpy.data.objects.new("cabecera", al); sc.collection.objects.link(ao)
     ao.location = (xe, PROF + CORR * 0.5, 1.4); ao.rotation_euler = (0, math.radians(90 * sg), 0)
+# vestíbulo del ascensor: le llega luz por el tubo vidriado del pozo (da a la fachada)
+for z in D["zonas"]:
+    if z["id"] == "nucleo":
+        al = bpy.data.lights.new("tubo", "AREA"); al.shape = "RECTANGLE"; al.size = 2.4; al.size_y = 2.6
+        al.energy = float(os.environ.get("TUBO", "90")); al.color = (0.9, 0.93, 1.0)
+        ao = bpy.data.objects.new("tubo", al); sc.collection.objects.link(ao)
+        ao.location = ((z["x0"] + z["x1"]) / 2, PROF - 1.0, ALTO - 0.4); ao.rotation_euler = (0, 0, 0)
 sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS
-cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = 8; cy.diffuse_bounces = 5; cy.glossy_bounces = 3
+cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = 8; cy.diffuse_bounces = 8; cy.glossy_bounces = 3
 cy.sample_clamp_indirect = 8; cy.seed = 1234
 vt = [e.identifier for e in sc.view_settings.bl_rna.properties["view_transform"].enum_items]
 sc.view_settings.view_transform = "AgX" if "AgX" in vt else "Filmic"
 for lk in ("AgX - Medium High Contrast", "Medium High Contrast"):
     try: sc.view_settings.look = lk; break
     except Exception: pass
-sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "2.2"))
+sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "1.6"))
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
 
 if ZONA == "foto":   # render de control local (no es el entregable)
