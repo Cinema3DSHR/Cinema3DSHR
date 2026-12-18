@@ -968,3 +968,10 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - Prueba 3: normales recalculadas por pieza (cajas con base espejada), menos contraste (sol 3,0, cielo 6,5, exposición 1,6), cielorraso más claro y luz del tubo vidriado en el vestíbulo del ascensor.
 - 18/12: el dueño aprobó la luz de la prueba 3 («así oscuro»). Edificio completo: 8 pisos partidos en 19 pedazos cada uno
   (habitaciones en 2, pasillo y fachada en 3) = 152 trabajos para usar las 60 máquinas; 64 muestras + denoise.
+
+### 18/12/2026 — Edificio 01: manchas del techo (limpiador guiado)
+- `pruebas/edificio01/piso.py`: después del horneado COMBINED hornea el color propio (DIFFUSE, sólo color) y la normal
+  (OBJECT) del mismo atlas y se los pasa al nodo Denoise (Albedo + Normal, prefiltro ACCURATE). Evita que el limpiador
+  mezcle placas vecinas del techo (las manchas que vio el dueño). `SIN_GUIAS=1` vuelve al limpiador simple.
+- `pisos/pedido.json`: 128 muestras, núcleo partido en 2 → 8 × 20 = 160 trabajos (60 a la vez).
+- Probado en el contenedor con piso 4 `s1.1-2` (32 muestras, 40 px/m): corre sin errores, salida algo más nítida.

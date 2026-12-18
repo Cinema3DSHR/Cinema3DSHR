@@ -259,8 +259,25 @@ def hornear(zona):
     bpy.ops.object.select_all(action="DESELECT"); jo.select_set(True); bpy.context.view_layer.objects.active = jo
     bpy.ops.object.bake(type=os.environ.get("TIPO_BAKE", "COMBINED"))
     import numpy as _np; _px = _np.empty(n * n * 4, dtype=_np.float32); im.pixels.foreach_get(_px); print("pixeles", zona, float(_px.reshape(-1, 4)[:, :3].mean()), float(_px.reshape(-1, 4)[:, :3].max()), int((_px.reshape(-1, 4)[:, :3].sum(1) > 0).sum()))
+    guias = None
+    if os.environ.get("SIN_GUIAS") != "1" and os.environ.get("SIN_DENOISE") != "1":
+        # guías del limpiador: color propio (albedo) y orientación (normal) de cada cara, para que no mezcle una
+        # placa del techo con la de al lado ni el techo con la pared (eso hacía las manchas)
+        m0 = sc.cycles.samples; sc.cycles.samples = 1
+        al = bpy.data.images.new("alb_" + zona, n, n, alpha=False, float_buffer=True); al.colorspace_settings.name = "Linear Rec.709"
+        no = bpy.data.images.new("nor_" + zona, n, n, alpha=False, float_buffer=True); no.colorspace_settings.name = "Non-Color"
+        for t, nd in nodos: nd.image = al
+        b.use_pass_direct = False; b.use_pass_indirect = False; b.use_pass_color = True
+        bpy.ops.object.bake(type="DIFFUSE")
+        for t, nd in nodos: nd.image = no
+        b.normal_space = "OBJECT"; b.normal_r = "POS_X"; b.normal_g = "POS_Y"; b.normal_b = "POS_Z"
+        bpy.ops.object.bake(type="NORMAL")
+        q = _np.empty(n * n * 4, dtype=_np.float32); no.pixels.foreach_get(q); q = q.reshape(-1, 4)
+        q[:, :3] = q[:, :3] * 2.0 - 1.0; no.pixels.foreach_set(q.ravel())   # de 0..1 a -1..1, como espera el limpiador
+        sc.cycles.samples = m0; b.use_pass_direct = True; b.use_pass_indirect = True
+        guias = (al, no)
     for t, nd in nodos: t.nodes.remove(nd)
-    ruta = os.path.join(OUT, f"e01p{PISO}_{zona}.png"); guardar(im, ruta)
+    ruta = os.path.join(OUT, f"e01p{PISO}_{zona}.png"); guardar(im, ruta, guias)
     data = {"v": [], "uv": [], "n": 0}
     me.calc_loop_triangles()
     for tri in me.loop_triangles:
@@ -275,7 +292,7 @@ def hornear(zona):
         old = src.data; src.data = m0; bpy.data.meshes.remove(old)
     print("LISTO", zona, ruta)
 
-def guardar(im, ruta):
+def guardar(im, ruta, guias=None):
     """Denoise (OpenImageDenoise del compositor) + misma gestión de color del render."""
     if os.environ.get("SIN_DENOISE") == "1":
         im.save_render(ruta, scene=sc); return
@@ -292,6 +309,11 @@ def guardar(im, ruta):
         for nd in list(t.nodes): t.nodes.remove(nd)
         ni = t.nodes.new("CompositorNodeImage"); ni.image = im; dn = t.nodes.new("CompositorNodeDenoise")
         co = t.nodes.new("CompositorNodeComposite"); t.links.new(ni.outputs["Image"], dn.inputs["Image"]); t.links.new(dn.outputs["Image"], co.inputs["Image"])
+        if guias:
+            ga = t.nodes.new("CompositorNodeImage"); ga.image = guias[0]; gn = t.nodes.new("CompositorNodeImage"); gn.image = guias[1]
+            t.links.new(ga.outputs["Image"], dn.inputs["Albedo"]); t.links.new(gn.outputs["Image"], dn.inputs["Normal"])
+            try: dn.prefilter = "ACCURATE"
+            except Exception: pass
         ds.cycles.samples = 1
         bpy.ops.render.render(write_still=True, scene="den"); bpy.data.scenes.remove(ds)
     except Exception as e:
