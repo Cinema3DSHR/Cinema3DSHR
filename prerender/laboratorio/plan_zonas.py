@@ -16,7 +16,7 @@ def zonas(S):
             else: r = [x0, z0 + (z1 - z0) * i / n, x1, z0 + (z1 - z0) * (i + 1) / n]
             Z.append({"id": "z%02d" % k + ("" if n == 1 else "_%d" % (i + 1)), "rect": r, "y": float(a["y"])})
     return Z
-def clave(o): return json.dumps(o, sort_keys=True, separators=(",", ":"))
+def clave(o): return json.dumps({k: v for k, v in o.items() if k != "g"}, sort_keys=True, separators=(",", ":"))      # "g" = número de mueble (no cambia la imagen)
 ZB, ZN = zonas(base), zonas(nuevo)
 if [(z["id"], z["rect"], z["y"]) for z in ZB] != [(z["id"], z["rect"], z["y"]) for z in ZN]:
     print(json.dumps({"rehacer": [z["id"] for z in ZN], "reusar": [], "motivo": "cambió el reparto de zonas"})); sys.exit(0)

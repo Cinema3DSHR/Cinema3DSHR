@@ -1,5 +1,10 @@
 # Registro
 
+## 18/12/2026 — LAB-02 horneado v4 PARCIAL (Extracción Vertical)
+- Pedido del dueño tras probar en el teléfono: puertas tapadas (pizarra, trajes, coberturas), subsuelo y escaleras muy oscuros, pasos angostos.
+- `laboratorio.json` nuevo (despeje de puertas, 34 plafones de luz mínima, apliques en descansos, molinetes a 2,6 m). 0 fallas en el validador.
+- `plan_zonas.py` ignora el campo "g" (número de mueble). Rehacen 71 zonas, se reutilizan 18 de `lab02-horneado-v3` → `lab02-horneado-v4`.
+
 ## 15/12/2026 — Hacienda v2 en 4 estilos nocturnos + fondo cenital + red de luz (Extracción Vertical)
 Mismo flujo `fotos_hacienda.yml`, ahora con matriz estilo × vista (`orden_fotos.json`: estilos, fotos, orto_n, luz_ppm). `escena.py` suma
 la variable `ESTILO` (luna, roja, fuego, amanecer; «dia» = v1): sol/luna, cielo, niebla volumétrica, mugre sobre todo lo texturado y qué

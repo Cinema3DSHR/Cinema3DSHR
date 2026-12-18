@@ -1,10 +1,10 @@
 {
- "tag": "lab02-horneado-v3",
+ "tag": "lab02-horneado-v4",
  "muestras": 128,
  "px_por_m": 70,
  "luz": 8,
- "nota": "v3 PARCIAL: sólo las zonas que cambiaron respecto de la v2 (coberturas a los costados de los pasillos); el resto se reutiliza de lab02-horneado-v2. Para forzar todo: \"todo\": true.",
- "base_commit": "6e2075a",
- "base_tag": "lab02-horneado-v2",
+ "nota": "v4 PARCIAL: puertas despejadas (sin muebles, coberturas, trajes ni pizarras delante), luz mínima en subsuelo y escaleras, molinetes más separados; el resto se reutiliza de lab02-horneado-v3.",
+ "base_commit": "c4dd0e7",
+ "base_tag": "lab02-horneado-v3",
  "margen": 0.3
 }
