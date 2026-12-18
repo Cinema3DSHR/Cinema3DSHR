@@ -162,7 +162,7 @@ if NOCHE:
     rp.color_ramp.elements[0].color = (0.25, 0.14, 0.07, 1); rp.color_ramp.elements[1].color = (0.03, 0.05, 0.11, 1)
     mr.inputs["From Min"].default_value = 0.12; mr.inputs["From Max"].default_value = -0.35
     bg.inputs["Strength"].default_value = float(os.environ.get("CIELO", "0.35"))
-    sol.energy = float(os.environ.get("LUNA", "0.6")); sol.color = (0.72, 0.8, 1.0); sol.angle = math.radians(0.6)
+    sol.energy = float(os.environ.get("LUNA", "1.0")); sol.color = (0.72, 0.8, 1.0); sol.angle = math.radians(0.6)
     so.rotation_euler = (Vector((0.0, 0.0, 0.0)) - Vector((0.3, -1.0, 0.75))).to_track_quat("-Z", "Y").to_euler()
     for ob in list(sc.objects):
         if ob.type == "LIGHT" and ob.name.startswith(("cabecera", "tubo")): bpy.data.objects.remove(ob)
@@ -179,7 +179,7 @@ sc.view_settings.view_transform = "AgX" if "AgX" in vt else "Filmic"
 for lk in ("AgX - Medium High Contrast", "Medium High Contrast"):
     try: sc.view_settings.look = lk; break
     except Exception: pass
-sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "3.6" if NOCHE else "1.6"))
+sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "4.2" if NOCHE else "1.6"))
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
 
 if ZONA == "foto":   # render de control local (no es el entregable)

@@ -986,6 +986,6 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   8 rebotes; 70 px/m. Es la primera de 6 plantas modelo (después se mezclan habitaciones para los pisos de arriba).
 - `piso.py`: modo NOCHE (si el JSON trae `"noche": true`): cielo nocturno con resplandor de ciudad, luna, calle con brillo
   naranja, sin las luces de cabecera; piezas `luces` emisivas (tubos del pasillo, salidas, pantallas de los veladores, no
-  se hornean) y `lamparas` = luces puntuales cálidas. Exposición 3,6 adentro y 2,0 en la fachada. Archivos con
+  se hornean) y `lamparas` = luces puntuales cálidas. Exposición 4,2 adentro (igual que las fotos de control que vio el dueño) y 2,0 en la fachada. Archivos con
   `prefijo` (`e01m0_<zona>`). Calibrado con fotos de control locales de 640×360 (no son entregables).
 - `hornear_pisos_e01.yml`: acepta pisos con nombre («m0»). Pedido: 20 trabajos (s2 en 3 pedazos porque mide 12,35 m).
