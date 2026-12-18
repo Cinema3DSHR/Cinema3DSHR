@@ -975,3 +975,6 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   mezcle placas vecinas del techo (las manchas que vio el dueño). `SIN_GUIAS=1` vuelve al limpiador simple.
 - `pisos/pedido.json`: 128 muestras, núcleo partido en 2 → 8 × 20 = 160 trabajos (60 a la vez).
 - Probado en el contenedor con piso 4 `s1.1-2` (32 muestras, 40 px/m): corre sin errores, salida algo más nítida.
+- **Regla del dueño (18/12):** antes de lanzar un horneado hay que preguntarle si una opción lo hace más lento (rebotes,
+  muestras, densidad). No se agrega tiempo por «más luz». Para el próximo mapa: 4 rebotes como C90 y compensar la
+  oscuridad con más luz (cielo/relleno), que salga como con 8; si con 8 sale lindo y él lo aprueba, se mantiene.
