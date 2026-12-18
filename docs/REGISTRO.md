@@ -1018,3 +1018,5 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - Corrida 50412088708: 60/60 OK → 4 páginas por zona, 27,8 Mpx (antes 50 Mpx), 2,2 MB WebP; pero 73 mil triángulos (antes 45 mil)
   por cortar TODO cada 2,5 m. Corrección: sólo se cortan caras de más de 10 m, cada 8 m (t5_3: 1588 → 1858 triángulos, atlas
   igual de chico, 960 px). Se vuelve a hornear.
+- Corrida 50413623015: 60/60 OK → 4 páginas por zona, 25 Mpx, 1,9 MB WebP, 46 mil triángulos. Instalado en Operación Nexus
+  (commit 4a92f20, ronda 60h).
