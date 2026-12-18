@@ -934,3 +934,4 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 - `hornear_laboratorio.yml`: 89 zonas con hasta 60 máquinas; cada atlas pasa a WebP q88 y su JSON a gzip; todo se publica en la Release `lab02-horneado-v1`. Se dispara al cambiar `prerender/laboratorio/orden_hornear.json`.
 - Prueba en el contenedor: una zona de 296 m² a 72 px/m con 32 muestras tardó 5 min.
 - v1 (`lab02-horneado-v1`): las 91 tareas terminaron bien en 49 min; 89 atlas que pesan 14 MB en WebP, todos a 70 px/m o más, con 231 mil triángulos. Al revisarlo en Godot faltaba el cielorraso de la planta 1 (su cara caía fuera de la franja de altura del nivel). Se corrigió en `zona_de` y se lanza la v2.
+- v3 (`lab02-horneado-v3`): el dueño pidió carriles libres PERO con coberturas a los costados de los pasillos (la v2 los había dejado vacíos). Mismo script; cambia `laboratorio.json`.
