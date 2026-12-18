@@ -318,7 +318,7 @@ def zona_de(c, n):
     p = c + n * 0.05; gx, gy, gz = p.x, p.z, -p.y
     for z in ZONAS:
         x0, z0, x1, z1 = z["rect"]
-        if x0 <= gx < x1 and z0 <= gz < z1 and z["y"] - 0.4 <= gy < z["y"] + ALTO_N - 0.4: return z["id"]
+        if x0 <= gx < x1 and z0 <= gz < z1 and z["y"] - 0.3 <= gy < z["y"] + ALTO_N - 0.3: return z["id"]
     return None
 
 def hornear(zid):
