@@ -27,8 +27,10 @@ jobs:
       muestras: ${{ steps.p.outputs.muestras }}
       ppm: ${{ steps.p.outputs.ppm }}
       luz: ${{ steps.p.outputs.luz }}
+      base: ${{ steps.p.outputs.base }}
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - id: p
         env: {TAG: "${{ inputs.tag }}", MUESTRAS: "${{ inputs.muestras }}"}
         run: |
@@ -41,6 +43,15 @@ jobs:
               x0, z0, x1, z1 = a["rect"]; area = (x1 - x0) * (z1 - z0)
               n = 3 if area > 150 else (2 if area > 70 else 1)
               Z += ["z%02d" % k + ("" if n == 1 else "_%d" % (i + 1)) for i in range(n)]
+          # HORNEADO PARCIAL (pedido del dueño: no rehacer todo): si el pedido trae «base_commit» + «base_tag», sólo se rehacen las zonas
+          # que cambiaron (plan_zonas.py) y el resto se reutiliza de la Release base.
+          import subprocess
+          if o.get("base_commit") and o.get("base_tag") and not o.get("todo"):
+              open("/tmp/base.json", "wb").write(subprocess.check_output(["git", "show", o["base_commit"] + ":prerender/laboratorio/laboratorio.json"]))
+              r = json.loads(subprocess.check_output(["python3", "prerender/laboratorio/plan_zonas.py", "/tmp/base.json", "prerender/laboratorio/laboratorio.json", str(o.get("margen", 1.0))]))
+              Z = [z for z in Z if z in r["rehacer"]]
+              import sys; print("PARCIAL:", len(Z), "zonas a rehacer;", len(r["reusar"]), "se reutilizan de", o["base_tag"], "-", r["motivo"], file=sys.stderr)
+          print("base=" + (o.get("base_tag", "") if not o.get("todo") else ""))
           print("trabajos=" + json.dumps(Z))
           print("tag=" + (os.environ["TAG"] or o["tag"]))
           print("muestras=" + (os.environ["MUESTRAS"] or str(o.get("muestras", 128))))
@@ -114,6 +125,12 @@ jobs:
         run: |
           cp prerender/laboratorio/laboratorio.json salida/lab_layout.json
           cd salida
+          if [ -n "${{ needs.plan.outputs.base }}" ]; then      # horneado parcial: se completan las zonas no tocadas con las de la Release base
+            mkdir -p ../base && id=$(gh api repos/$GITHUB_REPOSITORY/releases/tags/${{ needs.plan.outputs.base }} --jq '.assets[0].id')
+            gh api -H "Accept: application/octet-stream" repos/$GITHUB_REPOSITORY/releases/assets/$id > ../base/t.tar && tar -xf ../base/t.tar -C ../base
+            for f in ../base/lab_z*; do [ -e "$(basename $f)" ] || cp "$f" .; done
+            echo "reutilizadas de la base: $(ls ../base/lab_z*.webp | wc -l) zonas disponibles"
+          fi
           n=$(ls lab_z*.webp | wc -l); echo "zonas horneadas: $n de ${{ strategy.job-total }}"
           du -ch *.webp | tail -1
           tar -cf lab02_horneado.tar lab_z*.webp lab_z*.json.gz lab_layout.json
