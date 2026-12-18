@@ -277,14 +277,24 @@ def hornear(tes):
     bpy.context.view_layer.objects.active = partes[0]; bpy.ops.object.join(); jo = bpy.context.view_layer.objects.active; me = jo.data
     # caras largas (tablas de 24 m, el borde de la tarima) se cortan cada CORTE m: si no, una sola isla ocupa todo el alto del atlas
     # y el resto queda vacío (el atlas salía 2–4 veces más grande de lo necesario)
-    CORTE = float(os.environ.get("CORTE", "2.5"))
+    # Sólo las caras GRANDES (más de CORTE_MIN m de lado), cada 8 m: cortar todo cada 2,5 m sumaba 60 % de triángulos (corrida
+    # 50412088708: 73 mil contra 45 mil); así suma ~17 % y el atlas queda igual de chico (prueba t5_3: 1728 → 960 px).
+    CORTE = float(os.environ.get("CORTE", "8.0")); CORTE_MIN = float(os.environ.get("CORTE_MIN", "10.0"))
     bm = bmesh.new(); bm.from_mesh(me)
+    def grandes():
+        out = []
+        for f in bm.faces:
+            vs = [v.co for v in f.verts]
+            if max(max(c[k] for c in vs) - min(c[k] for c in vs) for k in range(3)) > CORTE_MIN: out.append(f)
+        return out
     mn = [min(v.co[k] for v in bm.verts) for k in range(3)]; mx = [max(v.co[k] for v in bm.verts) for k in range(3)]
     for k in range(3):
         nrm = [0.0, 0.0, 0.0]; nrm[k] = 1.0
         x = math.floor(mn[k] / CORTE) * CORTE + CORTE
         while x < mx[k]:
-            g = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            fs = grandes()
+            if not fs: break
+            g = list({v for f in fs for v in f.verts}) + list({e for f in fs for e in f.edges}) + fs
             r = bmesh.ops.bisect_plane(bm, geom=g, plane_co=(x if k == 0 else 0, x if k == 1 else 0, x if k == 2 else 0), plane_no=nrm)
             cortes = [e for e in r["geom_cut"] if isinstance(e, bmesh.types.BMEdge) and len(e.link_faces) == 2]
             if cortes: bmesh.ops.split_edges(bm, edges=cortes)     # costura: cada pedazo es su propia isla de UV

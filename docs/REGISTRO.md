@@ -1015,3 +1015,6 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - `empaquetar.py`: páginas por ZONA (frente/fondo × izquierda/derecha) para que el juego descarte con la mira la parte del puesto
   que queda detrás de la cámara; páginas recortadas a lo usado (múltiplos de 64).
 - `puesto7.json.gz` re-exportado: sólo cambian los árboles de atrás (30 % más bajos; sombras).
+- Corrida 50412088708: 60/60 OK → 4 páginas por zona, 27,8 Mpx (antes 50 Mpx), 2,2 MB WebP; pero 73 mil triángulos (antes 45 mil)
+  por cortar TODO cada 2,5 m. Corrección: sólo se cortan caras de más de 10 m, cada 8 m (t5_3: 1588 → 1858 triángulos, atlas
+  igual de chico, 960 px). Se vuelve a hornear.
