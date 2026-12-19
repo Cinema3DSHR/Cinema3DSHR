@@ -77,5 +77,5 @@
  "muestras": 32,
  "origen_commit": "af6443cd4ec77f6e88301e08652b1bb6be75e8c4",
  "mosaicos": 1,
- "nota": "TODAS las armas (71): una máquina por arma (60 a la vez + 11), 2048 px, 32 muestras. Roles por material (metal, polímero, madera, vidrio, fde, anodizado, punto). Se lanza copiando esta lista a orden_armas.json (el push dispara el flujo) cuando el dueño lo pida."
+ "nota": "TODAS las armas (71, M4 incluido para que queden iguales): una máquina por arma, 60 a la vez y las 11 restantes a medida que se libera una. 2048 px, 32 muestras. Pedido del dueño 19/12/2026."
 }

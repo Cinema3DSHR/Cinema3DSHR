@@ -8,6 +8,8 @@
 - Flujo: un `.tar` por arma en la Release (71 juntas pasarían los 2 GB). Pedido listo en `prerender/armas/orden_todas.json`
   (71 armas, una máquina por arma, 2048 px, 32 muestras, Release `armas-texturas-v3`). Se lanza cuando el dueño lo pida
   (copiar la lista a `orden_armas.json`).
+- M4 v3 (ajustes: desgaste en aristas, contraste, FDE, punto, AO) horneado en 64 máquinas: corrida 50423363889 OK, Release `armas-texturas-v3-m4`.
+- **Lanzadas las 71** (pedido del dueño 19/12): `orden_armas.json` = `orden_todas.json`, una máquina por arma (máx. 60 a la vez), límite 300 min por trabajo, Release `armas-texturas-v3`.
 
 ## 18/12/2026 · Armas de Extracción Vertical: texturas propias (flujo nuevo, no toca producciones)
 - Pedido del dueño: hacer nosotros las texturas de las armas (desgaste, realismo, livianas) en vez de Tripo3D. Muestra con el M4A1.
