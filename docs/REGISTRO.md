@@ -1,5 +1,14 @@
 # Registro
 
+## 19/12/2026 · Armas: M4 v2 integrado en el juego y las 71 armas preparadas (sin lanzar)
+- `armas-texturas-v2` (M4A1, 8×8 mosaicos = 64 máquinas, mosaico más lento ~13 min) quedó integrado en Extracción Vertical 0.83.
+- `texturizar_arma.py` generalizado para TODAS las armas: cada material original se clasifica por nombre/color/metallic en
+  metal, polímero, madera (con vetas), vidrio, fde, anodizado o punto, y conserva su color original (negro → carbón). Ajustes v3:
+  FDE más oscuro (#958670), punto rojo con más brillo. `--roles` imprime la clasificación sin hornear (revisada en las 71).
+- Flujo: un `.tar` por arma en la Release (71 juntas pasarían los 2 GB). Pedido listo en `prerender/armas/orden_todas.json`
+  (71 armas, una máquina por arma, 2048 px, 32 muestras, Release `armas-texturas-v3`). Se lanza cuando el dueño lo pida
+  (copiar la lista a `orden_armas.json`).
+
 ## 18/12/2026 · Armas de Extracción Vertical: texturas propias (flujo nuevo, no toca producciones)
 - Pedido del dueño: hacer nosotros las texturas de las armas (desgaste, realismo, livianas) en vez de Tripo3D. Muestra con el M4A1.
 - `prerender/armas/texturizar_arma.py` (Blender: forma + UV + materiales procedurales + horneado color/ORM/normal) y

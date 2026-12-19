@@ -5,6 +5,10 @@ name: Texturas propias de armas (Extracción Vertical) — Blender hornea color/
 # Los GLB originales NO viven en este repositorio (regla 5): se bajan del historial público de Cinema3DSHR/Extracci-n-Vertical.
 on:
   workflow_dispatch:
+    inputs:
+      orden:
+        description: "archivo de pedido (p. ej. prerender/armas/orden_todas.json)"
+        default: "prerender/armas/orden_armas.json"
   push:
     branches: ['ccr-32edc66f-ej3spe']
     paths: ['prerender/armas/orden_armas.json']
@@ -29,10 +33,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
+        env: {ORDEN: "${{ inputs.orden }}"}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
-          o = json.load(open("prerender/armas/orden_armas.json"))
+          import os
+          o = json.load(open(os.environ.get("ORDEN") or "prerender/armas/orden_armas.json"))
           G = int(o.get("mosaicos", 8))                     # G×G pedazos por arma, una máquina cada uno (hasta 60 a la vez)
           print("armas=" + json.dumps(o["armas"]))
           print("g=" + str(G))
@@ -145,7 +151,9 @@ jobs:
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           cd salida && ls -la
-          tar -cf armas_texturas.tar *
+          # un .tar POR ARMA (71 armas juntas pasarían el límite de 2 GB por archivo de una Release)
+          for j in *_real.json; do a="${j%_real.json}"; tar -cf "$a.tar" "${a}_color.png" "${a}_normal.png" "${a}_orm.png" "${a}_real.glb" "$j"; done
+          ls *.tar | wc -l
           gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --title "Armas · texturas propias (${{ needs.plan.outputs.res }} px)" \
             --notes "Texturas hechas con Blender (sin Tripo3D): color, normal (aristas redondeadas, grano, rayones) y ORM. Original: Cinema3DSHR/Extracci-n-Vertical@${{ needs.plan.outputs.origen }}." \
-            armas_texturas.tar
+            *.tar
