@@ -18,13 +18,17 @@ Pasos (todo en un solo .blend en memoria; Cycles en CPU sólo para HORNEAR textu
   5. Hornea: color, rugosidad, metal, AO y normal (relieve fino del grano y los rayones) a `res` px y arma el ORM (R=AO, G=rug., B=metal).
   6. Exporta GLB con esas 3 texturas (color JPEG, normal y ORM PNG) + las imágenes sueltas.
 
-Uso: blender -b -P texturizar_arma.py -- <arma.glb> <salida/> <res px> <muestras> [--solo-geo]
+Uso: blender -b -P texturizar_arma.py -- <arma.glb> <salida/> <res px> <muestras> [--solo-geo | --mosaico G k | --ensamblar <dir> G]
 """
 import bpy, bmesh, sys, os, math, json
 
 A = sys.argv[sys.argv.index("--") + 1:]
 GLB, OUT, RES, MUESTRAS = A[0], A[1], int(A[2]), int(A[3])
 SOLO_GEO = "--solo-geo" in A
+# REPARTO EN 60 MÁQUINAS (dueño: «tenés 60 máquinas, usalas»): la textura se parte en G×G mosaicos; cada máquina hornea UNO
+# (--mosaico G k: las UV se escalan para que sólo ese pedazo caiga en la imagen) y una última máquina los junta (--ensamblar <dir> G).
+MOSAICO = (int(A[A.index("--mosaico") + 1]), int(A[A.index("--mosaico") + 2])) if "--mosaico" in A else None
+ENSAMBLAR = (A[A.index("--ensamblar") + 1], int(A[A.index("--ensamblar") + 2])) if "--ensamblar" in A else None
 os.makedirs(OUT, exist_ok=True)
 NOMBRE = os.path.splitext(os.path.basename(GLB))[0]
 
@@ -226,77 +230,116 @@ proc = {r: mat_proc(r) for r in set(roles)}
 for i, r in enumerate(roles):
     ob.data.materials[i] = proc[r]
 
-# ------------------------------------------------------------------------------------------------ 5. hornear
-sc = bpy.context.scene
-sc.render.engine = "CYCLES"
-sc.cycles.device = "CPU"
-sc.cycles.samples = MUESTRAS
-sc.render.bake.margin = 8
-sc.render.bake.use_selected_to_active = False
+# ------------------------------------------------------------------------------------------------ 5. hornear (por mosaico) o ensamblar
+import numpy as np
+PASADAS = ["col", "rug", "ao", "nor", "met"]
+DATO = {"col": False, "rug": True, "ao": True, "nor": True, "met": True}
 
-def imagen(nombre, dato=False):
-    im = bpy.data.images.new(nombre, RES, RES, alpha=False, float_buffer=False)
+def imagen(nombre, dato=False, lado=RES):
+    im = bpy.data.images.new(nombre, lado, lado, alpha=False, float_buffer=False)
     if dato:
         im.colorspace_settings.name = "Non-Color"
     return im
 
-def poner_destino(im):
-    for m in proc.values():
-        nt = m.node_tree
-        n = nt.nodes.get("destino") or nt.nodes.new("ShaderNodeTexImage")
-        n.name = "destino"
-        n.image = im
-        nt.nodes.active = n
-
-def hornear(tipo, im, **kw):
-    poner_destino(im)
-    bpy.ops.object.bake(type=tipo, **kw)
-    print("horneado", tipo, im.name)
-
-ob.select_set(True)
-bpy.context.view_layer.objects.active = ob
-I_COL, I_RUG, I_AO, I_NOR = imagen("col"), imagen("rug", True), imagen("ao", True), imagen("nor", True)
-I_MET = imagen("met", True)
-hornear("DIFFUSE", I_COL, pass_filter={"COLOR"})
-hornear("ROUGHNESS", I_RUG)
-hornear("AO", I_AO)
-hornear("NORMAL", I_NOR, normal_space="TANGENT")
-# metal: se conecta el metal a la emisión y se hornea EMIT
-for r, m in proc.items():
-    nt = m.node_tree
-    b = nt.nodes["Principled BSDF"]
-    e = nt.nodes.new("ShaderNodeEmission"); e.name = "emit_met"
-    lk = [l for l in nt.links if l.to_socket == b.inputs["Metallic"]]
-    if lk:
-        nt.links.new(lk[0].from_socket, e.inputs["Color"])
-    else:
-        v = b.inputs["Metallic"].default_value
-        e.inputs["Color"].default_value = (v, v, v, 1)
-    nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs[0])
-hornear("EMIT", I_MET)
-
-# ORM (glTF: R = oclusión, G = rugosidad, B = metal)
-import numpy as np
 def px(im):
-    a = np.empty(RES * RES * 4, dtype=np.float32)
+    w, h = im.size
+    a = np.empty(w * h * 4, dtype=np.float32)
     im.pixels.foreach_get(a)
-    return a.reshape(RES, RES, 4)
-orm = np.ones((RES, RES, 4), dtype=np.float32)
-orm[..., 0] = px(I_AO)[..., 0] * 0.6 + 0.4      # AO suave (la luz del juego ya oscurece)
-orm[..., 1] = px(I_RUG)[..., 0]
-orm[..., 2] = px(I_MET)[..., 0]
-I_ORM = imagen("orm", True)
-I_ORM.pixels.foreach_set(orm.ravel())
+    return a.reshape(h, w, 4)
 
-def guardar(im, nombre, fmt):
+def guardar(im, nombre, fmt="PNG"):
     im.filepath_raw = os.path.join(OUT, nombre)
     im.file_format = fmt
     im.save()
-guardar(I_COL, NOMBRE + "_color.png", "PNG")
-guardar(I_NOR, NOMBRE + "_normal.png", "PNG")
-guardar(I_ORM, NOMBRE + "_orm.png", "PNG")
-for n, im in (("_ao.png", I_AO), ("_rug.png", I_RUG), ("_met.png", I_MET)):
-    guardar(im, NOMBRE + n, "PNG")
+
+if ENSAMBLAR is None:
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = MUESTRAS
+    sc.render.bake.margin = 8
+    sc.render.bake.use_selected_to_active = False
+    lado = RES
+    if MOSAICO:
+        G, k = MOSAICO
+        lado = RES // G
+        ox, oy = k % G, k // G
+        uv = ob.data.uv_layers.active.data
+        co = np.empty(len(uv) * 2, dtype=np.float32)
+        uv.foreach_get("uv", co)
+        co = co.reshape(-1, 2)
+        co[:, 0] = co[:, 0] * G - ox
+        co[:, 1] = co[:, 1] * G - oy
+        uv.foreach_set("uv", co.ravel())
+        print("mosaico %d de %d×%d (%d px)" % (k, G, G, lado))
+
+    def poner_destino(im):
+        for m in proc.values():
+            nt = m.node_tree
+            n = nt.nodes.get("destino") or nt.nodes.new("ShaderNodeTexImage")
+            n.name = "destino"
+            n.image = im
+            nt.nodes.active = n
+
+    def hornear(tipo, im, **kw):
+        poner_destino(im)
+        bpy.ops.object.bake(type=tipo, **kw)
+        print("horneado", tipo, im.name)
+
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    I = {n: imagen(n, DATO[n], lado) for n in PASADAS}
+    hornear("DIFFUSE", I["col"], pass_filter={"COLOR"})
+    hornear("ROUGHNESS", I["rug"])
+    hornear("AO", I["ao"])
+    hornear("NORMAL", I["nor"], normal_space="TANGENT")
+    for r, m in proc.items():                     # metal: se conecta el metal a la emisión y se hornea EMIT
+        nt = m.node_tree
+        b = nt.nodes["Principled BSDF"]
+        e = nt.nodes.new("ShaderNodeEmission"); e.name = "emit_met"
+        lk = [l for l in nt.links if l.to_socket == b.inputs["Metallic"]]
+        if lk:
+            nt.links.new(lk[0].from_socket, e.inputs["Color"])
+        else:
+            v = b.inputs["Metallic"].default_value
+            e.inputs["Color"].default_value = (v, v, v, 1)
+        nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs[0])
+    hornear("EMIT", I["met"])
+    if MOSAICO:
+        for n in PASADAS:
+            guardar(I[n], "%s_m%03d_%s.png" % (NOMBRE, MOSAICO[1], n))
+        print("LISTO mosaico", MOSAICO[1])
+        sys.exit(0)
+else:
+    # juntar los G×G mosaicos (fila 0 = abajo: Blender guarda las imágenes desde abajo)
+    D, G = ENSAMBLAR
+    T = RES // G
+    I = {}
+    for n in PASADAS:
+        big = np.zeros((RES, RES, 4), dtype=np.float32)
+        for k in range(G * G):
+            f = os.path.join(D, "%s_m%03d_%s.png" % (NOMBRE, k, n))
+            t = bpy.data.images.load(f)
+            if DATO[n]:
+                t.colorspace_settings.name = "Non-Color"
+            ox, oy = k % G, k // G
+            big[oy * T:(oy + 1) * T, ox * T:(ox + 1) * T] = px(t)
+            bpy.data.images.remove(t)
+        I[n] = imagen(n, DATO[n])
+        I[n].pixels.foreach_set(big.ravel())
+        print("ensamblado", n)
+
+# ORM (glTF: R = oclusión, G = rugosidad, B = metal)
+orm = np.ones((RES, RES, 4), dtype=np.float32)
+orm[..., 0] = px(I["ao"])[..., 0] * 0.6 + 0.4      # AO suave (la luz del juego ya oscurece)
+orm[..., 1] = px(I["rug"])[..., 0]
+orm[..., 2] = px(I["met"])[..., 0]
+I_ORM = imagen("orm", True)
+I_ORM.pixels.foreach_set(orm.ravel())
+I_COL, I_NOR = I["col"], I["nor"]
+guardar(I_COL, NOMBRE + "_color.png")
+guardar(I_NOR, NOMBRE + "_normal.png")
+guardar(I_ORM, NOMBRE + "_orm.png")
 
 # ------------------------------------------------------------------------------------------------ 6. material final con texturas y GLB
 fin = bpy.data.materials.new(NOMBRE + "_real")

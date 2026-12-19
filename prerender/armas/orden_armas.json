@@ -1,8 +1,11 @@
 {
-  "tag": "armas-texturas-v1",
-  "armas": ["m4a1"],
+  "tag": "armas-texturas-v2",
+  "armas": [
+    "m4a1"
+  ],
   "res": 2048,
   "muestras": 64,
   "origen_commit": "af6443cd4ec77f6e88301e08652b1bb6be75e8c4",
-  "nota": "Muestra pedida por el dueño (18/12/2026): texturas propias con desgaste para el M4A1, para comparar con Tripo3D."
+  "nota": "Muestra pedida por el dueño (18/12/2026): texturas propias con desgaste para el M4A1, para comparar con Tripo3D. v2: repartido en 8×8 = 64 máquinas (pedido del dueño: usar las 60).",
+  "mosaicos": 8
 }

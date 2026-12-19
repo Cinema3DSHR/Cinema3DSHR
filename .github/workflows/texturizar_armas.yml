@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       armas: ${{ steps.p.outputs.armas }}
+      trabajos: ${{ steps.p.outputs.trabajos }}
+      g: ${{ steps.p.outputs.g }}
       tag: ${{ steps.p.outputs.tag }}
       res: ${{ steps.p.outputs.res }}
       muestras: ${{ steps.p.outputs.muestras }}
@@ -31,7 +33,10 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           o = json.load(open("prerender/armas/orden_armas.json"))
+          G = int(o.get("mosaicos", 8))                     # G×G pedazos por arma, una máquina cada uno (hasta 60 a la vez)
           print("armas=" + json.dumps(o["armas"]))
+          print("g=" + str(G))
+          print("trabajos=" + json.dumps(["%s:%d" % (a, k) for a in o["armas"] for k in range(G * G)]))
           print("tag=" + o["tag"]); print("res=" + str(o.get("res", 2048))); print("muestras=" + str(o.get("muestras", 64)))
           print("origen=" + o["origen_commit"])
           PY
@@ -44,9 +49,13 @@ jobs:
       fail-fast: false
       max-parallel: 60
       matrix:
-        arma: ${{ fromJSON(needs.plan.outputs.armas) }}
+        t: ${{ fromJSON(needs.plan.outputs.trabajos) }}
+    env:
+      T: ${{ matrix.t }}
     steps:
       - uses: actions/checkout@v4
+      - id: t
+        run: echo "arma=${T%%:*}" >> "$GITHUB_OUTPUT" && echo "k=${T##*:}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
           path: ~/blender
@@ -70,19 +79,55 @@ jobs:
             tar -xJ -C "$HOME" -f /tmp/b.tar.xz
             mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
           fi
-      - name: Bajar el GLB original de ${{ matrix.arma }}
+      - name: Bajar el GLB original
         run: |
           mkdir -p /tmp/orig
-          curl -sSfL --retry 4 -o /tmp/orig/${{ matrix.arma }}.glb \
-            "https://raw.githubusercontent.com/Cinema3DSHR/Extracci-n-Vertical/${{ needs.plan.outputs.origen }}/assets/weapons/${{ matrix.arma }}.glb"
-          ls -la /tmp/orig
-      - name: Hornear texturas de ${{ matrix.arma }}
+          curl -sSfL --retry 4 -o /tmp/orig/${{ steps.t.outputs.arma }}.glb \
+            "https://raw.githubusercontent.com/Cinema3DSHR/Extracci-n-Vertical/${{ needs.plan.outputs.origen }}/assets/weapons/${{ steps.t.outputs.arma }}.glb"
+      - name: Hornear mosaico ${{ matrix.t }}
         run: |
           mkdir -p salida
-          "$HOME/blender/blender" -b -P prerender/armas/texturizar_arma.py -- /tmp/orig/${{ matrix.arma }}.glb salida \
-            "${{ needs.plan.outputs.res }}" "${{ needs.plan.outputs.muestras }}" 2>&1 | grep -E "LISTO|horneado|triáng|materiales|Error|Traceback|line [0-9]" || true
-          ls salida/${{ matrix.arma }}_real.glb
+          "$HOME/blender/blender" -b -P prerender/armas/texturizar_arma.py -- /tmp/orig/${{ steps.t.outputs.arma }}.glb salida \
+            "${{ needs.plan.outputs.res }}" "${{ needs.plan.outputs.muestras }}" --mosaico "${{ needs.plan.outputs.g }}" "${{ steps.t.outputs.k }}" 2>&1 \
+            | grep -E "LISTO|horneado|mosaico|Error|Traceback|line [0-9]" || true
           ls -la salida
+          ls salida/*_m*_col.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mos-${{ steps.t.outputs.arma }}-${{ steps.t.outputs.k }}
+          path: salida/*
+          retention-days: 7
+
+  ensamblar:
+    needs: [plan, hornear]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arma: ${{ fromJSON(needs.plan.outputs.armas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          test -x "$HOME/blender/blender"
+      - uses: actions/download-artifact@v4
+        with: {path: mos, pattern: "mos-${{ matrix.arma }}-*", merge-multiple: true}
+      - name: Juntar y armar el GLB
+        run: |
+          mkdir -p /tmp/orig salida
+          curl -sSfL --retry 4 -o /tmp/orig/${{ matrix.arma }}.glb \
+            "https://raw.githubusercontent.com/Cinema3DSHR/Extracci-n-Vertical/${{ needs.plan.outputs.origen }}/assets/weapons/${{ matrix.arma }}.glb"
+          ls mos | wc -l
+          "$HOME/blender/blender" -b -P prerender/armas/texturizar_arma.py -- /tmp/orig/${{ matrix.arma }}.glb salida \
+            "${{ needs.plan.outputs.res }}" "${{ needs.plan.outputs.muestras }}" --ensamblar mos "${{ needs.plan.outputs.g }}" 2>&1 \
+            | grep -E "LISTO|ensamblado|Error|Traceback|line [0-9]" || true
+          ls -la salida && ls salida/${{ matrix.arma }}_real.glb
       - uses: actions/upload-artifact@v4
         with:
           name: arma-${{ matrix.arma }}
@@ -90,7 +135,7 @@ jobs:
           retention-days: 14
 
   publicar:
-    needs: [plan, hornear]
+    needs: [plan, ensamblar]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
