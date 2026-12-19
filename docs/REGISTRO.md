@@ -10,6 +10,7 @@
   (copiar la lista a `orden_armas.json`).
 - M4 v3 (ajustes: desgaste en aristas, contraste, FDE, punto, AO) horneado en 64 máquinas: corrida 50423363889 OK, Release `armas-texturas-v3-m4`.
 - **Lanzadas las 71** (pedido del dueño 19/12): `orden_armas.json` = `orden_todas.json`, una máquina por arma (máx. 60 a la vez), límite 300 min por trabajo, Release `armas-texturas-v3`.
+- **Terminado:** corrida 50424031677, 71/71 OK, 71 .tar (1,3 GB) en `armas-texturas-v3`. Integradas en Extracción Vertical 0.85.
 
 ## 18/12/2026 · Armas de Extracción Vertical: texturas propias (flujo nuevo, no toca producciones)
 - Pedido del dueño: hacer nosotros las texturas de las armas (desgaste, realismo, livianas) en vez de Tripo3D. Muestra con el M4A1.
