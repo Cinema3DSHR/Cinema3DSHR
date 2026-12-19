@@ -40,7 +40,7 @@ def srgb(h):
 # Referencias de color (sRGB): anodizado negro mate ≈ #27282b; aluminio expuesto ≈ #a3a6aa; polímero FDE ≈ #a2937a (Magpul FDE varía
 # entre #ada092 y tonos más oscuros según la luz); polvo ≈ #6b6356.
 # (v3: FDE un poco más oscuro, el v2 se veía crema en el juego)
-C_ANOD, C_ALU, C_FDE, C_FDE_ROCE, C_POLVO = srgb("27282b"), srgb("a3a6aa"), srgb("958670"), srgb("b3a58c"), srgb("6b6356")
+C_ANOD, C_ALU, C_FDE, C_FDE_ROCE, C_POLVO = srgb("27282b"), srgb("989ba0"), srgb("958670"), srgb("b3a58c"), srgb("6b6356")
 C_ACERO = srgb("8f9297")      # acero pavonado/fosfatado gastado: gris claro en las aristas
 
 # ------------------------------------------------------------------------------------------------ 1. importar
@@ -163,8 +163,8 @@ def nodo(nt, tipo, x, y, **kw):
 # Parámetros por rol: rango de la máscara de desgaste, fuerza de rayones, rugosidad (base, gastada), metal (base, gastada),
 # relieve y escala del grano.
 PAR = {
-    "anodizado": dict(mk=(0.18, 0.30), ray=0.55, rug=(0.52, 0.28), met=(0.25, 1.0), bump=0.15, grano=1400.0),
-    "metal":     dict(mk=(0.16, 0.30), ray=0.45, rug=(0.45, 0.25), met=(0.6, 1.0), bump=0.12, grano=1400.0),
+    "anodizado": dict(mk=(0.21, 0.31), ray=0.18, rug=(0.52, 0.28), met=(0.35, 1.0), bump=0.15, grano=1400.0),
+    "metal":     dict(mk=(0.18, 0.30), ray=0.25, rug=(0.45, 0.25), met=(0.6, 1.0), bump=0.12, grano=1400.0),
     "fde":       dict(mk=(0.14, 0.32), ray=0.25, rug=(0.72, 0.48), met=(0.0, 0.0), bump=0.35, grano=2200.0),
     "polimero":  dict(mk=(0.15, 0.32), ray=0.20, rug=(0.78, 0.55), met=(0.0, 0.0), bump=0.30, grano=2200.0),
     "madera":    dict(mk=(0.14, 0.34), ray=0.30, rug=(0.62, 0.42), met=(0.0, 0.0), bump=0.25, grano=900.0),
@@ -252,8 +252,8 @@ def mat_proc(r, cb=None):
     var.inputs["Scale"].default_value = 14.0; var.inputs["Detail"].default_value = 4.0
     L(tc.outputs["Object"], var.inputs["Vector"])
     base = nodo(nt, "ShaderNodeMix", -400, -300, data_type="RGBA")
-    base.inputs["A"].default_value = [c * 0.82 for c in cb[:3]] + [1.0]
-    base.inputs["B"].default_value = [c * 1.12 for c in cb[:3]] + [1.0]
+    base.inputs["A"].default_value = [c * 0.76 for c in cb[:3]] + [1.0]     # (v3: más contraste en el cajón)
+    base.inputs["B"].default_value = [c * 1.18 for c in cb[:3]] + [1.0]
     if r == "madera":
         # vetas: ruido muy estirado a lo largo del arma (eje Y de Blender = largo del fusil) que oscurece/aclara la madera
         map_v = nodo(nt, "ShaderNodeMapping", -1200, -650)
@@ -426,7 +426,7 @@ else:
 
 # ORM (glTF: R = oclusión, G = rugosidad, B = metal)
 orm = np.ones((RES, RES, 4), dtype=np.float32)
-orm[..., 0] = px(I["ao"])[..., 0] * 0.6 + 0.4      # AO suave (la luz del juego ya oscurece)
+orm[..., 0] = px(I["ao"])[..., 0] * 0.7 + 0.3      # AO (v3: algo más marcado; v2 0,6+0,4) suave (la luz del juego ya oscurece)
 orm[..., 1] = px(I["rug"])[..., 0]
 orm[..., 2] = px(I["met"])[..., 0]
 I_ORM = imagen("orm", True)
