@@ -100,7 +100,12 @@ def destino(im):
         nuevo.data.materials[1] = mat_desc
 
 def bake(tipo, desde_original, **kw):
+    # el original está superpuesto a la malla nueva: en los horneados propios (oclusión) tiene que estar fuera del render,
+    # si no tapa toda la superficie y la oclusión sale negra
+    orig.hide_render = not desde_original
     sel([orig, nuevo] if desde_original else [nuevo], nuevo)
+    if not desde_original:
+        orig.select_set(False); orig.hide_set(True)
     b = sc.render.bake
     b.use_selected_to_active = desde_original
     if desde_original:

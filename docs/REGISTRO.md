@@ -975,3 +975,5 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
   quitada, nitidez, color, relieve por material (tela/cuero-goma/piel); `uniformes.json` (DOC pasa a gris carbón). Horneado nuevo
   `hornear_personaje.py` + flujo `hornear_personajes.yml` (una máquina por personaje; oclusión corta para marcar uniones de
   piezas). Los `.blend` de geometría viajan por Git LFS (`prerender/personajes/geo/`), Release `personajes-tex-v1`.
+- `personajes-tex-v1` salió con manchas negras: la oclusión se horneó con el original de Tripo visible y superpuesto (tapaba la
+  superficie). Corregido en `hornear_personaje.py` (original fuera del render en los horneados propios) → `personajes-tex-v2`.
