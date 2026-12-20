@@ -1062,3 +1062,5 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - Prueba de humo local: t4_5 y f5, 1 muestra a 12 px/m.
 
 - 20/12/2026 · Torre de noche: corrida 50608107050, 60/60 trabajos de render OK; el paso «juntar» falló en `pip install` (transitorio). Los artefactos `torreh-*` se empaquetaron a mano y se instalaron en Nexus (`assets/duelo/torre_noche/`).
+
+- 20/12/2026 · Personajes propios de Nexus con el flujo de Extracción Vertical: `fpa` (el de boina, con las banderas de los brazos y el pin de la boina TAPADOS en la textura), `rayo` y `cohete` pasan por `rehacer_personaje.py` (≈16.200 triángulos, mano del operador con guante táctico) y se hornean con `hornear_personajes.yml` (una máquina por personaje, Release `personajes-tex-nexus-v1`). Archivos traídos de la rama `ccr-32edc66f-ej3spe` (Extracción Vertical) sin modificarlos; los `.blend` de geometría van por Git LFS.
