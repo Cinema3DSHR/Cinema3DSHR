@@ -1,11 +1,1 @@
-{
-  "personajes": [
-    "fpa",
-    "rayo",
-    "cohete"
-  ],
-  "res": 2048,
-  "muestras": 64,
-  "tag": "personajes-tex-nexus-v1",
-  "lanzado": "2026-12-20 personajes propios de Nexus con el mismo flujo de EV"
-}
+{"personajes":["fpa"],"res":2048,"muestras":64,"tag":"personajes-tex-nexus-v2","lanzado":"2026-12-20 fpa con parches tapados (textura embebida corregida)"}
