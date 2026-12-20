@@ -1,0 +1,126 @@
+name: "Hornear Torre sobre las nubes (BLACK VEIL)"
+# pruebas/torre/torre.py + hornear.py: la torre del duelo (exportada por el juego) con la luz de la hora: la azotea por teselas
+# (8 × 6) con sus caras y la fachada como UN plano de frente (12 franjas) = 60 máquinas; empaquetar.py junta todo en páginas.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/torre/pedido_horneado.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      ppm: ${{ steps.p.outputs.ppm }}
+      nx: ${{ steps.p.outputs.nx }}
+      nz: ${{ steps.p.outputs.nz }}
+      entrada: ${{ steps.p.outputs.entrada }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/torre/pedido_horneado.json"))
+          nx, nz, nf = int(p.get("nx", 8)), int(p.get("nz", 6)), int(p.get("franjas_fachada", 12))
+          print("matriz=" + json.dumps([{"t": f"t{i}_{j}"} for i in range(nx) for j in range(nz)] + [{"t": f"f{k}"} for k in range(nf)]))
+          print("muestras=" + str(p.get("muestras", 256))); print("ppm=" + str(p.get("px_por_m", 70)))
+          print(f"nx={nx}"); print(f"nz={nz}"); print("entrada=" + p["entrada"] + "|" + p.get("hora", "manana") + "|" + str(nf))
+          PY
+  texturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: tex
+          key: torre-tex-${{ hashFiles('pruebas/torre/texturas.py') }}
+      - run: python3 pruebas/torre/texturas.py tex && ls -la tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: torreh-texturas
+          path: tex
+          retention-days: 3
+  render:
+    needs: [plan, texturas]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: torreh-texturas
+          path: tex
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          if [ ! -x "$HOME/blender/blender" ]; then
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              for URL in "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"; do
+                curl -sSL --retry 3 -o /tmp/b.tar.xz "$URL" && xz -t /tmp/b.tar.xz 2>/dev/null && ok=1 && break
+              done
+              [ $ok = 1 ] && break
+              sleep $((RANDOM % 20 + 10))
+            done
+            [ $ok = 1 ] || { echo "::error::no se pudo bajar Blender"; exit 1; }
+            tar -xJ -C "$HOME" -f /tmp/b.tar.xz
+            mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
+          fi
+      - name: Hornear tesela ${{ matrix.job.t }}
+        env:
+          NX: ${{ needs.plan.outputs.nx }}
+          NZ: ${{ needs.plan.outputs.nz }}
+        run: |
+          mkdir -p out
+          IFS='|' read -r ENT HORA NFR <<< "${{ needs.plan.outputs.entrada }}"
+          gunzip -c "pruebas/torre/$ENT" > /tmp/torre.json
+          MUESTRAS="${{ needs.plan.outputs.muestras }}" PPM="${{ needs.plan.outputs.ppm }}" NFR="$NFR" \
+            "$HOME/blender/blender" -b -P pruebas/torre/torre.py -- /tmp/torre.json "${HORA}_hornear" "${{ matrix.job.t }}" 1 out "$PWD/tex" 2>&1 | grep -E "LISTO|Error|Traceback|área|aviso|jugables|line [0-9]" || true
+          ls out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: torreh-${{ matrix.job.t }}
+          path: out
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 14
+  juntar:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: torreh-[tf]*
+          merge-multiple: true
+          path: teselas
+      - run: |
+          pip install -q pillow
+          ls teselas | wc -l
+          python3 pruebas/torre/empaquetar.py teselas paginas 4096
+          ls -la paginas
+      - uses: actions/upload-artifact@v4
+        with:
+          name: torre-horneado
+          path: paginas
+          compression-level: 0
+          retention-days: 30

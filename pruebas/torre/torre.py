@@ -10,8 +10,10 @@ import bpy, bmesh, sys, os, math, json
 from mathutils import Vector, Euler
 
 A = sys.argv[sys.argv.index("--") + 1:]
-ENTRADA, FOTO, FRANJA, NF, OUT, TEX = A[0], A[1], int(A[2]), int(A[3]), A[4], A[5]
+ENTRADA, FOTO, FRANJA_S, NF, OUT, TEX = A[0], A[1], A[2], int(A[3]), A[4], A[5]
 HORA, VISTA = FOTO.split("_", 1)
+HORNEAR = VISTA == "hornear"          # <hora>_hornear <tesela>: horneado para el juego (hornear.py), no una foto
+FRANJA = int(FRANJA_S) if FRANJA_S.isdigit() else 0
 DIST = float(os.environ.get("DISTANCIA", "300"))
 MUESTRAS = int(os.environ.get("MUESTRAS", "32"))
 RES = [int(x) for x in os.environ.get("RES", "1280,720").split(",")]
@@ -153,7 +155,10 @@ if NOCHE:
 def instancia(nombre, pos, giro):
     e = bpy.data.objects.new(nombre, None); e.instance_type = "COLLECTION"; e.instance_collection = TORRE
     e.location = pos; e.rotation_euler = (0, 0, giro); sc.collection.objects.link(e)
-instancia("su_torre", (0, 0, 0), 0.0)                       # la de enfrente (en el juego: su_puesto, en el origen)
+if HORNEAR:
+    sc.collection.children.link(TORRE)                       # se hornea la torre real (en el origen), no una instancia
+else:
+    instancia("su_torre", (0, 0, 0), 0.0)                   # la de enfrente (en el juego: su_puesto, en el origen)
 instancia("tu_torre", gb(0, 0, DIST), math.pi)             # la tuya: la misma, girada 180°, a DIST m
 
 # ------------------------------------------------------------------ mar de nubes: malla desplazada (como en el juego) + niebla
@@ -171,7 +176,10 @@ def nubes(nombre, lado, subdiv, z, fuerza, escala):
     b.inputs["Subsurface Scale"].default_value = 2.0
     o.data.materials.append(m)
     return o
-nubes("nubes_cerca", 1600, 420, -17.0, 16.0, 28.0)
+if HORNEAR:   # para hornear, las nubes más bajas (rebote de luz) y no tapan el pedazo de fachada que el juego muestra (hasta y ≈ −16)
+    nubes("nubes_cerca", 1600, 420, -21.0, 9.0, 28.0)
+else:
+    nubes("nubes_cerca", 1600, 420, -17.0, 16.0, 28.0)
 nubes("nubes_lejos", 9000, 160, -21.0, 30.0, 140.0)
 
 # ------------------------------------------------------------------ cielo y sol según la hora
@@ -209,6 +217,9 @@ else:
 so = bpy.data.objects.new("sol", sol); sc.collection.objects.link(so)
 so.rotation_euler = (-hacia_sol).to_track_quat("-Z", "Y").to_euler()
 
+if HORNEAR:
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hornear.py")).read())
+    sys.exit(0)
 # ------------------------------------------------------------------ cámaras (en coordenadas de Godot, como en shots_torres.gd)
 def tu(x, y, z):        # punto local de TU torre (girada 180°, a DIST) → global de Godot
     return (-x, y, DIST - z)

@@ -1033,3 +1033,15 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - Corrida 50583442241: 75/75 trabajos OK (72 franjas + plan, texturas, juntar) → `torre-fotos` (9 fotos + hoja). Visto: el cartel
   «TORRE A-01» queda tapado en parte por los caños verticales del centro; la mañana sale más amarilla que rosada. Se corrige en la
   ronda del horneado.
+
+## 20/12/2026 · BLACK VEIL · Horneado de la torre sobre las nubes, MAÑANA (`hornear_torre.yml`)
+- Pedido del dueño: «hacé el render del mapa», de mañana (la noche después); «la pared es un render de frente nomás: evitar caras
+  al pedo; lo jugable sí con sus caras».
+- `pruebas/torre/hornear.py` (lo ejecuta `torre.py` con `<hora>_hornear <tesela>`, misma escena, cielo y sol que la foto): lo de
+  arriba de la azotea (y ≥ −0,02) por teselas 8 × 6 con densidad por cara (70 frente, 48 piso, 45 costados/techos, 25 atrás,
+  abajo y adentro); lo de abajo (fachada, borde de la losa, lámparas, carteles: 13 467 caras) se hornea con selected-to-active
+  sobre UN plano de frente a z = 0,06, de y = 0 a −18 (más abajo siempre hay nubes), en 12 franjas de 3,3 m a 70 px/m.
+  48 + 12 = 60 trabajos, 256 muestras, 8 rebotes, OIDN con guías. Para hornear, las nubes de Blender van más bajas (sólo rebote).
+- `pruebas/torre/empaquetar.py`: copia del del duelo con prefijo «torre», teselas no cuadradas, zona 0 = fachada, 1 = azotea.
+- `torre7.json.gz` re-exportado: los caños del centro de la fachada se corrieron a x = 4,4 (tapaban el cartel «TORRE A-01»).
+- Prueba de humo local: t4_5 y f5 a 1 muestra y 12 px/m (sólo que el guion no falle).
