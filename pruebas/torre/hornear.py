@@ -27,9 +27,11 @@ sc.view_settings.view_transform = "AgX" if "AgX" in vt else "Filmic"
 for lk in ("AgX - Medium High Contrast", "Medium High Contrast"):
     try: sc.view_settings.look = lk; break
     except Exception: pass
-sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "0.0"))
+sc.view_settings.exposure = float(os.environ.get("EXPOSICION", "0.6" if NOCHE else "0.0"))      # de noche +0,6 como la foto de control
 sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS
 cy.use_adaptive_sampling = False; cy.use_denoising = False
+try: cy.use_light_tree = True        # de noche hay 42 lámparas: el árbol de luces evita ruido y tiempo
+except Exception: pass
 cy.max_bounces = 8; cy.diffuse_bounces = 8; cy.glossy_bounces = 3; cy.transmission_bounces = 3; cy.sample_clamp_indirect = 8; cy.seed = 1234
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"
 

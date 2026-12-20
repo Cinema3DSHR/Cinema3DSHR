@@ -1,12 +1,10 @@
 {
-  "nota": "Horneado de la torre sobre las nubes, MAÑANA (pedido del dueño 20/12/2026: «hacé el render del mapa… de mañana»; «la pared es un render de frente nomás»). Azotea con sus caras (70 frente / 48 piso / 45 costados y techos / 25 atrás); fachada = un plano de frente en 12 franjas.",
+  "nota": "Horneado de la torre sobre las nubes, NOCHE (pedido del dueño 20/12/2026): lámparas, ventanas y balizas encendidas, luna. Mismas densidades que la mañana (70 frente / 48 piso / 45 / 25); fachada = un plano de frente en 12 franjas.",
   "entrada": "torre7.json.gz",
-  "hora": "manana",
+  "hora": "noche",
   "nx": 8,
   "nz": 6,
-  "franjas_fachada": 0,
+  "franjas_fachada": 12,
   "muestras": 256,
-  "px_por_m": 70,
-  "nota_2": "Re-horneo SÓLO las 12 franjas de la fachada (nx = nz = 0): el denoise guardaba la franja cuadrada (233×233 en vez de 233×1260). La azotea queda de la corrida 50599429582.",
-  "nota_3": "Re-horneo SÓLO la azotea (48 teselas): la cara de arriba de la losa (bajo las juntas de las baldosas) había ido al plano de la fachada y por las juntas se veían las nubes (foto del dueño). Y_CORTE −0,02 → −0,2; esa cara a 8 px/m. La fachada queda de la corrida 50600291701."
+  "px_por_m": 70
 }

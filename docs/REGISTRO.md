@@ -1055,3 +1055,8 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   cara de arriba de la losa (y = −0,06) caía bajo `Y_CORTE` = −0,02 y se fue al plano de la fachada. `Y_CORTE` = −0,2 y esa cara
   a 8 px/m (`D_JUNTA`); se re-hornean sólo las 48 teselas de la azotea (`franjas_fachada` = 0).
 - Corrida 50602693173: 48/48 OK; empaquetada con las franjas de 50600291701 (3 páginas, 4,8 MB) e instalada (ronda 60k).
+
+## 20/12/2026 · BLACK VEIL · Horneado de la torre, NOCHE (`hornear_torre.yml`, `hora = noche`)
+- Pedido del dueño. Misma escena que la foto de noche (`torre.py`): luna, estrellas, 42 lámparas (focos, interiores, balizas), ventanas
+  y balizas con emisión. `hornear.py`: exposición +0,6 de noche y árbol de luces. 48 teselas de azotea + 12 franjas de fachada = 60 trabajos.
+- Prueba de humo local: t4_5 y f5, 1 muestra a 12 px/m.
