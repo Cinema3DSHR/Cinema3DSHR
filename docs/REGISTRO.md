@@ -959,3 +959,10 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 - v1 (`lab02-horneado-v1`): las 91 tareas terminaron bien en 49 min; 89 atlas que pesan 14 MB en WebP, todos a 70 px/m o más, con 231 mil triángulos. Al revisarlo en Godot faltaba el cielorraso de la planta 1 (su cara caía fuera de la franja de altura del nivel). Se corrigió en `zona_de` y se lanza la v2.
 - v3 (`lab02-horneado-v3`): el dueño pidió carriles libres PERO con coberturas a los costados de los pasillos (la v2 los había dejado vacíos). Mismo script; cambia `laboratorio.json`.
 - **Horneado parcial** (pedido del dueño: «no rehacer todo»): `plan_zonas.py` compara el mapa nuevo con el de la última horneada (`base_commit`) y `hornear_laboratorio.yml` sólo hornea las zonas que cambiaron (con 0,3 m de margen por el rebote de luz); el resto se copia de la Release `base_tag`. `"todo": true` en `orden_hornear.json` fuerza el horneado completo.
+
+## 20/12/2026 — Personajes de Extracción Vertical: retopología + manos (prueba, sin hornear)
+- `prerender/personajes/rehacer_personaje.py`: remallado por vóxeles + diezmado (ALFA 19 946 → ~13–18 k triángulos), pesos
+  transferidos del original y UV nuevas.
+- Manos: el dueño eligió la mano del operador de negro de Black Veil (`game/assets/characters/operator.fbx`, personaje Mixamo «Ch18»).
+  Modo `--mano_op`: se corta en la muñeca por sus pesos (Hand + dedos ≥ 0,5), se encaja en los huesos de cada mano y se copian los
+  pesos hueso por hueso. Verificado en el contenedor (Godot): los dedos cierran en puño. Horneado (`--hornear`) todavía sin correr.
