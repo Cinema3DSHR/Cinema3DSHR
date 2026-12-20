@@ -1,0 +1,9 @@
+{
+  "_nota": "Uniforme por personaje (retoque.py → recolorear). tono en grados (0–360), color destino sRGB 0–1. Sin reglas = colores del original retocados.",
+  "alfa":     {"nombre": "Azul policial", "recolor": []},
+  "vigia":    {"nombre": "Verde ranger", "recolor": []},
+  "doc":      {"nombre": "Gris carbón (médico)", "recolor": [{"tono": [195, 255], "sat_min": 0.12, "color": [0.30, 0.31, 0.32]}]},
+  "fantasma": {"nombre": "Camuflaje boscoso", "recolor": []},
+  "mortero":  {"nombre": "Desierto", "recolor": []},
+  "zapador":  {"nombre": "Camuflaje urbano", "recolor": []}
+}

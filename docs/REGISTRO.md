@@ -970,3 +970,8 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
   de goma en el dorso, barra de nudillos, protectores con ranuras en falanges, palma con grip en rombos, puntas reforzadas, puño
   elástico con abrojo, costuras) directo en su textura 1024 (sin Cycles), con normal y ORM. Sin uñas ni volumen extra. Unión: manga
   cortada con plano y tapada, puño del guante cilíndrico entrando en la manga. Verificado en el contenedor con animaciones del juego.
+- Ronda 3 (dueño: mano liviana, piezas que se distingan, uniformes distintos): mano a ~2400 triángulos (con 1200 el puño se
+  arrugaba; con 2400 se ve igual que la completa), personaje ≈ 16 200 triángulos (original 19–20 k). `retoque.py`: luz pintada
+  quitada, nitidez, color, relieve por material (tela/cuero-goma/piel); `uniformes.json` (DOC pasa a gris carbón). Horneado nuevo
+  `hornear_personaje.py` + flujo `hornear_personajes.yml` (una máquina por personaje; oclusión corta para marcar uniones de
+  piezas). Los `.blend` de geometría viajan por Git LFS (`prerender/personajes/geo/`), Release `personajes-tex-v1`.

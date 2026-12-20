@@ -13,7 +13,8 @@ Pasos:
   5. (--hornear) COLOR: proyección del color del original sobre la malla nueva (seleccionado → activo, Cycles CPU, sólo
      horneado de texturas). Guantes: tela táctica oscura. NORMAL: grano de tela + costuras suaves. AO de la malla nueva.
 
-Uso: blender -b -P rehacer_personaje.py -- <personaje.glb> <salida/> [--caras N] [--hornear RES MUESTRAS [--mosaico G k | --ensamblar dir G]]
+Uso: blender -b -P rehacer_personaje.py -- <personaje.glb> <salida/> [--caras N] [--mano_op operator.fbx]
+     (después: hornear_personaje.py sobre <salida>/<id>_geo.blend, en Cinema3DSHR Actions)
 """
 import bpy, bmesh, sys, os, math, json
 from mathutils import Vector, Matrix
@@ -22,7 +23,8 @@ A = sys.argv[sys.argv.index("--") + 1:]
 GLB, OUT = A[0], A[1]
 CARAS = int(A[A.index("--caras") + 1]) if "--caras" in A else 6000
 MANOS_GLB = A[A.index("--manos") + 1] if "--manos" in A else None   # manos de Black Veil (fuente/manos/rigde_arms, convertidas a GLB)
-MANO_OP = A[A.index("--mano_op") + 1] if "--mano_op" in A else None  # operator.fbx de Black Veil (Mixamo «Ch18»): mano con pesos por dedo
+MANO_OP = A[A.index("--mano_op") + 1] if "--mano_op" in A else None
+MANO_TRIS = int(A[A.index("--mano_tris") + 1]) if "--mano_tris" in A else 1200  # operator.fbx de Black Veil (Mixamo «Ch18»): mano con pesos por dedo
 HORNEAR = (int(A[A.index("--hornear") + 1]), int(A[A.index("--hornear") + 2])) if "--hornear" in A else None
 MOSAICO = (int(A[A.index("--mosaico") + 1]), int(A[A.index("--mosaico") + 2])) if "--mosaico" in A else None
 ENSAMBLAR = (A[A.index("--ensamblar") + 1], int(A[A.index("--ensamblar") + 2])) if "--ensamblar" in A else None
@@ -434,6 +436,13 @@ if MANO_OP:
                 pw = {P + lado + "Hand": 1.0}; tot = 1.0
             for n, w in pw.items():
                 mapa[n].add([i], w / tot, "REPLACE")
+        # mano liviana: ~1200 triángulos (colapso de aristas; los pesos de los dedos se interpolan)
+        sel([ob])
+        bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.quads_convert_to_tris()
+        bpy.ops.object.mode_set(mode="OBJECT")
+        dz = ob.modifiers.new("liviana", "DECIMATE"); dz.ratio = min(1.0, MANO_TRIS / max(len(me_h.polygons), 1))
+        bpy.ops.object.modifier_apply(modifier="liviana")
+        me_h = ob.data
         # dónde está cada vértice en la mano (para el diseño del guante)
         segs = [(0.0, hueso(lado + "ForeArm")), (1.0, (wd, cen_d))]
         for fi, dd in enumerate(DEDOS):
@@ -568,119 +577,11 @@ def exportar(nombre):
                               export_skins=True, export_animations=False, export_image_format="AUTO")
     orig.hide_set(False)
 
-if HORNEAR is None:
-    exportar(NOMBRE + "_geo.glb")
-    json.dump({"personaje": NOMBRE, "tri_original": len(orig.data.polygons), "tri_nuevo": tris, "forma": metodo},
-              open(os.path.join(OUT, NOMBRE + "_geo.json"), "w"))
-    print("LISTO (sólo forma)")
-    sys.exit(0)
-
-# ------------------------------------------------------------------------------------------------ 5. hornear (Cycles CPU, sólo texturas)
-import numpy as np
-RES, MUESTRAS = HORNEAR
-sc = bpy.context.scene
-sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = MUESTRAS
-sc.render.bake.margin = 8
-
-def imagen(nombre, dato=False):
-    im = bpy.data.images.new(nombre, RES, RES, alpha=False, float_buffer=False)
-    if dato:
-        im.colorspace_settings.name = "Non-Color"
-    return im
-
-def guardar(im, nombre):
-    im.filepath_raw = os.path.join(OUT, nombre); im.file_format = "PNG"; im.save()
-
-def nodo(nt, tipo, **kw):
-    n = nt.nodes.new(tipo)
-    for k, v in kw.items():
-        setattr(n, k, v)
-    return n
-
-# 5a. el original emite su propio color (para proyectarlo tal cual, sin luces)
-tex_orig = None
-for m in orig.data.materials:
-    for n in m.node_tree.nodes:
-        if n.type == "TEX_IMAGE" and n.image:
-            tex_orig = n.image
-mo = bpy.data.materials.new("orig_emite"); mo.use_nodes = True; nt = mo.node_tree; nt.nodes.clear()
-o_ = nodo(nt, "ShaderNodeOutputMaterial"); em = nodo(nt, "ShaderNodeEmission"); ti = nodo(nt, "ShaderNodeTexImage"); ti.image = tex_orig
-nt.links.new(ti.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], o_.inputs[0])
-orig.data.materials.clear(); orig.data.materials.append(mo)
-
-# 5b. la malla nueva: un material de horneado con la imagen destino activa + relieve de tela (para NORMAL)
-def mat_destino(im, tela=False):
-    m = bpy.data.materials.new("destino"); m.use_nodes = True; nt = m.node_tree
-    b = nt.nodes["Principled BSDF"]
-    if tela:
-        tc = nodo(nt, "ShaderNodeTexCoord")
-        # tejido: dos ruidos finos estirados en direcciones cruzadas + arrugas grandes suaves
-        mp1 = nodo(nt, "ShaderNodeMapping"); mp1.inputs["Scale"].default_value = (2600.0, 2600.0, 300.0)
-        mp2 = nodo(nt, "ShaderNodeMapping"); mp2.inputs["Scale"].default_value = (300.0, 2600.0, 2600.0)
-        n1 = nodo(nt, "ShaderNodeTexNoise"); n2 = nodo(nt, "ShaderNodeTexNoise"); n3 = nodo(nt, "ShaderNodeTexNoise")
-        n3.inputs["Scale"].default_value = 60.0; n3.inputs["Detail"].default_value = 3.0
-        for mp, n in ((mp1, n1), (mp2, n2)):
-            nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs[0], n.inputs["Vector"])
-            n.inputs["Scale"].default_value = 1.0; n.inputs["Detail"].default_value = 1.0
-        nt.links.new(tc.outputs["Object"], n3.inputs["Vector"])
-        s1 = nodo(nt, "ShaderNodeMath", operation="ADD"); nt.links.new(n1.outputs["Fac"], s1.inputs[0]); nt.links.new(n2.outputs["Fac"], s1.inputs[1])
-        s2 = nodo(nt, "ShaderNodeMath", operation="MULTIPLY_ADD"); s2.inputs[1].default_value = 3.0
-        nt.links.new(n3.outputs["Fac"], s2.inputs[0]); nt.links.new(s1.outputs[0], s2.inputs[2])
-        bu = nodo(nt, "ShaderNodeBump"); bu.inputs["Strength"].default_value = 0.35; bu.inputs["Distance"].default_value = 0.0006 * U
-        nt.links.new(s2.outputs[0], bu.inputs["Height"]); nt.links.new(bu.outputs[0], b.inputs["Normal"])
-    t = nodo(nt, "ShaderNodeTexImage"); t.image = im
-    nt.nodes.active = t
-    return m
-
-descarte = bpy.data.images.new("descarte", 16, 16)
-mat_desc = bpy.data.materials.new("descarte"); mat_desc.use_nodes = True
-_t = mat_desc.node_tree.nodes.new("ShaderNodeTexImage"); _t.image = descarte; mat_desc.node_tree.nodes.active = _t
-def poner(m, final=False):
-    """Material 0 = cuerpo (se hornea); material 1 = guante (ya pintado: durante el horneado escribe en una imagen de descarte)."""
-    nuevo.data.materials[0] = m
-    if len(nuevo.data.materials) > 1:
-        nuevo.data.materials[1] = (mat_guante or mat_desc) if final else mat_desc
-
-def bake(tipo, im, desde_original=False, **kw):
-    sel([orig, nuevo] if desde_original else [nuevo], nuevo)
-    b = sc.render.bake
-    b.use_selected_to_active = desde_original
-    if desde_original:
-        b.cage_extrusion = 0.012 * U; b.max_ray_distance = 0.04 * U
-    bpy.ops.object.bake(type=tipo, **kw)
-
-# Pose de reposo para hornear (sin el modificador de esqueleto)
-nuevo.modifiers["Armature"].show_render = False; nuevo.modifiers["Armature"].show_viewport = False
-for mod in orig.modifiers:
-    mod.show_render = False; mod.show_viewport = False
-
-I = {}
-I["col"] = imagen(NOMBRE + "_col"); poner(mat_destino(I["col"])); bake("EMIT", I["col"], desde_original=True)
-I["ao"] = imagen(NOMBRE + "_ao", True); poner(mat_destino(I["ao"])); bake("AO", I["ao"])
-I["nor"] = imagen(NOMBRE + "_nor", True); poner(mat_destino(I["nor"], tela=True)); bake("NORMAL", I["nor"], normal_space="TANGENT")
-
-def px(im):
-    a = np.empty(RES * RES * 4, dtype=np.float32); im.pixels.foreach_get(a); return a.reshape(RES, RES, 4)
-col = px(I["col"]); ao = px(I["ao"])
-# color final: el del original con la oclusión suave ya metida (el juego no tiene luces) y un poco más de contraste
-c = col[..., :3]
-c = np.clip((c - 0.5) * 1.08 + 0.5, 0, 1) * (ao[..., :1] * 0.45 + 0.55)
-out = np.dstack([c, np.ones((RES, RES, 1), np.float32)]).ravel()
-fin_c = imagen(NOMBRE + "_color"); fin_c.pixels.foreach_set(out); guardar(fin_c, NOMBRE + "_color.png")
-orm = np.dstack([ao[..., 0] * 0.6 + 0.4, np.full((RES, RES), 0.85, np.float32), np.zeros((RES, RES), np.float32), np.ones((RES, RES), np.float32)])
-fin_o = imagen(NOMBRE + "_orm", True); fin_o.pixels.foreach_set(orm.ravel()); guardar(fin_o, NOMBRE + "_orm.png")
-guardar(I["nor"], NOMBRE + "_normal.png")
-
-# GLB final con las texturas (material simple) y el esqueleto
-m = bpy.data.materials.new(NOMBRE + "_real"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
-t1 = nodo(nt, "ShaderNodeTexImage"); t1.image = bpy.data.images.load(os.path.join(OUT, NOMBRE + "_color.png"))
-t2 = nodo(nt, "ShaderNodeTexImage"); t2.image = bpy.data.images.load(os.path.join(OUT, NOMBRE + "_normal.png")); t2.image.colorspace_settings.name = "Non-Color"
-nm = nodo(nt, "ShaderNodeNormalMap")
-nt.links.new(t1.outputs[0], b.inputs["Base Color"]); nt.links.new(t2.outputs[0], nm.inputs["Color"]); nt.links.new(nm.outputs[0], b.inputs["Normal"])
-b.inputs["Roughness"].default_value = 0.85
-poner(m, final=True)
-nuevo.modifiers["Armature"].show_render = True; nuevo.modifiers["Armature"].show_viewport = True
-exportar(NOMBRE + "_real.glb")
-json.dump({"personaje": NOMBRE, "tri_original": len(orig.data.polygons), "tri_nuevo": tris, "forma": metodo, "res": RES,
-           "muestras": MUESTRAS}, open(os.path.join(OUT, NOMBRE + "_real.json"), "w"))
-print("LISTO", NOMBRE)
+exportar(NOMBRE + "_geo.glb")
+json.dump({"personaje": NOMBRE, "tri_original": len(orig.data.polygons), "tri_nuevo": tris, "forma": metodo},
+          open(os.path.join(OUT, NOMBRE + "_geo.json"), "w"))
+# .blend con todo lo necesario para hornear en otra máquina (hornear_personaje.py): original + nuevo + esqueleto + guante
+nuevo["personaje"] = NOMBRE; nuevo["U"] = U
+bpy.ops.file.pack_all()
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, NOMBRE + "_geo.blend"), compress=True)
+print("LISTO (forma + guante)")
