@@ -1020,3 +1020,13 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   igual de chico, 960 px). Se vuelve a hornear.
 - Corrida 50413623015: 60/60 OK → 4 páginas por zona, 25 Mpx, 1,9 MB WebP, 46 mil triángulos. Instalado en Operación Nexus
   (commit 4a92f20, ronda 60h).
+
+## 20/12/2026 · BLACK VEIL · Duelo TORRES SOBRE LAS NUBES: foto rápida de control (`foto_torre_nubes.yml`)
+- Pedido del dueño: mapa nuevo (dos torres iguales enfrentadas sobre un mar de nubes, distancia elegible) y «una prueba rápida de
+  1 foto, sin mucha calidad», de mañana, de día y de noche con luces. No es el horneado: sólo para ver cómo se ven los detalles.
+- `pruebas/torre/torre.py` (Blender 4.2, Cycles CPU, 32 muestras adaptativas + OIDN, 4 rebotes, 1280×720): la torre que exporta el
+  juego (`torre7.json.gz`, Operación Nexus `tools/duelo/exportar_puesto.gd … torre`) instanciada 2 veces (la tuya girada 180° a
+  300 m), carteles en texto, mar de nubes desplazado, cielo Nishita (mañana/día) o noche con estrellas, luna, lámparas, ventanas y
+  balizas; niebla por la pasada de distancia. Texturas Poly Haven CC0 (`texturas.py`, prueba varios ids).
+- 9 fotos (3 horas × mira/ojo/azotea) × 8 franjas = 72 trabajos (60 a la vez); `juntar.py` une las franjas y arma `hoja.jpg`
+  (artefacto `torre-fotos`). Prueba de humo local del guion: 96×54, 1 muestra (sólo que no falle).

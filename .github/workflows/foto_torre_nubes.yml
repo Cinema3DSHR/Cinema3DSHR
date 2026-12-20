@@ -1,0 +1,123 @@
+name: "Foto Torre sobre las nubes (BLACK VEIL)"
+# pruebas/torre/torre.py: las dos torres del duelo (exportadas por el juego), mar de nubes, cielo y luces de la hora. Cada foto se
+# reparte en franjas (una máquina por franja: 9 fotos × 8 franjas = 72 trabajos, 60 a la vez); juntar.py las une y arma la hoja.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/torre/pedido.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+      franjas: ${{ steps.p.outputs.franjas }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      distancia: ${{ steps.p.outputs.distancia }}
+      res: ${{ steps.p.outputs.res }}
+      entrada: ${{ steps.p.outputs.entrada }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/torre/pedido.json")); nf = int(p.get("franjas", 8))
+          print("matriz=" + json.dumps([{"f": f, "k": k} for f in p["fotos"] for k in range(nf)]))
+          print(f"franjas={nf}"); print("muestras=" + str(p.get("muestras", 32))); print("distancia=" + str(p.get("distancia", 300)))
+          print("res=" + p.get("res", "1280,720")); print("entrada=" + p["entrada"])
+          PY
+  texturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: tex
+          key: torre-tex-${{ hashFiles('pruebas/torre/texturas.py') }}
+      - run: python3 pruebas/torre/texturas.py tex && ls -la tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: torre-texturas
+          path: tex
+          retention-days: 3
+  render:
+    needs: [plan, texturas]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: torre-texturas
+          path: tex
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          if [ ! -x "$HOME/blender/blender" ]; then
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              for URL in "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"; do
+                curl -sSL --retry 3 -o /tmp/b.tar.xz "$URL" && xz -t /tmp/b.tar.xz 2>/dev/null && ok=1 && break
+              done
+              [ $ok = 1 ] && break
+              sleep $((RANDOM % 20 + 10))
+            done
+            [ $ok = 1 ] || { echo "::error::no se pudo bajar Blender"; exit 1; }
+            tar -xJ -C "$HOME" -f /tmp/b.tar.xz
+            mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
+          fi
+      - name: Foto ${{ matrix.job.f }} · franja ${{ matrix.job.k }}
+        env:
+          DISTANCIA: ${{ needs.plan.outputs.distancia }}
+          MUESTRAS: ${{ needs.plan.outputs.muestras }}
+          RES: ${{ needs.plan.outputs.res }}
+        run: |
+          mkdir -p out
+          gunzip -c "pruebas/torre/${{ needs.plan.outputs.entrada }}" > /tmp/torre.json
+          "$HOME/blender/blender" -b -P pruebas/torre/torre.py -- /tmp/torre.json "${{ matrix.job.f }}" "${{ matrix.job.k }}" "${{ needs.plan.outputs.franjas }}" out "$PWD/tex" 2>&1 | grep -E "LISTO|Error|Traceback|line [0-9]" || true
+          ls out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: torre-${{ matrix.job.f }}-${{ matrix.job.k }}
+          path: out
+          if-no-files-found: warn
+          retention-days: 7
+  juntar:
+    needs: [plan, render]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: torre-*_*-*
+          merge-multiple: true
+          path: franjas
+      - run: |
+          pip install -q pillow
+          ls franjas | wc -l
+          python3 pruebas/torre/juntar.py franjas fotos "${{ needs.plan.outputs.franjas }}"
+          ls -la fotos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: torre-fotos
+          path: fotos
+          compression-level: 0
+          retention-days: 30
