@@ -1030,3 +1030,6 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   balizas; niebla por la pasada de distancia. Texturas Poly Haven CC0 (`texturas.py`, prueba varios ids).
 - 9 fotos (3 horas × mira/ojo/azotea) × 8 franjas = 72 trabajos (60 a la vez); `juntar.py` une las franjas y arma `hoja.jpg`
   (artefacto `torre-fotos`). Prueba de humo local del guion: 96×54, 1 muestra (sólo que no falle).
+- Corrida 50583442241: 75/75 trabajos OK (72 franjas + plan, texturas, juntar) → `torre-fotos` (9 fotos + hoja). Visto: el cartel
+  «TORRE A-01» queda tapado en parte por los caños verticales del centro; la mañana sale más amarilla que rosada. Se corrige en la
+  ronda del horneado.
