@@ -966,3 +966,7 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 - Manos: el dueño eligió la mano del operador de negro de Black Veil (`game/assets/characters/operator.fbx`, personaje Mixamo «Ch18»).
   Modo `--mano_op`: se corta en la muñeca por sus pesos (Hand + dedos ≥ 0,5), se encaja en los huesos de cada mano y se copian los
   pesos hueso por hueso. Verificado en el contenedor (Godot): los dedos cierran en puño. Horneado (`--hornear`) todavía sin correr.
+- Ronda 2 (dueño: guantes negros, unión prolija): `prerender/personajes/guante.py` pinta un guante táctico negro (nailon, placa
+  de goma en el dorso, barra de nudillos, protectores con ranuras en falanges, palma con grip en rombos, puntas reforzadas, puño
+  elástico con abrojo, costuras) directo en su textura 1024 (sin Cycles), con normal y ORM. Sin uñas ni volumen extra. Unión: manga
+  cortada con plano y tapada, puño del guante cilíndrico entrando en la manga. Verificado en el contenedor con animaciones del juego.

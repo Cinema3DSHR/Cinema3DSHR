@@ -314,11 +314,13 @@ if MANOS_GLB:
         manos.append(ob)
     bpy.data.objects.remove(mano_ob)
 
-# 2 ter. MANO DEL OPERADOR DE NEGRO (elegida por el dueño 20/12/2026): operator.fbx de Black Veil (personaje Mixamo «Ch18», mismo
-# esqueleto que los nuestros). Se corta en la muñeca justo donde sus pesos pasan del antebrazo a la mano (Hand + dedos ≥ 0,5),
-# se encaja sobre la mano de cada lado (marco muñeca → nudillos, largo y ancho medidos en los huesos) y se copian sus pesos
-# hueso por hueso (mismos nombres Mixamo): los dedos se doblan igual que en el original. Conserva sus UV/textura para hornear.
-mano_fuente = []      # copias con UV y material del operador (fuente del color al hornear y vista previa)
+# 2 ter. MANO DEL OPERADOR DE NEGRO (elegida por el dueño 20/12/2026) CON GUANTE TÁCTICO: operator.fbx de Black Veil (personaje
+# Mixamo «Ch18», mismo esqueleto). Se toma la mano + un tramo de antebrazo (el puño del guante), se corta con un PLANO limpio, se
+# encaja sobre la mano de cada lado (largo y ancho medidos en los huesos, sin engrosar: el guante va pegado) y se copian sus pesos
+# hueso por hueso. La manga del personaje se corta con otro plano un poco antes de la muñeca y se tapa; el puño del guante entra
+# en la manga como un cilindro parejo (radio fijado), así la unión queda uniforme. Cada vértice guarda dónde está en la mano
+# (hueso, tramo, palma/dorso) para pintar el guante (ver pintar_guante).
+mano_fuente = []
 if MANO_OP:
     import numpy as np
     for m in manos:
@@ -341,51 +343,89 @@ if MANO_OP:
         return (arm2.matrix_world @ b.head_local, arm2.matrix_world @ b.tail_local) if b else None
     def marco(fh, lado):
         w = fh(lado + "Hand")[0]
+        codo = fh(lado + "ForeArm")[0]
         bases = [fh(lado + "Hand" + d + "1")[0] for d in DEDOS[1:]]
         cen = sum(bases, Vector()) / 4
         fwd = (cen - w).normalized()
         ac = bases[0] - bases[3]; ancho = ac.length; ac = (ac - fwd * ac.dot(fwd)).normalized()
         nor = fwd.cross(ac).normalized()
         t3 = fh(lado + "HandMiddle3")[1]
-        return w, fwd, ac, nor, (t3 - w).dot(fwd), ancho
+        return w, fwd, ac, nor, (t3 - w).dot(fwd), ancho, (w - codo).normalized(), cen
     gnom = {g.index: g.name for g in src.vertex_groups}
     huesos_destino = {b.name for b in arm.data.bones}
+    bmc = bmesh.new(); bmc.from_mesh(cuerpo.data)
     for lado in ["Left", "Right"]:
-        ws, fs, as_, ns, ls, an_s = marco(hueso2, lado)
-        wd, fd, ad, nd, ld, an_d = marco(hueso, lado)
-        claves = {P2 + lado + "Hand"} | {P2 + lado + "Hand" + d + str(k) for d in DEDOS for k in (1, 2, 3, 4)}
-        # vértices de la mano: peso sumado en Hand + dedos ≥ 0,5 (corte justo en la muñeca)
-        en_mano = {}
+        ws, fs, as_, ns, ls, an_s, fa_s, _c = marco(hueso2, lado)
+        wd, fd, ad, nd, ld, an_d, fa, cen_d = marco(hueso, lado)
+        # --- manga del personaje: plano un poco antes de la muñeca, se borra lo que sigue (mano/guante de Tripo)
+        xc = -0.06 * ld
+        cerca = [f for f in bmc.faces if any((v.co - wd).length < 0.30 * U for v in f.verts)]
+        geo = list({v for f in cerca for v in f.verts}) + list({e for f in cerca for e in f.edges}) + cerca
+        bmesh.ops.bisect_plane(bmc, geom=geo, dist=1e-6, plane_co=wd + fa * xc, plane_no=fa)
+        fuera = [v for v in bmc.verts if (v.co - wd).dot(fa) > xc + 1e-5 and (v.co - wd).length < 0.30 * U]
+        bmesh.ops.delete(bmc, geom=fuera, context="VERTS")
+        anillo = [v for v in bmc.verts if abs((v.co - wd).dot(fa) - xc) < 1e-4 and (v.co - wd).length < 0.2 * U]
+        c_s = sum((v.co for v in anillo), Vector()) / max(len(anillo), 1)
+        r_s = sorted(((v.co - c_s) - fa * (v.co - c_s).dot(fa)).length for v in anillo)[len(anillo) // 2] if anillo else 0.03 * U
+        # --- mano del operador: mano + dedos + tramo de antebrazo, cortada con un plano 0,35 del largo de la mano antes de la muñeca
+        claves = {P2 + lado + "Hand", P2 + lado + "ForeArm"} | {P2 + lado + "Hand" + d + str(k) for d in DEDOS for k in (1, 2, 3, 4)}
+        dentro = set()
         for v in me_s.vertices:
             pm = sum(g.weight for g in v.groups if gnom.get(g.group) in claves)
             tot = sum(g.weight for g in v.groups) or 1.0
-            if pm / tot >= 0.5:
-                en_mano[v.index] = v
+            if pm / tot >= 0.5 and (v.co - ws).dot(fa_s) > -0.6 * ls:
+                dentro.add(v.index)
         bm = bmesh.new(); bm.from_mesh(me_s); bm.verts.ensure_lookup_table()
-        dvl = bm.verts.layers.deform.verify()
-        fuera = [v for v in bm.verts if v.index not in en_mano]
-        bmesh.ops.delete(bm, geom=fuera, context="VERTS")
-        s = ld / ls; sa = max(0.8, min(1.35, (an_d / an_s) / s))
-        F0 = Matrix((fs, as_, ns)); F = Matrix((fd, ad, nd))
-        M = F.transposed() @ Matrix.Diagonal((s, s * sa, s * 1.12)) @ F0
-        base = wd - fd * 0.002 * U
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in dentro], context="VERTS")
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-6,
+                               plane_co=ws - fa_s * 0.35 * ls, plane_no=fa_s, clear_inner=True)
+        # piezas sueltas (restos de manga): quedarse con la isla más grande
+        islas = []; vistos = set()
         for v in bm.verts:
-            v.co = base + M @ (v.co - ws)
+            if v in vistos: continue
+            pila = [v]; isla = []
+            vistos.add(v)
+            while pila:
+                a = pila.pop(); isla.append(a)
+                for e in a.link_edges:
+                    b = e.other_vert(a)
+                    if b not in vistos:
+                        vistos.add(b); pila.append(b)
+            islas.append(isla)
+        islas.sort(key=len, reverse=True)
+        bmesh.ops.delete(bm, geom=[v for isla in islas[1:] for v in isla], context="VERTS")
+        s = ld / ls; sa = max(0.85, min(1.25, (an_d / an_s) / s))
+        F0 = Matrix((fs, as_, ns)); F = Matrix((fd, ad, nd))
+        M = F.transposed() @ Matrix.Diagonal((s, s * sa, s * sa)) @ F0
+        for v in bm.verts:
+            v.co = wd + M @ (v.co - ws)
+        # puño parejo: dentro de la manga y hasta la muñeca, un cilindro de radio fijo (≤ 90 % de la boca de la manga)
+        def radial(co):
+            r = co - c_s; return r - fa * r.dot(fa)
+        rw = [radial(v.co).length for v in bm.verts if 0.03 * ld < (v.co - wd).dot(fa) < 0.08 * ld]
+        r_w = sorted(rw)[len(rw) // 2] if rw else r_s * 0.8
+        r_p = min(r_w * 1.02, 0.9 * r_s)
+        for v in bm.verts:
+            x = (v.co - wd).dot(fa)
+            if x < 0.05 * ld:
+                k = 1.0 if x < 0.0 else 1.0 - x / (0.05 * ld)
+                rv = radial(v.co); L = rv.length
+                if L > 1e-6:
+                    v.co += rv * ((r_p / L - 1.0) * k)
         me_h = bpy.data.meshes.new("mano_" + lado); bm.to_mesh(me_h); bm.free()
         ob = bpy.data.objects.new("mano_" + lado, me_h)
         bpy.context.scene.collection.objects.link(ob)
-        # pesos: los mismos del operador, renombrados al prefijo de nuestro esqueleto (sólo huesos que existen)
+        if np.linalg.det(np.array(M)) < 0:
+            me_h.flip_normals()
+        # pesos del operador, renombrados al prefijo de nuestro esqueleto
         for idx, nme in gnom.items():
             dst = P + nme[len(P2):] if nme.startswith(P2) else nme
             if dst in huesos_destino and nme[len(P2):].startswith(lado):
                 ob.vertex_groups.new(name=dst)
         mapa = {g.name: g for g in ob.vertex_groups}
-        # bmesh conservó la capa deform con los índices de grupo del original: traducirlos
         bm2 = bmesh.new(); bm2.from_mesh(me_h); dl = bm2.verts.layers.deform.verify()
-        pesos_v = []
-        for v in bm2.verts:
-            pesos_v.append({gnom[k]: w for k, w in v[dl].items() if k in gnom})
-        bm2.verts.layers.deform.remove(dl)          # se borran los índices viejos antes de escribir los nuevos
+        pesos_v = [{gnom[k]: w for k, w in v[dl].items() if k in gnom} for v in bm2.verts]
+        bm2.verts.layers.deform.remove(dl)
         bm2.to_mesh(me_h); bm2.free()
         for i, pw in enumerate(pesos_v):
             pw = {P + n[len(P2):]: w for n, w in pw.items() if (P + n[len(P2):]) in mapa}
@@ -394,23 +434,40 @@ if MANO_OP:
                 pw = {P + lado + "Hand": 1.0}; tot = 1.0
             for n, w in pw.items():
                 mapa[n].add([i], w / tot, "REPLACE")
+        # dónde está cada vértice en la mano (para el diseño del guante)
+        segs = [(0.0, hueso(lado + "ForeArm")), (1.0, (wd, cen_d))]
+        for fi, dd in enumerate(DEDOS):
+            for kk in (1, 2, 3):
+                h = hueso(lado + "Hand" + dd + str(kk))
+                if h: segs.append((10.0 * (fi + 1) + kk, h))
+        dorso = nd if nd.z > 0 else -nd                    # pose T de Mixamo: palmas hacia abajo
+        me_h.update()
+        vals = {n: [0.0] * len(me_h.vertices) for n in ("g_seg", "g_t", "g_lado", "g_x", "g_y", "g_k")}
+        xk = (cen_d - wd).dot(fd)
+        for v in me_h.vertices:
+            best = None
+            for sid, (a, b) in segs:
+                ab = b - a; t = max(0.0, min(1.0, (v.co - a).dot(ab) / max(ab.length_squared, 1e-12)))
+                d_ = (v.co - (a + ab * t)).length
+                if best is None or d_ < best[0]: best = (d_, sid, t)
+            x = (v.co - wd).dot(fa)
+            sid, t = best[1], best[2]
+            if x < 0.02 * ld: sid, t = 0.0, max(0.0, min(1.0, 1.0 + x / (0.35 * ld)))
+            vals["g_seg"][v.index] = sid
+            vals["g_t"][v.index] = t
+            vals["g_lado"][v.index] = v.normal.dot(dorso)
+            vals["g_x"][v.index] = x / ld
+            vals["g_y"][v.index] = (v.co - wd).dot(ad) / an_d
+            vals["g_k"][v.index] = ((v.co - wd).dot(fd) - xk) / ld          # 0 = línea de nudillos
+        for n_, vv in vals.items():
+            me_h.attributes.new(n_, "FLOAT", "POINT")
+            me_h.attributes[n_].data.foreach_set("value", vv)
         for p in me_h.polygons:
             p.use_smooth = True
-        if np.linalg.det(np.array(M)) < 0:
-            me_h.flip_normals()
-        copia = ob.copy(); copia.data = me_h.copy(); copia.name = "mano_fuente_" + lado
-        bpy.context.scene.collection.objects.link(copia)
-        for mt in src.data.materials:
-            copia.data.materials.append(mt)
-        mano_fuente.append(copia)
-        # quitar la mano/guante del original más allá de la muñeca (el puño de la manga queda)
-        for v in cuerpo.data.vertices:
-            rel = v.co - wd
-            if rel.dot(fd) > 0.004 * U and rel.length < 0.14 * U:
-                quitar.add(v.index)
-        print("MANO_OP", lado, "caras", len(me_h.polygons), "escala", round(s, 4), "ancho", round(sa, 3))
+        print("MANO_OP", lado, "caras", len(me_h.polygons), "escala", round(s, 4), "ancho", round(sa, 3),
+              "manga r", round(r_s / U, 4), "puño r", round(r_p / U, 4))
         manos.append(ob)
-    mats_op = list(src.data.materials)
+    bmc.to_mesh(cuerpo.data); bmc.free()
     bpy.data.objects.remove(src); bpy.data.objects.remove(arm2)
 
 bm = bmesh.new(); bm.from_mesh(cuerpo.data); bm.verts.ensure_lookup_table()
@@ -434,9 +491,11 @@ for p in cuerpo.data.polygons:
     p.use_smooth = True
 # materiales: 0 = cuerpo (color proyectado), 1 = guante
 mc = bpy.data.materials.new("p_cuerpo"); mg = bpy.data.materials.new("p_guante")
-cuerpo.data.materials.append(mc); cuerpo.data.materials.append(mg)
+cuerpo.data.materials.clear(); cuerpo.data.materials.append(mc); cuerpo.data.materials.append(mg)
+for p in cuerpo.data.polygons:
+    p.material_index = 0
 for m in manos:
-    m.data.materials.append(mc); m.data.materials.append(mg)
+    m.data.materials.clear(); m.data.materials.append(mc); m.data.materials.append(mg)
     for p in m.data.polygons:
         p.material_index = 1
 sel([cuerpo] + manos, cuerpo)
@@ -453,12 +512,50 @@ bpy.ops.object.modifier_apply(modifier="wn")
 while nuevo.data.uv_layers:
     nuevo.data.uv_layers.remove(nuevo.data.uv_layers[0])
 nuevo.data.uv_layers.new(name="UV")
-bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, scale_to_bounds=False)
-bpy.ops.uv.pack_islands(rotate=True, margin=0.004)
+# cuerpo (material 0) y guante (material 1) en espacios UV separados: el guante tiene su propia textura
+for idx in (0, 1):
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="DESELECT")
+    nuevo.active_material_index = idx; bpy.ops.object.material_slot_select()
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, scale_to_bounds=False)
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, margin=0.004 if idx == 0 else 0.01)
 bpy.ops.object.mode_set(mode="OBJECT")
 tris = len(nuevo.data.polygons)
 print("TRIANGULOS", NOMBRE, len(orig.data.polygons), "→", tris)
+
+# guante táctico negro pintado en su textura (guante.py)
+def nodo(nt, tipo, **kw):
+    n = nt.nodes.new(tipo)
+    for k, v in kw.items():
+        setattr(n, k, v)
+    return n
+def imagen_desde(nombre, arr, dato=False):
+    R_ = arr.shape[0]
+    im = bpy.data.images.new(nombre, R_, R_, alpha=False)
+    if dato:
+        im.colorspace_settings.name = "Non-Color"
+    import numpy as _np
+    im.pixels.foreach_set(_np.dstack([arr, _np.ones(arr.shape[:2], _np.float32)]).astype(_np.float32).ravel())
+    im.filepath_raw = os.path.join(OUT, nombre + ".png"); im.file_format = "PNG"; im.save()
+    return im
+mat_guante = None
+if MANO_OP:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import guante
+    gc, go, gn, _m = guante.pintar(nuevo.data, 1024)
+    ig = {"color": imagen_desde(NOMBRE + "_guante_color", gc), "orm": imagen_desde(NOMBRE + "_guante_orm", go, True),
+          "normal": imagen_desde(NOMBRE + "_guante_normal", gn, True)}
+    mat_guante = bpy.data.materials.new("guante"); mat_guante.use_nodes = True; nt = mat_guante.node_tree
+    b = nt.nodes["Principled BSDF"]
+    t1 = nodo(nt, "ShaderNodeTexImage"); t1.image = ig["color"]
+    t2 = nodo(nt, "ShaderNodeTexImage"); t2.image = ig["normal"]
+    t3 = nodo(nt, "ShaderNodeTexImage"); t3.image = ig["orm"]
+    nm = nodo(nt, "ShaderNodeNormalMap"); sp = nodo(nt, "ShaderNodeSeparateColor")
+    nt.links.new(t1.outputs[0], b.inputs["Base Color"]); nt.links.new(t2.outputs[0], nm.inputs["Color"])
+    nt.links.new(nm.outputs[0], b.inputs["Normal"]); nt.links.new(t3.outputs[0], sp.inputs[0])
+    nt.links.new(sp.outputs[1], b.inputs["Roughness"]); b.inputs["Metallic"].default_value = 0.0
+    nuevo.data.materials[1] = mat_guante
+    print("GUANTE pintado", int(_m.sum()), "píxeles")
 
 # al esqueleto
 nuevo.parent = arm
@@ -473,12 +570,6 @@ def exportar(nombre):
 
 if HORNEAR is None:
     exportar(NOMBRE + "_geo.glb")
-    if mano_fuente:
-        for c in mano_fuente:
-            c.parent = arm; c.modifiers.new("Armature", "ARMATURE").object = arm
-        sel([arm] + mano_fuente, mano_fuente[0])
-        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, NOMBRE + "_manos_tex.glb"), export_format="GLB", use_selection=True,
-                                  export_skins=True, export_animations=False, export_image_format="JPEG")
     json.dump({"personaje": NOMBRE, "tri_original": len(orig.data.polygons), "tri_nuevo": tris, "forma": metodo},
               open(os.path.join(OUT, NOMBRE + "_geo.json"), "w"))
     print("LISTO (sólo forma)")
@@ -541,9 +632,14 @@ def mat_destino(im, tela=False):
     nt.nodes.active = t
     return m
 
-def poner(m):
-    nuevo.data.materials.clear()
-    nuevo.data.materials.append(m)
+descarte = bpy.data.images.new("descarte", 16, 16)
+mat_desc = bpy.data.materials.new("descarte"); mat_desc.use_nodes = True
+_t = mat_desc.node_tree.nodes.new("ShaderNodeTexImage"); _t.image = descarte; mat_desc.node_tree.nodes.active = _t
+def poner(m, final=False):
+    """Material 0 = cuerpo (se hornea); material 1 = guante (ya pintado: durante el horneado escribe en una imagen de descarte)."""
+    nuevo.data.materials[0] = m
+    if len(nuevo.data.materials) > 1:
+        nuevo.data.materials[1] = (mat_guante or mat_desc) if final else mat_desc
 
 def bake(tipo, im, desde_original=False, **kw):
     sel([orig, nuevo] if desde_original else [nuevo], nuevo)
@@ -582,7 +678,7 @@ t2 = nodo(nt, "ShaderNodeTexImage"); t2.image = bpy.data.images.load(os.path.joi
 nm = nodo(nt, "ShaderNodeNormalMap")
 nt.links.new(t1.outputs[0], b.inputs["Base Color"]); nt.links.new(t2.outputs[0], nm.inputs["Color"]); nt.links.new(nm.outputs[0], b.inputs["Normal"])
 b.inputs["Roughness"].default_value = 0.85
-poner(m)
+poner(m, final=True)
 nuevo.modifiers["Armature"].show_render = True; nuevo.modifiers["Armature"].show_viewport = True
 exportar(NOMBRE + "_real.glb")
 json.dump({"personaje": NOMBRE, "tri_original": len(orig.data.polygons), "tri_nuevo": tris, "forma": metodo, "res": RES,
