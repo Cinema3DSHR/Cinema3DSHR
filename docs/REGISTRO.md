@@ -1051,3 +1051,6 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - Corrida 50600291701 (sólo fachada, 12/12 OK) + azotea de 50599429582, empaquetadas a mano con `empaquetar.py` (recorta las
   columnas negras de las franjas de los bordes): 3 páginas (fachada 2944×1280 con 24 triángulos; azotea 4096² y 4032×960 con
   24 mil), 4,7 MB. Instalado en Operación Nexus (`game/assets/duelo/torre/`, ronda 60j).
+- Foto del dueño (teléfono): el piso de la azotea «separado»: por las juntas de 2 cm entre baldosas se veían las nubes. Causa: la
+  cara de arriba de la losa (y = −0,06) caía bajo `Y_CORTE` = −0,02 y se fue al plano de la fachada. `Y_CORTE` = −0,2 y esa cara
+  a 8 px/m (`D_JUNTA`); se re-hornean sólo las 48 teselas de la azotea (`franjas_fachada` = 0).

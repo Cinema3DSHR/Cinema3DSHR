@@ -10,11 +10,13 @@ PREF = "torre"
 PPM = float(os.environ.get("PPM", "70")); MAXN = int(os.environ.get("MAX_ATLAS", "4096"))
 NX, NZ = int(os.environ.get("NX", "8")), int(os.environ.get("NZ", "6"))
 X0, X1, Z0, Z1 = -20.0, 20.0, -26.0, 1.6          # azotea (coords de Godot)
-Y_CORTE = -0.02                                   # debajo de esto: fachada (va al plano)
+Y_CORTE = -0.2                                    # debajo de esto: fachada (va al plano). La cara de arriba de la losa (y = −0,06,
+                                                  # lo que se ve por las juntas de las baldosas) es del piso: si iba al plano, por las
+                                                  # juntas se veían las nubes (corrida 50599429582)
 Z_PL = 0.06                                       # el plano de la fachada (apenas delante de los paños de hormigón)
 Y_BAJO = -float(os.environ.get("FACHADA_VISIBLE", "18"))   # hasta dónde baja el plano (más abajo siempre hay nubes)
 NFR = int(os.environ.get("NFR", "12"))
-D_FRENTE = PPM; D_PISO = float(os.environ.get("D_PISO", "48")); D_MEDIA = float(os.environ.get("D_MEDIA", "45")); D_BAJA = float(os.environ.get("D_BAJA", "25"))
+D_FRENTE = PPM; D_PISO = float(os.environ.get("D_PISO", "48")); D_MEDIA = float(os.environ.get("D_MEDIA", "45")); D_BAJA = float(os.environ.get("D_BAJA", "25")); D_JUNTA = float(os.environ.get("D_JUNTA", "8"))
 
 def to_godot(v):
     return (round(v.x, 4), round(v.z, 4), round(-v.y, 4))
@@ -63,6 +65,7 @@ def densidad(mat, c, nb):
     nx, ny, nz = nb.x, nb.z, -nb.y              # normal en ejes de Godot (z = hacia el enemigo)
     gy = c.z
     if mat in ("m_interior",): return D_BAJA
+    if gy < -0.03: return D_JUNTA               # la losa debajo de las baldosas: sólo se ve por juntas de 2 cm
     if ny < -0.5: return D_BAJA                 # caras de abajo
     if nz < -0.4: return D_BAJA                 # miran para atrás: nadie las ve
     if ny > 0.5: return D_PISO if gy < 0.3 else D_MEDIA   # piso de la azotea / techos de cosas
@@ -223,7 +226,7 @@ def hornear(tes):
             co = jo.matrix_world @ me.vertices[me.loops[li].vertex_index].co
             data["v"].extend(to_godot(co)); u = uva[li].uv; data["uv"].extend((round(u.x, 5), round(1.0 - u.y, 5)))
         data["n"] += 1
-    json.dump({"tesela": tes, "atlas": n, "px_m": round(n * dens, 1), "densidades": [D_FRENTE, D_PISO, D_MEDIA, D_BAJA], "area_m2": round(Ar, 1), "muestras": MUESTRAS, "semilla": D["semilla"], "malla": data},
+    json.dump({"tesela": tes, "atlas": n, "px_m": round(n * dens, 1), "densidades": [D_FRENTE, D_PISO, D_MEDIA, D_BAJA, D_JUNTA], "area_m2": round(Ar, 1), "muestras": MUESTRAS, "semilla": D["semilla"], "malla": data},
               open(os.path.join(OUT, f"{PREF}_{tes}.json"), "w"), separators=(",", ":"))
     bpy.data.objects.remove(jo)
     for src, m0 in respaldo.items():
