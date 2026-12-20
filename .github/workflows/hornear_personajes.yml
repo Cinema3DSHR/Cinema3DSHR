@@ -10,6 +10,9 @@ on:
       orden:
         description: "archivo de pedido"
         default: "prerender/personajes/orden_personajes.json"
+  push:
+    branches: ['ccr-32edc66f-ej3spe']
+    paths: ['prerender/personajes/orden_personajes.json']
 
 permissions:
   contents: write

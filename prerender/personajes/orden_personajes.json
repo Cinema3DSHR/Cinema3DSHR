@@ -1,6 +1,14 @@
 {
-  "personajes": ["alfa", "vigia", "doc", "fantasma", "mortero", "zapador"],
+  "personajes": [
+    "alfa",
+    "vigia",
+    "doc",
+    "fantasma",
+    "mortero",
+    "zapador"
+  ],
   "res": 2048,
   "muestras": 64,
-  "tag": "personajes-tex-v1"
+  "tag": "personajes-tex-v1",
+  "lanzado": "2026-12-20 ronda 3"
 }
