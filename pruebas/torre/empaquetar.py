@@ -15,7 +15,22 @@ teselas = []
 for js in sorted(glob.glob(os.path.join(SRC, "torre_[tf]*.json"))):
     d = json.load(open(js)); png = js[:-5] + ".png"
     if not os.path.exists(png): print("aviso: falta", png); continue
-    teselas.append((d, Image.open(png).convert("RGB")))
+    im = Image.open(png).convert("RGB")
+    if d["tesela"].startswith("f"):
+        # franja de la fachada: se recortan las columnas negras de los bordes (ahí ya no hay pared: no se dibuja nada)
+        import numpy as np
+        a_ = np.asarray(im).astype(np.float32).mean(axis=(0, 2)); llenas = np.nonzero(a_ > 6.0)[0]
+        c0, c1 = (int(llenas[0]), int(llenas[-1]) + 1) if len(llenas) else (0, im.size[0])
+        if c0 > 0 or c1 < im.size[0]:
+            W = im.size[0]; m = d["malla"]; v = m["v"]; uv = m["uv"]
+            xs = [v[k] for k in range(0, len(v), 3)]; xa, xb = min(xs), max(xs)
+            na, nb = xa + (xb - xa) * c0 / W, xa + (xb - xa) * c1 / W
+            for k in range(0, len(v), 3):
+                v[k] = round(na if abs(v[k] - xa) < 1e-4 else nb, 4)
+            for k in range(0, len(uv), 2):
+                uv[k] = 0.0 if uv[k] < 0.5 else 1.0
+            im = im.crop((c0, 0, c1, im.size[1])); print("recorte", d["tesela"], c0, c1, "de", W)
+    teselas.append((d, im))
 FILA_FRENTE = int(os.environ.get("FILA_FRENTE", "4"))     # filas j >= esta = frente del puesto (hacia el otro puesto)
 def zona(nombre):
     return 0 if nombre.startswith("f") else 1

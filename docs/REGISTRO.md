@@ -1048,3 +1048,6 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - Corrida 50599429582: 60/60 OK (azotea 48 teselas + fachada 12). Falla mía: `guardar` (copiado del duelo) hacía cuadrada la
   imagen al pasarla por el denoise → franjas de la fachada 233×233 en vez de 233×1260. Arreglado (usa ancho × alto) y se re-hornean
   sólo las 12 franjas (`nx = nz = 0`); la azotea se toma de esta corrida y se empaqueta junto.
+- Corrida 50600291701 (sólo fachada, 12/12 OK) + azotea de 50599429582, empaquetadas a mano con `empaquetar.py` (recorta las
+  columnas negras de las franjas de los bordes): 3 páginas (fachada 2944×1280 con 24 triángulos; azotea 4096² y 4032×960 con
+  24 mil), 4,7 MB. Instalado en Operación Nexus (`game/assets/duelo/torre/`, ronda 60j).
