@@ -56,7 +56,9 @@ for m in orig.data.materials:
     if m and m.use_nodes:
         for n in m.node_tree.nodes:
             if n.type == "TEX_IMAGE" and n.image:
-                tex = n.image
+                nm = n.image.name.lower()
+                if tex is None or any(k in nm for k in ("albedo", "basecolor", "base_color", "diffuse")) or not any(k in tex.name.lower() for k in ("albedo", "basecolor", "base_color", "diffuse")) and not any(k in nm for k in ("normal", "orm", "rough", "metal")):
+                    tex = n.image      # el albedo, no la normal ni el ORM (el orden de los nodos cambia según el GLB)
 rgb = px(tex)[..., :3]
 if tex.colorspace_settings.name != "sRGB":
     pass
