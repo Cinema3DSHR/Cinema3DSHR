@@ -1045,3 +1045,6 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - `pruebas/torre/empaquetar.py`: copia del del duelo con prefijo «torre», teselas no cuadradas, zona 0 = fachada, 1 = azotea.
 - `torre7.json.gz` re-exportado: los caños del centro de la fachada se corrieron a x = 4,4 (tapaban el cartel «TORRE A-01»).
 - Prueba de humo local: t4_5 y f5 a 1 muestra y 12 px/m (sólo que el guion no falle).
+- Corrida 50599429582: 60/60 OK (azotea 48 teselas + fachada 12). Falla mía: `guardar` (copiado del duelo) hacía cuadrada la
+  imagen al pasarla por el denoise → franjas de la fachada 233×233 en vez de 233×1260. Arreglado (usa ancho × alto) y se re-hornean
+  sólo las 12 franjas (`nx = nz = 0`); la azotea se toma de esta corrida y se empaqueta junto.

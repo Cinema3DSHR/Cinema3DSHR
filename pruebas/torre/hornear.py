@@ -236,7 +236,7 @@ def guardar(im, ruta, guias=None):
         im.save_render(ruta, scene=sc); return
     try:
         n = im.size[0]
-        ds = bpy.data.scenes.new("den"); ds.render.engine = "CYCLES"; ds.render.resolution_x = ds.render.resolution_y = n; ds.render.resolution_percentage = 100
+        ds = bpy.data.scenes.new("den"); ds.render.engine = "CYCLES"; ds.render.resolution_x, ds.render.resolution_y = im.size[0], im.size[1]; ds.render.resolution_percentage = 100
         cam = bpy.data.objects.new("dcam", bpy.data.cameras.new("dcam")); ds.collection.objects.link(cam); ds.camera = cam
         ds.view_settings.view_transform = sc.view_settings.view_transform
         try: ds.view_settings.look = sc.view_settings.look
