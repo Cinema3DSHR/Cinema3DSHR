@@ -1060,3 +1060,5 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - Pedido del dueño. Misma escena que la foto de noche (`torre.py`): luna, estrellas, 42 lámparas (focos, interiores, balizas), ventanas
   y balizas con emisión. `hornear.py`: exposición +0,6 de noche y árbol de luces. 48 teselas de azotea + 12 franjas de fachada = 60 trabajos.
 - Prueba de humo local: t4_5 y f5, 1 muestra a 12 px/m.
+
+- 20/12/2026 · Torre de noche: corrida 50608107050, 60/60 trabajos de render OK; el paso «juntar» falló en `pip install` (transitorio). Los artefactos `torreh-*` se empaquetaron a mano y se instalaron en Nexus (`assets/duelo/torre_noche/`).
