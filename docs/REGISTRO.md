@@ -1066,3 +1066,9 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - 20/12/2026 · Personajes propios de Nexus con el flujo de Extracción Vertical: `fpa` (el de boina, con las banderas de los brazos y el pin de la boina TAPADOS en la textura), `rayo` y `cohete` pasan por `rehacer_personaje.py` (≈16.200 triángulos, mano del operador con guante táctico) y se hornean con `hornear_personajes.yml` (una máquina por personaje, Release `personajes-tex-nexus-v1`). Archivos traídos de la rama `ccr-32edc66f-ej3spe` (Extracción Vertical) sin modificarlos; los `.blend` de geometría van por Git LFS.
 - 20/12/2026 · fpa: la textura de color salió con el mapa de normales (el GLB reexportado cambió el orden de las imágenes); se rehizo editando la imagen DENTRO del GLB original → Release personajes-tex-nexus-v2.
 - 20/12/2026 · hornear_personaje.py elegía la ÚLTIMA imagen del material (en fpa era la normal): ahora elige el albedo por nombre. Release personajes-tex-nexus-v3.
+
+## 20/12/2026 · BLACK VEIL (Operación Nexus) · foto rápida del duelo BARCOS AL ATARDECER
+* `pruebas/barco/` (barco.py, texturas.py, juntar.py, pedido.json, barco7.json.gz exportado por el juego) y flujo
+  `foto_barco.yml` (se dispara al tocar `pruebas/barco/pedido.json`): los dos galeones, mar liviano (plano con relieve de olas),
+  cielo Nishita de atardecer con el sol en el horizonte; 4 vistas × 12 franjas, 48 muestras, 1280×720. Sólo foto de control
+  (no es una producción de este estudio ni toca sus producciones). Texturas CC0 de Poly Haven.
