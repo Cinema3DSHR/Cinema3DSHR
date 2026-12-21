@@ -1072,3 +1072,9 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   `foto_barco.yml` (se dispara al tocar `pruebas/barco/pedido.json`): los dos galeones, mar liviano (plano con relieve de olas),
   cielo Nishita de atardecer con el sol en el horizonte; 4 vistas × 12 franjas, 48 muestras, 1280×720. Sólo foto de control
   (no es una producción de este estudio ni toca sus producciones). Texturas CC0 de Poly Haven.
+
+## 21/12/2026 · BLACK VEIL (Operación Nexus) · fusil del jugador con materiales de detalle (render realista de control)
+* `pruebas/fusil/` (foto_fusil.py, copia de `tools/rifle_builder` de Nexus en `rifle_builder/`, hdri.py, juntar.py, pedido.json)
+  y flujo `foto_fusil.yml` (se dispara al tocar `pruebas/fusil/pedido.json`): RPR de serie con mira larga y bípode, materiales
+  con desgaste en cantos, micro rayas, polvo en huecos, polímero punteado y grabados; HDRI de estudio CC0 (Poly Haven);
+  6 vistas × 10 franjas, 256 muestras, 1600×900. Sólo foto de control: no toca las producciones del estudio.

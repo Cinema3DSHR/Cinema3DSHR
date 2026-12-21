@@ -1,0 +1,7 @@
+{
+  "nota": "Fusil del jugador (RPR de serie con mira larga y bípode) con materiales de detalle completo, render realista de estudio (pedido del dueño 21/12/2026).",
+  "vistas": ["derecha", "tres_cuartos", "izquierda", "cajon", "mira", "boca"],
+  "franjas": 10,
+  "muestras": 256,
+  "res": "1600,900"
+}
