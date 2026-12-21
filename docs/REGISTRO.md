@@ -210,6 +210,10 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 21/12/2026 — Fusiles BLACK VEIL: horneado v3 (`fusiles-tex-v3`)
+- v2 publicada e importada en Nexus (RPR, comunes, Savage, Bergara). v3: Howa 1500 APC, Tikka T3x TAC A1,
+  Remington 700 Police y CZ 600 Range (módulos nuevos en `prerender/fusiles/rifle_builder/`).
+
 ### 21/12/2026 — Fusiles BLACK VEIL: horneado v2 (`fusiles-tex-v2`)
 - La v1 salió bien en lo técnico pero la fuente de alta perdía las normales endurecidas del bisel al triangular: las caras
   planas con cortes horneaban rayas en abanico en el mapa normal. Ahora `build.aplicar` rehace las normales de la alta

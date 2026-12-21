@@ -1,14 +1,14 @@
 {
  "_doc": "Pedido de horneado de fusiles de BLACK VEIL (hornear_fusiles.yml). fusiles = módulos de prerender/fusiles/rifle_builder (copia de tools/rifle_builder de Operación Nexus). res = lado del atlas horneado (Nexus lo achica a full/media/baja), muestras de Cycles, mosaicos = G (G×G máquinas por fusil).",
- "tag": "fusiles-tex-v2",
+ "tag": "fusiles-tex-v3",
  "fusiles": [
-  "rpr",
-  "comun",
-  "savage",
-  "bergara"
+  "howa",
+  "tikka",
+  "remington700p",
+  "cz600"
  ],
  "res": 4096,
  "muestras": 16,
- "lanzado": "21/12/2026 v2 (normales de la fuente arregladas + Bergara B-14 HMR)",
+ "lanzado": "21/12/2026 v3 (Howa 1500 APC, Tikka T3x TAC A1, Remington 700P, CZ 600 Range)",
  "mosaicos": 4
 }

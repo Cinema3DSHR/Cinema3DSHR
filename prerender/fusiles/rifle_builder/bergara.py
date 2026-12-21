@@ -1,6 +1,6 @@
 """Bergara B-14 HMR (Hunting and Match Rifle). Referencias: ficha de Bergara USA y reseñas (American Rifleman, Guns & Ammo,
 Shooting Times): cajón B-14 redondo de acción corta (huella Remington 700), cañón 4140 al cromo-molibdeno pavonado mate,
-perfil #5, 24" en 6,5 Creedmoor (estrías 1:8") con rosca 5/8"-24 y protector, culata sintética moldeada con MINI-CHASIS de
+perfil #5, 22" en 6,5 Creedmoor (estrías 1:8"; 20" en .308) con rosca 5/8"-24 y protector, culata sintética moldeada con MINI-CHASIS de
 aluminio interno, carrillera regulable en altura (perilla a la izquierda), largo regulable con separadores, empuñadura casi
 vertical, guardamanos plano, tazas QD al ras y tres anclajes de correa (dos adelante: correa y bípode); fondo de aluminio con
 cargador estilo AICS (Magpul PMAG AC de 5), gatillo Bergara Performance (≈ 2,8 lb), seguro de dos posiciones en la cola.
