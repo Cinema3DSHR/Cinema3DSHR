@@ -89,10 +89,14 @@ def mezcla_f(nt, f, a, b):
         else: nt.links.new(v, m.inputs[i])
     return m.outputs[0]
 
-def cantos(nt, dist=0.0015):
-    """Máscara de cantos vivos (desgaste): oclusión «de adentro» con radio chico; los cantos convexos dan poco."""
-    ao = N(nt, "ShaderNodeAmbientOcclusion"); ao.inside = True; ao.samples = 8; ao.inputs["Distance"].default_value = dist
-    return rampa(nt, ao.outputs["AO"], 0.75, 0.35)
+def cantos(nt, r=0.0012):
+    """Máscara de cantos vivos (desgaste): donde la normal redondeada (Bevel) se aparta de la normal real de la cara.
+    (La oclusión «de adentro» no sirve: en piezas finas da canto en toda la superficie y el anodizado salía plateado.)"""
+    bv = N(nt, "ShaderNodeBevel"); bv.samples = 8; bv.inputs["Radius"].default_value = r
+    g = N(nt, "ShaderNodeNewGeometry")
+    d = N(nt, "ShaderNodeVectorMath"); d.operation = "DOT_PRODUCT"
+    nt.links.new(bv.outputs[0], d.inputs[0]); nt.links.new(g.outputs["Normal"], d.inputs[1])
+    return rampa(nt, d.outputs["Value"], 0.985, 0.9)
 
 def huecos(nt, dist=0.006):
     ao = N(nt, "ShaderNodeAmbientOcclusion"); ao.samples = 8; ao.inputs["Distance"].default_value = dist
@@ -161,6 +165,7 @@ def polimero(m, base=(0.028, 0.028, 0.03)):
     col = mezcla(nt, op(nt, "MULTIPLY", cantos(nt), 0.5), col, (0.07, 0.07, 0.075))      # el polímero se lustra en los cantos
     nt.links.new(col, b.inputs["Base Color"])
     nt.links.new(mezcla_f(nt, rampa(nt, ruido(nt, pos, 40.0), 0.3, 0.7), 0.55, 0.72), b.inputs["Roughness"])
+    b.inputs["Specular IOR Level"].default_value = 0.3
     bump(nt, b, vo.outputs["Distance"], 0.25, normal=bisel(nt, b))
 
 def goma(m):
@@ -227,7 +232,7 @@ grabado("BLACK VEIL", 0.5, 0.0, -1, 0.006)
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear()
 o_ = nt.nodes.new("ShaderNodeOutputWorld"); bgn = nt.nodes.new("ShaderNodeBackground")
 env = nt.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(HDRI)
-nt.links.new(env.outputs[0], bgn.inputs[0]); nt.links.new(bgn.outputs[0], o_.inputs[0]); bgn.inputs[1].default_value = 0.7
+nt.links.new(env.outputs[0], bgn.inputs[0]); nt.links.new(bgn.outputs[0], o_.inputs[0]); bgn.inputs[1].default_value = 0.22
 bb_min = Vector((9, 9, 9)); bb_max = Vector((-9, -9, -9))
 for o in fusil.all_objects:
     if o.type != "MESH": continue
@@ -238,7 +243,7 @@ cen = (bb_min + bb_max) * 0.5; L = (bb_max - bb_min).y
 print("fusil", bb_min, bb_max)
 bpy.ops.mesh.primitive_plane_add(size=8, location=(0, cen.y, bb_min.z - 0.002))
 piso = bpy.context.object; pm = bpy.data.materials.new("piso"); pm.use_nodes = True
-pb = pm.node_tree.nodes["Principled BSDF"]; pb.inputs["Base Color"].default_value = (0.03, 0.032, 0.035, 1); pb.inputs["Roughness"].default_value = 0.35
+pb = pm.node_tree.nodes["Principled BSDF"]; pb.inputs["Base Color"].default_value = (0.018, 0.019, 0.021, 1); pb.inputs["Roughness"].default_value = 0.4
 piso.data.materials.append(pm)
 def area(nombre, loc, mira, tam, pot, col=(1, 1, 1)):
     l = bpy.data.lights.new(nombre, "AREA"); l.size = tam; l.energy = pot; l.color = col
@@ -257,7 +262,7 @@ VISTAS = {   # posición, a dónde mira, lente
     "izquierda": (Vector((-L * 1.75, cen.y, cen.z + 0.02)), cen, 50),
     "tres_cuartos": (cen + Vector((0.75, 0.95, 0.32)), cen + Vector((0, 0.05, -0.02)), 42),
     "cajon": (mark["Ejection"] + Vector((0.3, -0.05, 0.1)), mark["Ejection"] + Vector((0, 0.0, -0.01)), 70),
-    "mira": (rail + Vector((0.28, -0.12, 0.2)), rail + Vector((0, 0.1, 0.06)), 60),
+    "mira": (rail + Vector((0.42, -0.3, 0.24)), rail + Vector((0, 0.1, 0.06)), 50),
     "boca": (mz + Vector((0.3, 0.25, 0.08)), mz + Vector((0, -0.12, -0.03)), 60),
 }
 loc, mira, lens = VISTAS[VISTA]
@@ -275,7 +280,7 @@ cy.max_bounces = 8; cy.glossy_bounces = 6; cy.seed = 11
 sc.view_settings.view_transform = "AgX"
 try: sc.view_settings.look = "AgX - Medium High Contrast"
 except Exception: pass
-sc.view_settings.exposure = -0.2
+sc.view_settings.exposure = 0.0
 sc.render.resolution_x, sc.render.resolution_y = RES; sc.render.resolution_percentage = 100
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"
 sc.render.use_border = True; sc.render.use_crop_to_border = True
