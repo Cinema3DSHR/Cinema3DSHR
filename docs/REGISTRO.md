@@ -210,6 +210,12 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 21/12/2026 — Fusiles BLACK VEIL: horneado v2 (`fusiles-tex-v2`)
+- La v1 salió bien en lo técnico pero la fuente de alta perdía las normales endurecidas del bisel al triangular: las caras
+  planas con cortes horneaban rayas en abanico en el mapa normal. Ahora `build.aplicar` rehace las normales de la alta
+  (bordes > 31° + ponderadas por área) y los cortes de la alta usan el modo exacto. Se rehornean RPR, comunes y Savage.
+- Nuevo: Bergara B-14 HMR (`rifle_builder/bergara.py`) y zona «culata» (sintético moteado) en `hornear_fusil.py`.
+
 ### Pendiente / próximo
 - Dueño: crear `ASSETS_TOKEN` (lectura de mixamo-respaldo) para renderizar fútbol en Actions; autorizar fusionar
   la rama de mixamo-respaldo a `main`.

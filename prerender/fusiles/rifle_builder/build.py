@@ -8,7 +8,7 @@ Construye un fusil (o el juego de accesorios comunes, módulo «comun») y expor
   * modo «alta»: sólo el GLB de horneado (biseles reales, tornillos, marcas, cortes finos). No va al juego.
 Cada fusil es un módulo (rpr.py, savage.py, comun.py…) con ID, NAME, CATEGORY y build_all() → (piezas, marcadores).
 Registro de módulos: MODS abajo."""
-import bpy, bmesh, sys, os, json, math
+import bpy, math, bmesh, sys, os, json
 sys.path.insert(0, os.path.dirname(__file__))
 import importlib
 import lib
@@ -27,7 +27,7 @@ if "--render" in args:
 lib.MODO = MODO
 
 # módulo de cada fusil (el nombre del archivo .py): se agregan acá
-MODS = ["rpr", "savage", "comun"]
+MODS = ["rpr", "savage", "comun", "bergara"]
 nombre = args[0] if args and args[0] in MODS else "rpr"
 if args and args[0] in MODS:
     args = args[1:]
@@ -78,6 +78,21 @@ def aplicar(o):
     bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="BEAUTY")
     bm.to_mesh(me)
     bm.free()
+    if MODO == "alta":
+        # Normales de la fuente del horneado (el paso por bmesh pierde las «endurecidas» del bisel):
+        # bordes vivos > 31°, y las caras grandes mandan (ponderado por área) → caras planas limpias y
+        # biseles redondeados, sin las rayas en abanico que si no se hornean en el mapa normal.
+        me.set_sharp_from_angle(angle=math.radians(31))
+        w = o.modifiers.new("normales", "WEIGHTED_NORMAL")
+        w.mode = "FACE_AREA"
+        w.weight = 100
+        w.keep_sharp = True
+        dg = bpy.context.evaluated_depsgraph_get()
+        me2 = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+        o.modifiers.remove(w)
+        o.data = me2
+        bpy.data.meshes.remove(me)
+        me2.name = o.name
 
 todos = [o for p in parts.values() for o in p["objs"] if o.type == "MESH"]
 for o in todos:

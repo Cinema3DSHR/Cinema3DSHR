@@ -61,6 +61,9 @@ def std_mats():
         "glass": mat("lente", (0.05, 0.12, 0.1), metal=0.3, rough=0.03, spec=1.0, coat=1.0),
         "accent": mat("acento_rojo", (0.55, 0.04, 0.03), metal=0.4, rough=0.4),
         "white": mat("marcas_blancas", (0.8, 0.8, 0.78), metal=0.0, rough=0.5),
+        # culatas sintéticas / fibra (zona «culata»: su color por fusil va en la ficha → «acabado») y madera
+        "stock": mat("culata", (0.035, 0.036, 0.038), metal=0.0, rough=0.75, spec=0.35),
+        "wood": mat("madera", (0.25, 0.12, 0.05), metal=0.0, rough=0.5, coat=0.3),
     }
 
 def _obj(name, bm, material, coll):
@@ -91,6 +94,7 @@ def finish(o, bevel=0.0012, seg=2, angle=35, smooth=True):
         m.angle_limit = math.radians(angle)
         m.harden_normals = True
         m.miter_outer = "MITER_ARC"
+    # (las normales de la versión alta se rehacen en build.aplicar: bordes > 31° + ponderadas por área)
     return o
 
 def lathe(name, prof, coll, material, segs=24, axis="Y", loc=(0, 0, 0), cap=True, bevel=0.0, angle=30):
@@ -194,7 +198,8 @@ def cut(o, cutter, solver="EXACT"):
     m = o.modifiers.new("corte", "BOOLEAN")
     m.operation = "DIFFERENCE"
     m.object = cutter
-    m.solver = solver
+    # en la versión alta siempre EXACT: el FAST deja caras largas y finas que el bisel sombrea con rayas (se hornean)
+    m.solver = "EXACT" if MODO == "alta" else solver
     cutter.hide_render = True
     cutter.hide_viewport = True
     # el bisel va después del corte

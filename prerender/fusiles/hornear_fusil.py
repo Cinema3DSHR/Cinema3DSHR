@@ -28,7 +28,7 @@ PASADAS = ("normal", "mask")
 # ------------------------------------------------------------------------------------------------ zonas (por material)
 ZONA = {"anodizado_negro": "anod", "acero_nitrurado": "acero", "acero_pulido": "pulido", "polimero": "poli", "goma": "goma",
         "cerakote_fde": "cerakote", "laton": "laton", "cobre": "cobre", "lente": "lente", "lente_nocturna": "lente",
-        "lente_termica": "lente", "acento_rojo": "acento", "marcas_blancas": "marca", "madera": "madera"}
+        "lente_termica": "lente", "acento_rojo": "acento", "marcas_blancas": "marca", "madera": "madera", "culata": "culata"}
 
 def zona(m):
     n = (m.name if m else "").split(".")[0]
@@ -41,6 +41,7 @@ PAR = {
     "acero":    dict(mk=(0.18, 0.30), bump=0.10, esc=1400.0, tipo="cepillado"),
     "pulido":   dict(mk=(0.30, 0.45), bump=0.06, esc=1400.0, tipo="cepillado"),
     "poli":     dict(mk=(0.16, 0.30), bump=0.35, esc=900.0, tipo="punteado"),
+    "culata":   dict(mk=(0.16, 0.30), bump=0.28, esc=1100.0, tipo="punteado"),
     "goma":     dict(mk=(2.0, 3.0), bump=0.30, esc=700.0, tipo="punteado"),
     "madera":   dict(mk=(0.15, 0.32), bump=0.20, esc=600.0, tipo="veta"),
     "laton":    dict(mk=(2.0, 3.0), bump=0.02, esc=1400.0, tipo="grano"),
