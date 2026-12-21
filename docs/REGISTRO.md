@@ -1078,3 +1078,10 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   y flujo `foto_fusil.yml` (se dispara al tocar `pruebas/fusil/pedido.json`): RPR de serie con mira larga y bípode, materiales
   con desgaste en cantos, micro rayas, polvo en huecos, polímero punteado y grabados; HDRI de estudio CC0 (Poly Haven);
   6 vistas × 10 franjas, 256 muestras, 1600×900. Sólo foto de control: no toca las producciones del estudio.
+
+## 21/12/2026 — Fusiles de BLACK VEIL: horneado alta → juego (hornear_fusiles.yml)
+- Pedido del dueño de Operación Nexus: fusiles de pocos polígonos con texturas que se vean muy bien, usando las 60 máquinas.
+- `prerender/fusiles/rifle_builder/` (copia de `tools/rifle_builder` de Nexus) construye en cada máquina la versión ALTA
+  (biseles, tornillos, marcas) y la JUEGO (pocos polígonos, atlas UV por fusil); `prerender/fusiles/hornear_fusil.py` hornea
+  normal + máscara (desgaste, oclusión, pintura) por mosaicos (4×4 máquinas por fusil) y junta. Release `fusiles-tex-vN`:
+  un .tar por fusil con texturas + piezas «juego» exactas. Pedido: `prerender/fusiles/pedido.json`. Sin servicios pagos.

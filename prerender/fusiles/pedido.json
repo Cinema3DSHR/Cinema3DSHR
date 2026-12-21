@@ -1,0 +1,8 @@
+{
+ "_doc": "Pedido de horneado de fusiles de BLACK VEIL (hornear_fusiles.yml). fusiles = módulos de prerender/fusiles/rifle_builder (copia de tools/rifle_builder de Operación Nexus). res = lado del atlas horneado (Nexus lo achica a full/media/baja), muestras de Cycles, mosaicos = G (G×G máquinas por fusil).",
+ "tag": "fusiles-tex-v1",
+ "fusiles": ["rpr", "comun", "savage"],
+ "res": 4096,
+ "muestras": 16,
+ "mosaicos": 4
+}
