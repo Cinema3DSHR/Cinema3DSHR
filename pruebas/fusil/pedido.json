@@ -1,5 +1,5 @@
 {
-  "nota": "v2 (anodizado negro: máscara de cantos por Bevel; estudio más oscuro). Fusil del jugador (RPR de serie con mira larga y bípode) con materiales de detalle completo, render realista de estudio (pedido del dueño 21/12/2026).",
+  "nota": "v3 luces de estudio a escala real; (anodizado negro: máscara de cantos por Bevel; estudio más oscuro). Fusil del jugador (RPR de serie con mira larga y bípode) con materiales de detalle completo, render realista de estudio (pedido del dueño 21/12/2026).",
   "vistas": ["derecha", "tres_cuartos", "izquierda", "cajon", "mira", "boca"],
   "franjas": 10,
   "muestras": 256,

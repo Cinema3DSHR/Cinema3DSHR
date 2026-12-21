@@ -232,7 +232,7 @@ grabado("BLACK VEIL", 0.5, 0.0, -1, 0.006)
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear()
 o_ = nt.nodes.new("ShaderNodeOutputWorld"); bgn = nt.nodes.new("ShaderNodeBackground")
 env = nt.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(HDRI)
-nt.links.new(env.outputs[0], bgn.inputs[0]); nt.links.new(bgn.outputs[0], o_.inputs[0]); bgn.inputs[1].default_value = 0.22
+nt.links.new(env.outputs[0], bgn.inputs[0]); nt.links.new(bgn.outputs[0], o_.inputs[0]); bgn.inputs[1].default_value = 0.12
 bb_min = Vector((9, 9, 9)); bb_max = Vector((-9, -9, -9))
 for o in fusil.all_objects:
     if o.type != "MESH": continue
@@ -249,10 +249,10 @@ def area(nombre, loc, mira, tam, pot, col=(1, 1, 1)):
     l = bpy.data.lights.new(nombre, "AREA"); l.size = tam; l.energy = pot; l.color = col
     o = bpy.data.objects.new(nombre, l); sc.collection.objects.link(o); o.location = loc
     o.rotation_euler = (Vector(mira) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-area("clave", (1.2, cen.y - 0.6, 1.3), cen, 1.6, 260, (1.0, 0.96, 0.9))
-area("relleno", (-1.4, cen.y + 0.4, 0.6), cen, 2.0, 90, (0.85, 0.9, 1.0))
-area("contra", (0.2, cen.y + 1.6, 0.9), cen, 0.8, 160, (1.0, 0.95, 0.9))
-area("filo", (0.0, cen.y, 1.4), cen, 0.3, 45)
+area("clave", (1.2, cen.y - 0.6, 1.3), cen, 1.6, 55, (1.0, 0.96, 0.9))
+area("relleno", (-1.4, cen.y + 0.4, 0.6), cen, 2.0, 18, (0.85, 0.9, 1.0))
+area("contra", (0.2, cen.y + 1.6, 0.9), cen, 0.8, 35, (1.0, 0.95, 0.9))
+area("filo", (0.0, cen.y, 1.4), cen, 0.3, 10)
 
 # ------------------------------------------------------------------ cámaras
 mz = Vector(parts["rpr_barrel_24"]["info"]["muzzle"])
@@ -280,7 +280,7 @@ cy.max_bounces = 8; cy.glossy_bounces = 6; cy.seed = 11
 sc.view_settings.view_transform = "AgX"
 try: sc.view_settings.look = "AgX - Medium High Contrast"
 except Exception: pass
-sc.view_settings.exposure = 0.0
+sc.view_settings.exposure = 0.4
 sc.render.resolution_x, sc.render.resolution_y = RES; sc.render.resolution_percentage = 100
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"
 sc.render.use_border = True; sc.render.use_crop_to_border = True
