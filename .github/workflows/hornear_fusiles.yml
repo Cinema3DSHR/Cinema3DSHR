@@ -12,6 +12,9 @@ on:
       pedido:
         description: "archivo de pedido"
         default: "prerender/fusiles/pedido.json"
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["prerender/fusiles/pedido.json"]
 
 permissions:
   contents: write

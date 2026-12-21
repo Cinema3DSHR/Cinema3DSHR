@@ -4,5 +4,6 @@
  "fusiles": ["rpr", "comun", "savage"],
  "res": 4096,
  "muestras": 16,
+ "lanzado": "21/12/2026 v1",
  "mosaicos": 4
 }
