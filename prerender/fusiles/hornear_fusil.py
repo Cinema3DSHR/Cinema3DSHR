@@ -27,7 +27,7 @@ PASADAS = ("normal", "mask")
 
 # ------------------------------------------------------------------------------------------------ zonas (por material)
 ZONA = {"anodizado_negro": "anod", "acero_nitrurado": "acero", "acero_pulido": "pulido", "polimero": "poli", "goma": "goma",
-        "cerakote_fde": "cerakote", "laton": "laton", "cobre": "cobre", "lente": "lente", "lente_nocturna": "lente",
+        "cerakote_fde": "cerakote", "laton": "laton", "cobre": "cobre", "acero_tornillo": "tornillo", "lente": "lente", "lente_nocturna": "lente",
         "lente_termica": "lente", "acento_rojo": "acento", "marcas_blancas": "marca", "madera": "madera", "culata": "culata"}
 
 def zona(m):
@@ -44,6 +44,7 @@ PAR = {
     "culata":   dict(mk=(0.16, 0.30), bump=0.28, esc=1100.0, tipo="punteado"),
     "goma":     dict(mk=(2.0, 3.0), bump=0.30, esc=700.0, tipo="punteado"),
     "madera":   dict(mk=(0.15, 0.32), bump=0.20, esc=600.0, tipo="veta"),
+    "tornillo": dict(mk=(0.55, 0.85), bump=0.03, esc=1400.0, tipo="grano"),
     "laton":    dict(mk=(2.0, 3.0), bump=0.02, esc=1400.0, tipo="grano"),
     "cobre":    dict(mk=(2.0, 3.0), bump=0.02, esc=1400.0, tipo="grano"),
     "lente":    dict(mk=(2.0, 3.0), bump=0.0, esc=1000.0, tipo="grano"),
@@ -106,8 +107,61 @@ def mat_alta(z):
     rayf = nodo(nt, "ShaderNodeMath", operation="MULTIPLY")
     rayf.inputs[1].default_value = 0.0 if P["mk"][0] > 1.0 else 0.35
     L(rayc.outputs[0], rayf.inputs[0])
+    # ---- REALISMO (dueño, 22/12/2026): zonas más gastadas que otras, saltaduras, rayones largos y golpes
+    gastable = P["mk"][0] <= 1.0
+
+    def mat2(op, a, b, clamp=False):
+        n = nodo(nt, "ShaderNodeMath", operation=op, use_clamp=clamp)
+        for i, v in enumerate((a, b)):
+            if isinstance(v, float):
+                n.inputs[i].default_value = v
+            else:
+                L(v, n.inputs[i])
+        return n.outputs[0]
+
+    def rango(v, a, b, c=0.0, d=1.0):
+        n = nodo(nt, "ShaderNodeMapRange", in_From_Min=a, in_From_Max=b, in_To_Min=c, in_To_Max=d)
+        L(v, n.inputs["Value"])
+        return n.outputs[0]
+
+    def ruido(esc, det=8.0, rug=0.65, giro=(0.0, 0.0, 0.0), est=(1.0, 1.0, 1.0), corr=(0.0, 0.0, 0.0)):
+        mpx = nodo(nt, "ShaderNodeMapping")
+        mpx.inputs["Scale"].default_value = est
+        mpx.inputs["Rotation"].default_value = giro
+        mpx.inputs["Location"].default_value = corr
+        L(tc.outputs["Object"], mpx.inputs["Vector"])
+        n = nodo(nt, "ShaderNodeTexNoise", in_Scale=esc, in_Detail=det, in_Roughness=rug)
+        L(mpx.outputs[0], n.inputs["Vector"])
+        return n.outputs["Fac"]
+
+    zonas_usadas = rango(ruido(11.0, 3.0), 0.40, 0.62, 0.45, 1.5)          # manos, roces: desgaste desparejo
+    borde_gastado = mat2("MULTIPLY", desg.outputs[0], zonas_usadas, True)
+    # saltaduras: pegadas a los bordes (6 mm) y unas pocas sueltas en las caras
+    bev3 = nodo(nt, "ShaderNodeBevel", samples=8, in_Radius=0.006)
+    dif3 = nodo(nt, "ShaderNodeVectorMath", operation="DISTANCE")
+    L(bev3.outputs[0], dif3.inputs[0]); L(geo.outputs["Normal"], dif3.inputs[1])
+    cerca = mat2("MULTIPLY", rango(dif3.outputs["Value"], 0.02, 0.10), rmp.outputs[0])
+    salt_b = mat2("MULTIPLY", rango(ruido(170.0, 7.0, 0.72), 0.60, 0.62), cerca)
+    salt_c = rango(ruido(105.0, 8.0, 0.72, corr=(3.1, 1.7, 5.3)), 0.725, 0.735)
+    saltada = mat2("MAXIMUM", salt_b, salt_c, True)
+    # rayones largos en dos direcciones, sólo en algunos sectores
+    largo1 = rango(ruido(1.0, 1.0, 0.5, giro=(0.12, 0.0, 0.05), est=(420.0, 9.0, 420.0)), 0.735, 0.75)
+    largo2 = rango(ruido(1.0, 1.0, 0.5, giro=(0.9, 0.2, 0.6), est=(380.0, 14.0, 380.0), corr=(2.0, 0.0, 0.0)), 0.74, 0.755)
+    largos = mat2("MULTIPLY", mat2("MAXIMUM", largo1, largo2), rango(ruido(16.0, 2.0, corr=(7.0, 2.0, 1.0)), 0.52, 0.64))
+    # golpes: hundimientos chicos y sueltos (van al relieve; en el fondo se ve el metal)
+    vor = nodo(nt, "ShaderNodeTexVoronoi", feature="F1", in_Scale=30.0)
+    L(tc.outputs["Object"], vor.inputs["Vector"])
+    sep = nodo(nt, "ShaderNodeSeparateColor")
+    L(vor.outputs["Color"], sep.inputs["Color"])
+    cual = rango(sep.outputs["Red"], 0.86, 0.861)
+    d_ruidosa = mat2("ADD", vor.outputs["Distance"], mat2("MULTIPLY", mat2("SUBTRACT", ruido(120.0, 4.0), 0.5), 0.16))
+    golpe = mat2("MULTIPLY", rango(d_ruidosa, 0.02, 0.13, 1.0, 0.0), cual, True)
+
     wear = nodo(nt, "ShaderNodeMath", operation="MAXIMUM", use_clamp=True)
-    L(desg.outputs[0], wear.inputs[0]); L(rayf.outputs[0], wear.inputs[1])
+    k_g = 1.0 if gastable else 0.0
+    extra_w = mat2("MAXIMUM", mat2("MULTIPLY", saltada, k_g), mat2("MULTIPLY", largos, 0.5 * k_g))
+    extra_w = mat2("MAXIMUM", extra_w, mat2("MULTIPLY", rango(golpe, 0.55, 0.85), 0.7 * k_g))
+    L(borde_gastado, wear.inputs[0]); L(mat2("MAXIMUM", rayf.outputs[0], extra_w), wear.inputs[1])
     comb = nodo(nt, "ShaderNodeCombineColor")
     L(wear.outputs[0], comb.inputs[0]); L(ao.outputs["AO"], comb.inputs[1])
     comb.inputs[2].default_value = 1.0 if z == "marca" else 0.0
@@ -144,9 +198,17 @@ def mat_alta(z):
         bump = nodo(nt, "ShaderNodeBump", in_Strength=P["bump"], in_Distance=0.0003)
         L(alt2.outputs[0], bump.inputs["Height"])
         L(bev2.outputs[0], bump.inputs["Normal"])
-        L(bump.outputs[0], bsdf.inputs["Normal"])
+        base_n = bump.outputs[0]
     else:
-        L(bev2.outputs[0], bsdf.inputs["Normal"])
+        base_n = bev2.outputs[0]
+    if gastable:   # golpes y saltaduras: hundimiento propio (independiente del grano de cada material)
+        hondo = mat2("MULTIPLY", mat2("ADD", mat2("MULTIPLY", golpe, 1.0), mat2("MULTIPLY", saltada, 0.25)), -1.0)
+        bump2 = nodo(nt, "ShaderNodeBump", in_Strength=0.8, in_Distance=0.0009)
+        L(hondo, bump2.inputs["Height"])
+        L(base_n, bump2.inputs["Normal"])
+        L(bump2.outputs[0], bsdf.inputs["Normal"])
+    else:
+        L(base_n, bsdf.inputs["Normal"])
     L(emi.outputs[0], out.inputs[0])
     return m
 

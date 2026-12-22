@@ -210,6 +210,10 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 22/12/2026 — Fusiles BLACK VEIL: desgaste nuevo en `hornear_fusil.py` (sin hornear todavía)
+- Saltaduras, rayas largas, abolladuras y desgaste desparejo sólo en piezas metálicas o pintadas. Probado en el contenedor con el
+  M82; falta el horneado en la nube y la aprobación del dueño antes de rehacer los 66. No cambia nada ya publicado.
+
 ### 22/12/2026 — Fusiles BLACK VEIL: horneado v17 (`fusiles-tex-v17`)
 - Categoría nueva ANTIMATERIAL: Denel NTW-20 (cargador lateral), Snipex Alligator (14,5×114) y Anzio 20 mm (20×102).
   Con esto quedan modelados los 66 fusiles del catálogo.
