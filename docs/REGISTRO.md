@@ -210,6 +210,9 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v11 (`fusiles-tex-v11`)
+- Sako TRG-42 (`trg42.py`), primero de la categoría 2 (.338 Lapua Magnum / .300 Win Mag). v10 importada en Nexus.
+
 ### 22/12/2026 — Fusiles BLACK VEIL: horneado v10 (`fusiles-tex-v10`)
 - L96A1 (`l96a1.py`), primero de la categoría 2. v8 y v9 importadas en Nexus.
 

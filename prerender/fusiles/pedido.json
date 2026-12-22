@@ -1,11 +1,11 @@
 {
  "_doc": "Pedido de horneado de fusiles de BLACK VEIL (hornear_fusiles.yml). fusiles = módulos de prerender/fusiles/rifle_builder (copia de tools/rifle_builder de Operación Nexus). res = lado del atlas horneado (Nexus lo achica a full/media/baja), muestras de Cycles, mosaicos = G (G×G máquinas por fusil).",
- "tag": "fusiles-tex-v10",
+ "tag": "fusiles-tex-v11",
  "fusiles": [
-  "l96a1"
+  "trg42"
  ],
  "res": 4096,
  "muestras": 16,
- "lanzado": "22/12/2026 v10 (L96A1 + S&B 6×42)",
+ "lanzado": "22/12/2026 v11 (Sako TRG-42 .338 Lapua Magnum)",
  "mosaicos": 4
 }
