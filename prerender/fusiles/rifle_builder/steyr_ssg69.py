@@ -1,6 +1,6 @@
-"""Steyr SSG 69 (Scharfschützengewehr 69, Ejército de Austria). Referencias: Steyr Mannlicher (ficha SSG 69 PI/PII),
-Wikipedia («Steyr SSG 69»), Modern Firearms y manual del Bundesheer: cajón cilíndrico con la cola de milano «Steyr»
-larga arriba, cerrojo de seis tetones TRASEROS (60°), cañón pesado de 650 mm martillado en frío (se ven las espirales del
+"""Steyr SSG 69 (Scharfschützengewehr 69, Ejército de Austria). Referencias (ver la ficha): Wikipedia («Steyr SSG 69»),
+Modern Firearms, Forgotten Weapons y Sniper Central: cajón cilíndrico con la cola de milano «Steyr»
+larga arriba, cañón pesado de 650 mm martillado en frío (se ven las espirales del
 martillado), estrías 1:12" (.308), alza y guion de fábrica, culata de material sintético (Cycolac/ABS) en VERDE con
 separadores de largo, riel bajo el guardamanos, cargador ROTATIVO de 5 (tambor Schönauer de plástico translúcido; uno de
 10 en caja opcional), gatillo de dos tiempos. Mira de FÁBRICA: Kahles ZF 69 6×42 con tambor de distancias 100–800 m en
