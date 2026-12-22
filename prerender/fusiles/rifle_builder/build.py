@@ -27,7 +27,7 @@ if "--render" in args:
 lib.MODO = MODO
 
 # módulo de cada fusil (el nombre del archivo .py): se agregan acá
-MODS = ["rpr", "savage", "comun", "bergara", "howa", "tikka", "remington700p", "cz600"]
+MODS = ["rpr", "savage", "comun", "bergara", "howa", "tikka", "remington700p", "cz600", "mossberg", "fn_spr", "remington700mlr", "steyr_ssg69"]
 nombre = args[0] if args and args[0] in MODS else "rpr"
 if args and args[0] in MODS:
     args = args[1:]

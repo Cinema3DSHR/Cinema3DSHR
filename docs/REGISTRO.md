@@ -210,6 +210,10 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v4 (`fusiles-tex-v4`)
+- v3 publicada e importada en Nexus. v4: Mossberg MVP Precision, FN SPR A1a, Remington 700 MLR y Steyr SSG 69 con su
+  mira de fábrica Kahles ZF 69 (`rifle_builder/miras.py`: miras de fábrica).
+
 ### 21/12/2026 — Fusiles BLACK VEIL: horneado v3 (`fusiles-tex-v3`)
 - v2 publicada e importada en Nexus (RPR, comunes, Savage, Bergara). v3: Howa 1500 APC, Tikka T3x TAC A1,
   Remington 700 Police y CZ 600 Range (módulos nuevos en `prerender/fusiles/rifle_builder/`).
