@@ -1148,3 +1148,9 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   (biseles, tornillos, marcas) y la JUEGO (pocos polígonos, atlas UV por fusil); `prerender/fusiles/hornear_fusil.py` hornea
   normal + máscara (desgaste, oclusión, pintura) por mosaicos (4×4 máquinas por fusil) y junta. Release `fusiles-tex-vN`:
   un .tar por fusil con texturas + piezas «juego» exactas. Pedido: `prerender/fusiles/pedido.json`. Sin servicios pagos.
+
+## 22/12/2026 · BLACK VEIL (Operación Nexus) · horneado de la PLATAFORMA PETROLERA
+* `pruebas/petrolera/` (petrolera.py, texturas.py, empaquetar.py, pedido_horneado.json y petrolera.json.gz exportado por el juego) y flujo
+  `hornear_petrolera.yml` (se dispara al tocar `pruebas/petrolera/pedido_horneado.json`): 63 trabajos chicos, 256 muestras, 50 px/m
+  de frente (menos a los costados y atrás; lo que nunca se ve no se hornea). Paredes, pisos y patas son fotos ortográficas lisas.
+  Salida: artefacto `petrolera-horneado` (3 páginas + mallas). Texturas CC0 de Poly Haven. No toca las producciones del estudio.
