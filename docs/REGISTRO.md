@@ -210,6 +210,9 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v8 (`fusiles-tex-v8`)
+- M21 (`m21.py`), PSL (`psl.py`) y SV-98 (`sv98.py`) con sus miras de fábrica.
+
 ### 22/12/2026 — Fusiles BLACK VEIL: horneado v7 (`fusiles-tex-v7`)
 - M40A3 (`m40.py`) y FR-F2 (`frf2.py`) con sus miras de fábrica. v6 (M24) importada en Nexus.
 
