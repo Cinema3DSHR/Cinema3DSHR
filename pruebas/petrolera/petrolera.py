@@ -103,9 +103,23 @@ def orientar(tri):
         if fin is None:                                             # pieza abierta (caño sin tapas): mientras cada triángulo toque a los de antes
             vs = set(q[i]); fin = i + 1
             while fin < len(tri) and any(v in vs for v in q[fin]): vs.update(q[fin]); fin += 1
-        P = np.array(tri[i:fin]); C = P.reshape(-1, 3).mean(0); P = P - C
+        # primero, todos los triángulos de la pieza para el mismo lado (las tapas a veces vienen al revés que los costados)
+        de = {}; signo = [None] * (fin - i)
+        for j in range(i, fin):
+            for a in range(3): de.setdefault(frozenset((q[j][a], q[j][(a + 1) % 3])), []).append((j - i, q[j][a]))
+        for s0 in range(fin - i):
+            if signo[s0] is not None: continue
+            signo[s0] = 1; pila = [s0]
+            while pila:
+                u = pila.pop()
+                for a in range(3):
+                    k = de[frozenset((q[i + u][a], q[i + u][(a + 1) % 3]))]
+                    if len(k) != 2: continue
+                    o = k[0] if k[1][0] == u else k[1]
+                    if signo[o[0]] is None: signo[o[0]] = signo[u] * (-1 if o[1] == q[i + u][a] else 1); pila.append(o[0])
+        P = np.array([t if sg > 0 else t[::-1] for t, sg in zip(tri[i:fin], signo)]); C = P.reshape(-1, 3).mean(0); P = P - C
         vol = float(np.einsum("ij,ij->i", P[:, 0], np.cross(P[:, 1], P[:, 2])).sum())
-        if vol < -1e-7: out[i:fin] = [True] * (fin - i)
+        out[i:fin] = [(sg < 0) != (vol < -1e-7) for sg in signo]
         i = fin
     return out
 
