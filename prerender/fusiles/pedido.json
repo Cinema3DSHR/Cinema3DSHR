@@ -1,12 +1,11 @@
 {
  "_doc": "Pedido de horneado de fusiles de BLACK VEIL (hornear_fusiles.yml). fusiles = módulos de prerender/fusiles/rifle_builder (copia de tools/rifle_builder de Operación Nexus). res = lado del atlas horneado (Nexus lo achica a full/media/baja), muestras de Cycles, mosaicos = G (G×G máquinas por fusil).",
- "tag": "fusiles-tex-v9",
+ "tag": "fusiles-tex-v10",
  "fusiles": [
-  "m76",
-  "l42a1"
+  "l96a1"
  ],
  "res": 4096,
  "muestras": 16,
- "lanzado": "22/12/2026 v9 (Zastava M76 + ON-M76, L42A1 + No. 32)",
+ "lanzado": "22/12/2026 v10 (L96A1 + S&B 6×42)",
  "mosaicos": 4
 }
