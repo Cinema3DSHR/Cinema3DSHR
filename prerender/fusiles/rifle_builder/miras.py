@@ -87,3 +87,27 @@ def pso1(pid, name="PSO-1 4×24", height=0.05):
     p.append(tube("palanca_montura", [(-0.03, 0.03, -0.006), (-0.038, 0.05, -0.012), (-0.038, 0.07, -0.02)], 0.003, c, M["steel"]))
     p.append(cyl("tornillo_montura", 0.0055, 0.008, (-0.031, -0.03, -0.008), c, M["steel"], axis="X", segs=12))
     rpr.part(pid, "optic", name, [join(p, pid)], frame="local", magnification=[4.0, 4.0], eye=[0.0, rear - 0.035, height])
+
+def variable(pid, name, mag, tube_r, obj_r, eye_r, length, obj_len, height, color=None, montura="anillos", anillos_sep=0.1,
+             paralaje=True, palanca=True):
+    """Mira táctica de AUMENTO VARIABLE (tipo PM II 5–25×56, Mk 4 M3, PSO de zoom): la de fábrica con torretas tácticas,
+    anillo de aumentos estriado con su palanca cerca del ocular y perilla de paralaje a la izquierda."""
+    M = _M()
+    mat = color or M["alu"]
+
+    def ex(c, rear, front, h):
+        q = []
+        y = rear + 0.072
+        q.append(lathe("anillo_aumentos", [(y - 0.012, eye_r * 1.03), (y + 0.012, eye_r * 1.03)], c, mat, segs=24, loc=(0, 0, h)))
+        for k in range(10):
+            a = k * math.pi / 5
+            q.append(box("estria_aumentos", (0.0022, 0.022, 0.0022), (math.cos(a) * eye_r * 1.06, y, h + math.sin(a) * eye_r * 1.06), c, mat, bevel=0.0))
+        if palanca:
+            q.append(box("palanca_aumentos", (0.004, 0.006, 0.012), (eye_r * 1.05 + 0.004, y, h + 0.004), c, mat, bevel=0.001))
+        if paralaje:
+            ty = (rear + 0.095 + front - obj_len - 0.025) / 2
+            q.append(lathe("paralaje", [(0.0, 0.016), (0.02, 0.016), (0.021, 0.013)], c, mat, segs=20, axis="X", loc=(-tube_r * 1.15 - 0.02, ty, h)))
+        q.append(lathe("tapa_ocular", [(rear - 0.002, eye_r * 1.04), (rear + 0.01, eye_r * 1.04)], c, M["rubber"], segs=24, loc=(0, 0, h)))
+        return q
+    fija(pid, name, mag, tube_r, obj_r, eye_r, length, obj_len, height, torreta="tactica", montura=montura, color=color,
+         anillos_sep=anillos_sep, extra=ex)

@@ -210,6 +210,10 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v12 (`fusiles-tex-v12`)
+- Ocho de la categoría 2 en un solo pedido: Steyr SSG 08, PGM Ultima Ratio, AI AWM, AI AXMC, Barrett MRAD, Barrett 98B,
+  Sako TRG M10 y ORSIS T-5000. Generador nuevo `fam_chasis.py` (familia «chasis moderno»). v11 (TRG-42) importada en Nexus.
+
 ### 22/12/2026 — Fusiles BLACK VEIL: horneado v11 (`fusiles-tex-v11`)
 - Sako TRG-42 (`trg42.py`), primero de la categoría 2 (.338 Lapua Magnum / .300 Win Mag). v10 importada en Nexus.
 
