@@ -1,12 +1,11 @@
 {
  "_doc": "Pedido de horneado de fusiles de BLACK VEIL (hornear_fusiles.yml). fusiles = módulos de prerender/fusiles/rifle_builder (copia de tools/rifle_builder de Operación Nexus). res = lado del atlas horneado (Nexus lo achica a full/media/baja), muestras de Cycles, mosaicos = G (G×G máquinas por fusil).",
- "tag": "fusiles-tex-v5",
+ "tag": "fusiles-tex-v6",
  "fusiles": [
-  "sako_trg22",
-  "sig_ssg3000"
+  "m24"
  ],
  "res": 4096,
  "muestras": 16,
- "lanzado": "22/12/2026 v5 (Sako TRG-22, SIG Sauer SSG 3000)",
+ "lanzado": "22/12/2026 v6 (M24 SWS + Leupold M3A / Mk 4 M1)",
  "mosaicos": 4
 }
