@@ -1,18 +1,18 @@
 {
  "_doc": "Pedido de horneado de fusiles de BLACK VEIL (hornear_fusiles.yml). fusiles = módulos de prerender/fusiles/rifle_builder (copia de tools/rifle_builder de Operación Nexus). res = lado del atlas horneado (Nexus lo achica a full/media/baja), muestras de Cycles, mosaicos = G (G×G máquinas por fusil).",
- "tag": "fusiles-tex-v14",
+ "tag": "fusiles-tex-v15",
  "fusiles": [
-  "sr25",
-  "m110",
-  "g28",
-  "mk12",
-  "c20",
-  "psg1",
-  "msg90",
-  "m14ebr"
+  "svd",
+  "svch",
+  "vss",
+  "svu",
+  "qbu88",
+  "dsr1",
+  "srs",
+  "wa2000"
  ],
  "res": 4096,
  "muestras": 16,
- "lanzado": "22/12/2026 v14 (SR-25, M110, G28, Mk 12, C20, PSG-1, MSG90, M14 EBR)",
+ "lanzado": "22/12/2026 v15 (SVD, SVCh, VSS, SVU, QBU-88, DSR-1, SRS, WA 2000)",
  "mosaicos": 4
 }
