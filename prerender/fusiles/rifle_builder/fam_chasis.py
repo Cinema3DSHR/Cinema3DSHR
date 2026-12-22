@@ -63,6 +63,8 @@ def receiver(ID, label, P, extra=None):
     if rz - 0.0022 > R + 0.002:
         for y in (P["rail_y0"] + 0.025, min(L - 0.02, P["rail_y1"] - 0.02)):
             o.append(box("pilar_riel", (0.014, 0.022, rz - R), (0, y, (rz + R) / 2 - 0.002), c, M[P["rail_mat"]], bevel=0.0008))
+    if P["stock"] == "mcmillan":
+        return _mcmillan(ID, label, P, c, o, extra)
     # chasis bajo (asiento del cajón, pozo, guardamonte)
     A = M[P["ch_mat"]]
     o.append(prism("chasis", [(L + 0.04, P["ch_top"]), (L + 0.04, P["ch_z"] + 0.006), (L + 0.03, P["ch_z"]), (0.0, P["ch_z"]),
@@ -155,6 +157,84 @@ def receiver(ID, label, P, extra=None):
     MARK["Ejection"] = Vector((R, P["port_y"], 0.004))
     MARK["BipodMount"] = Vector((0, P["fore_y1"] - 0.04, az - 0.01))
 
+def _bolt(c, P, o):
+    bolt = []
+    by, R = P["bolt_y"], P["act_r"]
+    bolt.append(lathe("cerrojo", [(by, 0.0094), (by + P["bolt_len"], 0.0094)], c, M["steel_bright"], segs=16))
+    h = [(a, b + by, z) for a, b, z in P["handle"]]
+    hx, hy, hz = h[-1]
+    bolt.append(tube("manija_cerrojo", h, 0.0043, c, M["steel"]))
+    kr = P["knob_r"]
+    bolt.append(lathe("perilla_cerrojo", [(-kr * 1.1, 0.0), (-kr * 1.05, kr * 0.65), (-kr * 0.4, kr), (kr * 0.55, kr), (kr * 1.05, kr * 0.65), (kr * 1.1, 0.0)],
+                      c, M[P["knob_mat"]], segs=18, axis="Z", loc=(hx + 0.004, hy, hz - kr * 1.05)))
+    o.extend(bolt)
+    return bolt
+
+def _mcmillan(ID, label, P, c, o, extra):
+    """Culata de fibra de vidrio de una pieza (McMillan A4/A5 y parecidas): guardamanos ancho, asiento de la acción con
+    canal del cañón, muñeca, empuñadura casi vertical, culata con carrillera regulable, separadores y cantonera.
+    Cargador desmontable (DBM) con su pozo de acero."""
+    L, R = P["act_len"], P["act_r"]
+    S, St = M["stock"], M["steel"]
+    f1 = P["fore_y1"]
+    o.append(box("teton_retroceso", (0.036, 0.006, 0.022), (0, L + 0.003, -0.012), c, St, bevel=0.0008))
+    o.append(prism("guardamanos", [(f1, -0.006), (f1, -0.045), (f1 - 0.015, -0.054), (L + 0.08, -0.062), (L - 0.003, -0.064), (L - 0.003, -0.004)],
+                   0.058, c, S, bevel=0.005, angle=25))
+    acc = prism("asiento_accion", [(L + 0.004, 0.002), (L + 0.004, -0.066), (0.03, -0.066), (0.0, -0.06), (-0.012, -0.04), (-0.012, 0.004)],
+                0.054, c, S, bevel=0.005, angle=25)
+    cut(acc, cutters("c_canal", c, (R * 2 + 0.0008, L * 1.4, 0.03), [(0, L / 2, 0.012)]), "FAST")
+    o.append(acc)
+    o.append(prism("muneca", [(-0.004, 0.004), (-0.004, -0.052), (-0.02, -0.05), (-0.042, -0.03), (-0.058, -0.004), (-0.052, 0.008)],
+                   0.046, c, S, bevel=0.006, angle=25))
+    o.append(prism("empunadura", [(-0.004, -0.052), (-0.01, -0.135), (-0.018, -0.15), (-0.056, -0.15), (-0.06, -0.135), (-0.052, -0.08),
+                                  (-0.075, -0.05), (-0.04, -0.03)], 0.04, c, S, bevel=0.007, angle=25))
+    y1 = P["st_y1"]
+    o.append(prism("culata", [(-0.045, 0.006), (-0.115, -0.004), (y1, -0.002), (y1, -0.126), (y1 + 0.018, -0.13), (-0.16, -0.098),
+                              (-0.075, -0.068), (-0.055, -0.048)], 0.044, c, S, bevel=0.007, angle=25))
+    o.append(prism("carrillera", [(-0.115, 0.002), (y1 + 0.015, 0.004), (y1 + 0.015, 0.028), (-0.135, 0.025), (-0.118, 0.014)], 0.04, c, S,
+                   bevel=0.005, angle=25))
+    o.append(prism("separadores_carrillera", [(-0.125, -0.004), (y1 + 0.02, -0.002), (y1 + 0.02, 0.003), (-0.125, 0.002)], 0.036, c, M["poly"], bevel=0.001))
+    for y in (-0.16, y1 + 0.05):
+        o.append(cyl("traba_carrillera", 0.0055, 0.006, (0.023, y, 0.012), c, St, axis="X", segs=12))
+    o.append(prism("separadores", [(y1, 0.0), (y1 - 0.01, 0.0), (y1 - 0.01, -0.126), (y1, -0.126)], 0.042, c, M["poly"], bevel=0.0015))
+    o.append(prism("cantonera", [(y1 - 0.01, 0.002), (y1 - 0.034, 0.0), (y1 - 0.036, -0.118), (y1 - 0.03, -0.13), (y1 - 0.01, -0.128)], 0.045, c,
+                   M["rubber"], bevel=0.004, angle=25))
+    for y, z in ((f1 - 0.095, -0.0585), (f1 - 0.04, -0.0565), (y1 + 0.06, -0.118)):
+        o.append(cyl("base_anclaje", 0.0045, 0.008, (0, y, z - 0.004), c, St, axis="Z", segs=10))
+        o.append(tube("anclaje", [(0, y - 0.006, z - 0.008), (0, y - 0.006, z - 0.014), (0, y + 0.006, z - 0.014), (0, y + 0.006, z - 0.008)], 0.0016, c, St, segs=6))
+    my, ml, mw = P["mag_y"], P["mag_len"], P["mag_w"]
+    pozo = box("pozo_cargador", (mw + 0.009, ml + 0.012, 0.016), (0, my, -0.068), c, St, bevel=0.0015)
+    cut(pozo, cutters("c_pozo", c, (mw + 0.001, ml + 0.001, 0.05), [(0, my, -0.068)]), "FAST")
+    o.append(pozo)
+    o.append(box("reten_cargador", (0.012, 0.006, 0.01), (0, my - ml / 2 - 0.01, -0.072), c, St, bevel=0.001))
+    g0 = my - ml / 2 - 0.016
+    o.append(tube("guardamonte", [(0, g0, -0.064), (0, g0 - 0.002, -0.078), (0, g0 - 0.018, -0.086), (0, 0.03, -0.085), (0, 0.018, -0.062)], 0.0044, c, St))
+    tY = (g0 + 0.03) / 2 + 0.002
+    o.append(prism("cola_disparador", [(tY, -0.055), (tY + 0.004, -0.055), (tY + 0.0055, -0.068), (tY + 0.001, -0.078), (tY - 0.003, -0.076), (tY, -0.066)],
+                   0.0062, c, M["steel_bright"], bevel=0.0005))
+    for y in (0.016, L - 0.02):
+        o.append(cyl("tornillo_accion", 0.0042, 0.003, (0, y, -0.067), c, St, axis="Z", segs=10))
+    bolt = _bolt(c, P, o)
+    o.append(lathe("cubierta_cerrojo", [(0.0, R * 0.72), (-0.024, R * 0.72), (-0.034, R * 0.55), (-0.038, 0.0)], c, St, segs=20))
+    o.append(box("seguro", (0.004, 0.012, 0.006), (R - 0.002, -0.006, 0.0105), c, St, bevel=0.0007))
+    if extra:
+        o += extra(c, M) or []
+    base = join([x for x in o if x not in bolt], ID + "_base")
+    part(ID + "_base", "base", label, [base, join(bolt, "Bolt")])
+    MARK["Grip"] = Vector((0, -0.035, -0.1))
+    MARK["Support"] = Vector((0, f1 - 0.15, -0.055))
+    MARK["Rail"] = Vector((0, (P["rail_y0"] + min(P["rail_y1"], L)) / 2, P["rail_z"] + 0.0022))
+    MARK["MagPos"] = Vector((0, my, -0.07))
+    MARK["MagWell"] = Vector((0, my, -0.064))
+    MARK["Ejection"] = Vector((R, P["port_y"], 0.004))
+    MARK["BipodMount"] = Vector((0, f1 - 0.04, -0.072))
+
+def suppressor(pid, name, L, R, mat="steel"):
+    c = coll(pid)
+    sp = lathe("supresor", [(0.0, R * 0.55), (0.014, R * 0.66), (0.024, R), (L - 0.012, R), (L - 0.004, R * 0.9), (L, R * 0.5), (L, 0.0)], c, M[mat], segs=24, angle=25)
+    nut = lathe("tuerca", [(0.0, R * 0.7), (0.016, R * 0.7)], c, M["steel_bright"], segs=12)
+    part(pid, "muzzle", name, [join([sp, nut], pid)], frame="local", length=L, suppressed=True)
+
 def stock(c, P):
     o = []
     S = M[P["st_mat"]]
@@ -245,7 +325,7 @@ def mags(G, P):
     """G: [(pid, nombre, tiros, alto, material)]."""
     for pid, name, n, h, mat in G:
         c = coll(pid)
-        y, z0, w, l = P["mag_y"], P["ch_z"] + 0.004, P["mag_w"], P["mag_len"]
+        y, z0, w, l = P["mag_y"], (P["ch_z"] + 0.004) if P["stock"] != "mcmillan" else -0.062, P["mag_w"], P["mag_len"]
         p = [box("cargador", (w, l, h), (0, y, z0 - h / 2), c, M[mat], bevel=0.0015)]
         for sx in (-1, 1):
             p.append(box("nervio", (0.0015, l * 0.7, h * 0.6), (sx * (w / 2 + 0.0006), y, z0 - h * 0.5), c, M[mat], bevel=0.0005))
@@ -265,7 +345,10 @@ def build_all(ID, label, P0, B, MZ, G, extra=None, optics=None):
     receiver(ID, label, P, extra)
     barrels(B, P)
     for m in MZ:
-        muzzle(*m)
+        if m[-1] == "supresor":
+            suppressor(*m[:-1])
+        else:
+            muzzle(*m)
     mags(G, P)
     if optics:
         optics(M)

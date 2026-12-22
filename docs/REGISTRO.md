@@ -210,6 +210,10 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v13 (`fusiles-tex-v13`)
+- L115A3, L118A1, M40A5, Mk 13, M2010 ESR, C14 Timberwolf, Blaser Tactical 2 y CheyTac M200 (con miras de fábrica de
+  aumento variable: `miras.variable`). Se lanzó mientras corre la v12 (se encolan los trabajos).
+
 ### 22/12/2026 — Fusiles BLACK VEIL: horneado v12 (`fusiles-tex-v12`)
 - Ocho de la categoría 2 en un solo pedido: Steyr SSG 08, PGM Ultima Ratio, AI AWM, AI AXMC, Barrett MRAD, Barrett 98B,
   Sako TRG M10 y ORSIS T-5000. Generador nuevo `fam_chasis.py` (familia «chasis moderno»). v11 (TRG-42) importada en Nexus.
