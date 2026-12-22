@@ -285,7 +285,7 @@ def barrels(B, P):
     for pid, name, L, r0, r1, flu, thr in B:
         c = coll(pid)
         y0 = P["act_len"] + 0.008
-        y1 = 0.2 + L * IN
+        y1 = P.get("chamber", 0.2) + L * IN
         b = lathe("canon", [(y0, r0), (y0 + 0.07, r0), (y0 + 0.19, r0 * 0.92), (y1 - 0.004, r1), (y1, r1 * 0.85)], c, M["steel"], segs=24, angle=20)
         if flu:
             fy0, fy1 = y0 + 0.2, y1 - 0.05

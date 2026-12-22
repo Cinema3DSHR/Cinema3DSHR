@@ -210,6 +210,10 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v16 (`fusiles-tex-v16`)
+- Categoría Élite: AI AXSR, AI AX50, AI AW50, McMillan TAC-50, PGM Hécate II, Barrett M82 / M107, Barrett M95 y Barrett
+  M99 (medidas comunes de .50 en `cal50.py`; `fam_chasis.py` acepta la cámara más adelante).
+
 ### 22/12/2026 — Fusiles BLACK VEIL: horneado v15 (`fusiles-tex-v15`)
 - SVD Dragunov, SVCh, VSS Vintorez (`fam_svd.py`), SVU, QBU-88, DSR-1, Desert Tech SRS y Walther WA 2000 (bullpups:
   `fam_bullpup.py`). Se lanzó mientras corre la v14.
