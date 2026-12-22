@@ -210,6 +210,10 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
 
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v17 (`fusiles-tex-v17`)
+- Categoría nueva ANTIMATERIAL: Denel NTW-20 (cargador lateral), Snipex Alligator (14,5×114) y Anzio 20 mm (20×102).
+  Con esto quedan modelados los 66 fusiles del catálogo.
+
 ### 22/12/2026 — Fusiles BLACK VEIL: horneado v16 (`fusiles-tex-v16`)
 - Categoría Élite: AI AXSR, AI AX50, AI AW50, McMillan TAC-50, PGM Hécate II, Barrett M82 / M107, Barrett M95 y Barrett
   M99 (medidas comunes de .50 en `cal50.py`; `fam_chasis.py` acepta la cámara más adelante).
