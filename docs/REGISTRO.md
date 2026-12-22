@@ -1154,3 +1154,5 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
   `hornear_petrolera.yml` (se dispara al tocar `pruebas/petrolera/pedido_horneado.json`): 63 trabajos chicos, 256 muestras, 50 px/m
   de frente (menos a los costados y atrás; lo que nunca se ve no se hornea). Paredes, pisos y patas son fotos ortográficas lisas.
   Salida: artefacto `petrolera-horneado` (3 páginas + mallas). Texturas CC0 de Poly Haven. No toca las producciones del estudio.
+* Segunda pasada (pedido versión 2, corrida 51025285438, terminada bien): `orientar()` pone primero todas las caras de cada pieza para el
+  mismo lado (las tapas de las barreras salían negras) y los marcos de las puertas entran 1,5 cm en la pared. Es la instalada en el juego.
