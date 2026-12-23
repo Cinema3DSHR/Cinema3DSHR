@@ -1,0 +1,98 @@
+name: Mapas de Extracción Vertical — fotos y horneado por zonas (60 máquinas) → Release
+
+# Pedido del dueño (23/12/2026): 6 mapas nuevos con el método del laboratorio. Qué hacer se escribe en prerender/mapas/orden.json:
+#   {"n": 1, "muestras": 128, "trabajos": {"contenedores": ["fotos:960"]}}            → fotos de control
+#   {"n": 2, "muestras": 128, "trabajos": {"contenedores": ["todo"]}}                 → todas las zonas + cielo   (o una lista de zonas)
+# Sale una Release «mapas-<n>» con un .tar por mapa (o las fotos sueltas).
+on:
+  push:
+    branches: ['ccr-32edc66f-ej3spe']
+    paths: ['prerender/mapas/orden.json']
+permissions:
+  contents: write
+concurrency: {group: "mapas-${{ github.sha }}"}
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {trabajos: "${{ steps.p.outputs.trabajos }}", n: "${{ steps.p.outputs.n }}", muestras: "${{ steps.p.outputs.muestras }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          o = json.load(open("prerender/mapas/orden.json")); T = []
+          for m, l in o["trabajos"].items():
+              S = json.load(open(f"prerender/mapas/datos/{m}.json"))
+              for q in l:
+                  if q == "todo": T += [{"mapa": m, "modo": z["id"]} for z in S["zonas"]] + ([{"mapa": m, "modo": "cielo"}] if S.get("cielo") else [])
+                  elif q.startswith("fotos"): T += [{"mapa": m, "modo": "foto:" + f["n"] + (":" + q.split(":")[1] if ":" in q else "")} for f in S["fotos"]]
+                  else: T.append({"mapa": m, "modo": q})
+          for t in T: t["id"] = t["mapa"] + "-" + t["modo"].replace(":", "_")
+          assert len(T) <= 256, f"{len(T)} trabajos (máximo 256)"
+          print("trabajos=" + json.dumps(T)); print("n=" + str(o["n"])); print("muestras=" + str(o.get("muestras", 128)))
+          PY
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: "blender-${{ env.BLENDER_VERSION }}-linux"}
+      - uses: actions/cache@v4
+        with: {path: prerender/mapas/recursos, key: "mapas-recursos-${{ hashFiles('prerender/mapas/datos/*.json', 'prerender/mapas/materiales.py', 'prerender/mapas/modelos.*') }}", restore-keys: "mapas-recursos-"}
+      - name: Recursos (Poly Haven CC0) y modelos simplificados
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          pip install -q pillow 2>/dev/null || pip install -q --break-system-packages pillow
+          bash prerender/mapas/blender.sh
+          cd prerender/mapas && python3 recursos.py $(ls datos/*.json | grep -v _nav)
+          "$HOME/blender/blender" -b -P modelos.py -- modelos.json 2>&1 | grep -E "LISTO|Error|DISTINTA" ; ls -la recursos/modelos.blend
+      - uses: actions/upload-artifact@v4
+        with: {name: recursos, path: "prerender/mapas/recursos/modelos.blend\nprerender/mapas/recursos/tex\nprerender/mapas/recursos/hdri\nprerender/mapas/recursos/textos", retention-days: 2, compression-level: 1}
+
+  trabajo:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix: {t: "${{ fromJSON(needs.plan.outputs.trabajos) }}"}
+    name: ${{ matrix.t.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: "blender-${{ env.BLENDER_VERSION }}-linux"}
+      - uses: actions/download-artifact@v4
+        with: {name: recursos, path: prerender/mapas/recursos}
+      - name: Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 webp >/dev/null
+          bash prerender/mapas/blender.sh
+      - name: ${{ matrix.t.modo }}
+        run: |
+          cd prerender/mapas && mkdir -p salida
+          "$HOME/blender/blender" -b -P hornear.py -- "datos/${{ matrix.t.mapa }}.json" "${{ matrix.t.modo }}" salida "${{ needs.plan.outputs.muestras }}" > /tmp/r.txt 2>&1 || true
+          grep -E "LISTO|Error|Traceback|line [0-9]|caras|islas|horneado|aviso|cielo" /tmp/r.txt || tail -30 /tmp/r.txt
+          grep -q LISTO /tmp/r.txt
+          cd salida
+          for p in *.png; do [ -e "$p" ] || continue; case "$p" in foto_*) q=92;; cielo*) q=90;; *) q=88;; esac; cwebp -quiet -q $q -m 6 "$p" -o "${p%.png}.webp" && rm "$p"; done
+          for j in *.json; do [ -e "$j" ] && gzip -9 "$j"; done; for f in *; do mv "$f" "${{ matrix.t.mapa }}__$f"; done; ls -la
+      - uses: actions/upload-artifact@v4
+        with: {name: "s-${{ matrix.t.id }}", path: "prerender/mapas/salida/*", retention-days: 7}
+
+  publicar:
+    needs: [plan, trabajo]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: salida, pattern: "s-*", merge-multiple: true}
+      - name: Release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          cd salida && ls | wc -l && mkdir ../r
+          for m in $(ls | sed 's/__.*//' | sort -u); do
+            mkdir -p ../t/$m; for f in ${m}__*; do case "$f" in *__foto_*) cp "$f" "../r/${f#*__}";; *) cp "$f" "../t/$m/${f#*__}";; esac; done
+            [ -n "$(ls ../t/$m)" ] && tar -cf ../r/$m.tar -C ../t/$m . ; done
+          ls -la ../r
+          gh release create "mapas-${{ needs.plan.outputs.n }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Mapas de Extracción Vertical · tanda ${{ needs.plan.outputs.n }}" --notes "Zonas horneadas (WebP + triángulos) y fotos de los mapas. Recursos: Poly Haven (CC0). Fuente DejaVu Sans." ../r/*

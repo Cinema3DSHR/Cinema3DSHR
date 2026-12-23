@@ -1,0 +1,52 @@
+"""Materiales de los mapas (hornear.py). T: textura Poly Haven (CC0, 1k) normalizada a su promedio y teñida: el color que se escribe es el color que se ve.
+nombre: (textura | None, (r, g, b) sRGB, metros por repetición, rugosidad, metal, contraste de la textura)"""
+T = {
+    # hormigón, asfalto y suelos
+    "hormigon": ("concrete_wall_008", (0.50, 0.50, 0.48), 2.6, 0.9, 0, 1.0), "hormigon_claro": ("concrete_wall_008", (0.68, 0.67, 0.63), 2.4, 0.9, 0, 1.0),
+    "hormigon_oscuro": ("concrete_wall_008", (0.33, 0.33, 0.33), 2.6, 0.9, 0, 1.0), "hormigon_paneles": ("concrete_slab_wall", (0.55, 0.54, 0.51), 3.0, 0.9, 0, 1.0),
+    "hormigon_piso": ("concrete_floor_worn_001", (0.52, 0.51, 0.49), 3.0, 0.65, 0, 1.0), "hormigon_pulido": ("garage_floor", (0.55, 0.55, 0.54), 3.0, 0.4, 0, 1.0),
+    "asfalto": ("asphalt_02", (0.30, 0.30, 0.31), 3.0, 0.85, 0, 1.1), "grava": ("gravel_floor_02", (0.50, 0.48, 0.45), 2.2, 1.0, 0, 1.2), "tierra": ("dry_ground_01", (0.50, 0.42, 0.32), 3.0, 1.0, 0, 1.0),
+    "roca": ("rock_face_03", (0.56, 0.47, 0.39), 6.0, 1.0, 0, 1.2), "roca_roja": ("rock_face_03", (0.62, 0.42, 0.30), 7.0, 1.0, 0, 1.2), "pasto": ("forrest_ground_01", (0.33, 0.37, 0.22), 2.5, 1.0, 0, 1.0),
+    "nieve": ("snow_02", (0.86, 0.89, 0.94), 3.0, 0.8, 0, 1.0), "arena": ("dry_ground_01", (0.62, 0.52, 0.38), 3.0, 1.0, 0, 0.8),
+    # chapa y metal
+    "chapa_antideslizante": ("metal_plate", (0.42, 0.44, 0.46), 1.0, 0.5, 0.55, 1.0), "chapa_piso": ("metal_plate_02", (0.40, 0.42, 0.43), 1.6, 0.55, 0.5, 1.0), "rejilla_piso": ("metal_grate_rusty", (0.42, 0.42, 0.41), 0.8, 0.6, 0.5, 1.2),
+    "chapa_blanca": ("rusty_painted_metal", (0.78, 0.79, 0.77), 2.0, 0.55, 0.15, 0.55), "chapa_gris": ("rusty_painted_metal", (0.48, 0.51, 0.53), 2.0, 0.55, 0.2, 0.6), "chapa_verde": ("rusty_painted_metal", (0.27, 0.36, 0.30), 2.0, 0.55, 0.2, 0.7),
+    "chapa_roja": ("rusty_painted_metal", (0.55, 0.14, 0.10), 2.0, 0.55, 0.2, 0.7), "chapa_azul": ("rusty_painted_metal", (0.14, 0.27, 0.42), 2.0, 0.55, 0.2, 0.7), "chapa_oxido": ("rusty_metal_02", (0.44, 0.27, 0.17), 1.6, 0.85, 0.35, 1.0),
+    "chapa_crema": ("rusty_painted_metal", (0.74, 0.68, 0.54), 2.0, 0.55, 0.15, 0.6), "chapa_corrugada": ("corrugated_iron_02", (0.55, 0.57, 0.58), 2.0, 0.5, 0.5, 0.9), "casco_rojo": ("rusty_painted_metal", (0.42, 0.12, 0.10), 3.0, 0.6, 0.2, 0.9),
+    "casco_negro": ("rusty_painted_metal", (0.10, 0.12, 0.15), 3.0, 0.55, 0.2, 0.9), "cubierta_verde": ("metal_plate_02", (0.24, 0.33, 0.29), 2.0, 0.6, 0.2, 0.8), "cubierta_roja": ("metal_plate_02", (0.42, 0.20, 0.16), 2.0, 0.65, 0.2, 0.8),
+    "marco_acero": ("rusty_metal_02", (0.33, 0.35, 0.37), 1.0, 0.45, 0.5, 0.5), "acero_estructura": ("rusty_metal_02", (0.30, 0.33, 0.36), 1.2, 0.6, 0.4, 0.6), "puerta_blindada": ("rusty_painted_metal", (0.30, 0.36, 0.38), 1.5, 0.5, 0.4, 0.7),
+    "peldano": ("metal_plate", (0.44, 0.45, 0.46), 1.0, 0.5, 0.5, 1.0), "peldano_hormigon": ("concrete_wall_008", (0.55, 0.55, 0.53), 2.0, 0.85, 0, 1.0),
+    # contenedores (la chapa acanalada es geometría; «_ch» = plana con dibujo, para los lejanos)
+    **{n + s: (("container_side" if s else "rusty_painted_metal"), c, 2.6 if s else 2.2, 0.55, 0.15, 0.8 if s else 0.75) for n, c in {
+        "cont_rojo": (0.55, 0.13, 0.10), "cont_azul": (0.11, 0.25, 0.44), "cont_verde": (0.14, 0.33, 0.25), "cont_naranja": (0.72, 0.31, 0.09), "cont_gris": (0.47, 0.49, 0.50),
+        "cont_celeste": (0.25, 0.47, 0.56), "cont_amarillo": (0.76, 0.56, 0.13)}.items() for s in ("", "_ch")},
+    # interiores
+    "pared_lab": ("white_stucco", (0.76, 0.77, 0.75), 2.0, 0.8, 0, 0.8), "pared_baja": ("plastered_wall_02", (0.30, 0.38, 0.42), 1.6, 0.6, 0, 0.8), "pared_hosp": ("plastered_wall_02", (0.72, 0.75, 0.70), 2.0, 0.75, 0, 1.0),
+    "friso_hosp": ("plastered_wall_02", (0.25, 0.44, 0.40), 1.8, 0.5, 0, 0.9), "friso_azul": ("plastered_wall_02", (0.22, 0.34, 0.46), 1.8, 0.5, 0, 0.9), "azulejo": ("long_white_tiles", (0.78, 0.80, 0.78), 1.2, 0.25, 0, 0.9),
+    "azulejo_verde": ("long_white_tiles", (0.42, 0.58, 0.50), 1.2, 0.25, 0, 0.9), "pared_ext": ("concrete_slab_wall", (0.56, 0.56, 0.54), 3.0, 0.9, 0, 1.0), "ladrillo": ("brick_wall_10", (0.50, 0.31, 0.24), 2.0, 0.95, 0, 1.0),
+    "cielorraso": ("white_stucco", (0.58, 0.59, 0.59), 1.2, 0.9, 0, 0.7), "vinilico_gris": ("interior_tiles", (0.52, 0.54, 0.55), 1.2, 0.35, 0, 0.8), "vinilico_verde": ("interior_tiles", (0.42, 0.53, 0.47), 1.2, 0.35, 0, 0.8),
+    "vinilico_azul": ("interior_tiles", (0.38, 0.47, 0.57), 1.2, 0.35, 0, 0.8), "baldosa_clara": ("floor_tiles_06", (0.70, 0.69, 0.65), 1.4, 0.3, 0, 0.9), "baldosa_damero": ("checkered_pavement_tiles", (0.55, 0.54, 0.50), 1.6, 0.3, 0, 1.0),
+    "piso_tecnico": ("interior_tiles", (0.36, 0.39, 0.43), 1.2, 0.5, 0.2, 0.7), "alfombra": ("wool_boucle", (0.34, 0.12, 0.12), 0.8, 1.0, 0, 0.8), "alfombra_azul": ("wool_boucle", (0.14, 0.18, 0.28), 0.8, 1.0, 0, 0.8),
+    # madera y tela
+    "madera_piso": ("weathered_brown_planks", (0.42, 0.30, 0.20), 1.4, 0.8, 0, 1.0), "madera_barco": ("wood_floor_deck", (0.55, 0.40, 0.26), 1.6, 0.7, 0, 1.0), "madera_cajon": ("rough_wood", (0.60, 0.44, 0.27), 0.9, 0.95, 0, 1.0),
+    "madera_liston": ("rough_wood", (0.50, 0.35, 0.21), 0.7, 0.95, 0, 1.0), "madera_palet": ("rough_wood", (0.66, 0.51, 0.34), 0.7, 0.95, 0, 1.0), "madera_noble": ("oak_veneer_01", (0.42, 0.24, 0.13), 1.2, 0.35, 0, 0.9), "madera_oscura": ("dark_wood", (0.24, 0.15, 0.10), 1.2, 0.45, 0, 1.0),
+    "lona_carga": ("rough_linen", (0.36, 0.40, 0.33), 0.6, 0.95, 0, 0.9), "arpillera": ("rough_linen", (0.56, 0.47, 0.33), 0.4, 1.0, 0, 1.0), "tela_roja": ("rough_linen", (0.44, 0.08, 0.08), 0.5, 0.95, 0, 0.8), "tela_azul": ("rough_linen", (0.14, 0.22, 0.36), 0.5, 0.95, 0, 0.8),
+    "sabana": ("rough_linen", (0.76, 0.80, 0.78), 0.6, 0.95, 0, 0.6), "sabana_verde": ("rough_linen", (0.32, 0.52, 0.45), 0.6, 0.95, 0, 0.7), "cuero": ("leather_white", (0.32, 0.17, 0.10), 0.6, 0.5, 0, 0.8), "carton": ("rough_linen", (0.62, 0.48, 0.31), 0.7, 1.0, 0, 0.4),
+}
+COL = {   # planos: color sRGB
+    "zocalo": (0.22, 0.24, 0.26), "franja_peligro": (0.86, 0.64, 0.08), "pintura_blanca": (0.82, 0.82, 0.78), "pintura_amarilla": (0.84, 0.62, 0.10), "pintura_roja": (0.62, 0.10, 0.08), "nariz_amarilla": (0.86, 0.64, 0.08),
+    "baranda": (0.82, 0.60, 0.07), "baranda_blanca": (0.80, 0.81, 0.79), "baranda_gris": (0.45, 0.48, 0.50), "amarillo_grua": (0.84, 0.55, 0.06), "acero_brillo": (0.70, 0.72, 0.74), "metal_negro": (0.09, 0.09, 0.10), "metal_pintado": (0.36, 0.41, 0.44),
+    "zuncho": (0.10, 0.10, 0.11), "caño_azul": (0.12, 0.30, 0.50), "caño_gris": (0.52, 0.54, 0.55), "caño_rojo": (0.62, 0.09, 0.07), "caño_verde": (0.14, 0.38, 0.26), "caño_amarillo": (0.80, 0.58, 0.08), "caño_blanco": (0.78, 0.79, 0.77),
+    "panel_apagado": (0.52, 0.53, 0.54), "equipo_blanco": (0.80, 0.81, 0.80), "equipo_gris": (0.48, 0.50, 0.53), "maquina_verde": (0.20, 0.35, 0.29), "maquina_azul": (0.16, 0.30, 0.42), "gris_electrico": (0.55, 0.57, 0.55), "goma": (0.05, 0.05, 0.05),
+    "cobre": (0.60, 0.33, 0.20), "aislador": (0.42, 0.14, 0.08), "oro": (0.80, 0.60, 0.20), "vidrio_oscuro": (0.05, 0.08, 0.10), "patio_noche": (0.04, 0.045, 0.06), "agua_fondo": (0.03, 0.12, 0.16), "espuma": (0.85, 0.88, 0.88), "cable": (0.06, 0.06, 0.06),
+    "salvavidas": (0.85, 0.28, 0.06), "sangre_seca": (0.20, 0.03, 0.02), "vidrio_ambar": (0.55, 0.30, 0.08), "vidrio_azul": (0.18, 0.30, 0.62), "vidrio_verde": (0.18, 0.50, 0.26), "hoja": (0.16, 0.30, 0.13), "pino": (0.09, 0.18, 0.12), "tronco": (0.22, 0.16, 0.11),
+}
+EMI = {   # brillan: color sRGB, fuerza
+    "panel_luz": ((0.95, 0.97, 1.0), 9.0), "farol_on": ((1.0, 0.74, 0.40), 9.0), "pantalla_on": ((0.28, 0.52, 0.80), 2.2), "pantalla_verde": ((0.20, 0.75, 0.40), 1.8), "pantalla_ambar": ((0.95, 0.60, 0.15), 1.8),
+    "led_verde": ((0.2, 1.0, 0.35), 5.0), "led_rojo": ((1.0, 0.12, 0.08), 6.0), "led_azul": ((0.25, 0.5, 1.0), 5.0), "led_ambar": ((1.0, 0.6, 0.1), 5.0), "ventana_calida": ((1.0, 0.72, 0.38), 2.2), "neon_rojo": ((1.0, 0.10, 0.08), 6.0),
+    "neon_azul": ((0.25, 0.65, 1.0), 5.0), "luz_emergencia": ((1.0, 0.20, 0.12), 7.0), "brasa": ((1.0, 0.35, 0.06), 10.0),
+}
+CARTEL = {"cartel": ((0.86, 0.86, 0.83), (0.07, 0.07, 0.09)), "cartel_amarillo": ((0.92, 0.70, 0.08), (0.05, 0.05, 0.05)), "cartel_rojo": ((0.64, 0.07, 0.06), (0.95, 0.95, 0.95)), "cartel_verde": ((0.04, 0.42, 0.22), (0.95, 1, 0.95)),
+          "cartel_azul": ((0.07, 0.24, 0.50), (0.95, 0.95, 0.98)), "cartel_negro": ((0.07, 0.08, 0.09), (0.92, 0.93, 0.93)), "cartel_ambar": ((0.07, 0.07, 0.07), (1.0, 0.66, 0.12))}
+EMI_CARTEL = {"cartel_verde": 1.3, "cartel_ambar": 1.6}
+VIDRIOS = {"vidrio_ext", "vidrio_lab", "agua"}       # no se hornean: los dibuja el juego
