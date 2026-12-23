@@ -18,6 +18,9 @@ BLEND, OUT, RES, MUESTRAS = A[0], A[1], int(A[2]), int(A[3])
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 nuevo = [o for o in bpy.data.objects if o.type == "MESH" and "personaje" in o.keys()][0]
+if nuevo.get("atlas_propio"):                  # sin retopología: se afina la textura en su propio atlas
+    import hornear_atlas
+    hornear_atlas.correr(BLEND, OUT, RES, MUESTRAS); sys.exit(0)
 orig = bpy.data.objects["orig"]
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
 NOMBRE = nuevo["personaje"]; U = float(nuevo["U"])
