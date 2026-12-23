@@ -390,8 +390,9 @@ def hornear(zid):
     for t, nd in nodos: nd.image = no
     bk.normal_space = "OBJECT"; bpy.ops.object.bake(type="NORMAL"); q = np.empty(n * n * 4, np.float32); no.pixels.foreach_get(q); q = q.reshape(-1, 4); q[:, :3] = q[:, :3] * 2 - 1; no.pixels.foreach_set(q.ravel()); cy.samples = m0
     guardar(im, os.path.join(OUT, zid + ".png"), (al, no)); m.calc_loop_triangles(); vs, us = [], []
+    alza = {q.index: 0.008 for q in m.polygons if m.attributes["tag"].data[q.index].value == TIDX.get("piso_pintado", -9)}          # lo pintado se separa del piso (sin parpadeo a lo lejos)
     for tri in m.loop_triangles:
-        for li in tri.loops: c = jo.matrix_world @ m.vertices[m.loops[li].vertex_index].co; vs += [round(c.x, 4), round(c.z, 4), round(-c.y, 4)]; u = ua[li].uv; us += [round(u.x, 5), round(1 - u.y, 5)]
+        for li in tri.loops: c = jo.matrix_world @ m.vertices[m.loops[li].vertex_index].co; vs += [round(c.x, 4), round(c.z + alza.get(tri.polygon_index, 0.0), 4), round(-c.y, 4)]; u = ua[li].uv; us += [round(u.x, 5), round(1 - u.y, 5)]
     json.dump({"zona": zid, "ambiente": z["n"], "rect": z["rect"], "y0": z["y0"], "y1": z["y1"], "y": z.get("y", z["y0"]), "esc": bool(z.get("esc")), "atlas": n, "px_m": round(n * dens, 1), "muestras": MUESTRAS, "malla": {"v": vs, "uv": us, "n": len(us) // 6}}, open(os.path.join(OUT, zid + ".json"), "w"), separators=(",", ":"))
     print("LISTO", zid, n, "px", len(us) // 6, "triángulos · %.0f s" % (time.time() - T0))
 def guardar(im, ruta, g):
