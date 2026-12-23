@@ -1157,4 +1157,4 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 * Segunda pasada (pedido versión 2, corrida 51025285438, terminada bien): `orientar()` pone primero todas las caras de cada pieza para el
   mismo lado (las tapas de las barreras salían negras) y los marcos de las puertas entran 1,5 cm en la pared. Es la instalada en el juego.
 - 23/12/2026 · BLACK VEIL: cuatro francotiradoras (`vibora` bosque, `sombra` urbano, `duna` desierto, `escarcha` nieve): modelos Tripo3D v3.1, esqueleto ajustado (`tools/characters/tiradoras/rig_ajustado.py` de Nexus), `rehacer_personaje.py --caras 6000 --mano_tris 2100` y horneado con `hornear_personajes.yml` (Release `personajes-tex-nexus-v4`). Sólo se agregaron sus filas a `uniformes.json`.
-- 23/12/2026 · Francotiradoras, segunda pasada: pesos del hombro suavizados y pelo de `escarcha` a castaño (Release `personajes-tex-nexus-v5`, la que usa el juego; la v4 queda de antecedente).
+- 23/12/2026 · Francotiradoras, segunda pasada: pesos del hombro suavizados, hueso del cuello centrado y pelo de `escarcha` a castaño (Release `personajes-tex-nexus-v5`, la que usa el juego; la v4 queda de antecedente).
