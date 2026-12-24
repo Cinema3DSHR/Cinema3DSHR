@@ -1,5 +1,11 @@
 # Registro
 
+
+## BLACK VEIL · imágenes de presentación (24/12/2026)
+* `pruebas/arte/` + `arte_menu.yml`: 14 fotos de 1920×864 para el menú y la carga del juego (5 mapas, maniquí de gelatina en 5 instantes, disparo a la cabeza en
+  4). Escenas exportadas por el juego (`tools/arte/` de Operación Nexus) en `pruebas/arte/entrada/` (LFS). 14 tomas × 4 semillas = 56 máquinas; `revelar.py`
+  promedia, saca el ruido y da color. Para repetir una toma: tocar `arte.json` y `pedido.json` y subir. No toca las producciones.
+
 ## 14/11/2026 — Etapas 1 a 4 (primera entrega)
 
 **Etapa 1 — investigación:** `docs/INFORME_ETAPA1.md`. Blender 5.3 (bpy desde PyPI), Cycles CPU + denoise medido

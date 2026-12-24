@@ -1,0 +1,122 @@
+name: "Arte de presentación (BLACK VEIL)"
+# pruebas/arte/: fotos del menú y la carga (mapas, maniquí de gelatina, disparo a la cabeza). Cada toma se reparte en semillas (una máquina
+# por semilla: 14 tomas × 4 = 56 trabajos); revelar.py promedia los EXR, saca el ruido y pone niebla, resplandor y color.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/arte/pedido.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+      tomas: ${{ steps.p.outputs.tomas }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      res: ${{ steps.p.outputs.res }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/arte/pedido.json")); T = json.load(open("pruebas/arte/arte.json"))
+          paq = lambda t: " ".join(sorted({x if isinstance(x, str) else x["p"] for x in T[t].get("paquetes", [])}))
+          print("matriz=" + json.dumps([{"t": t, "s": s + 1, "p": paq(t)} for t in p["tomas"] for s in range(p["semillas"])]))
+          print("tomas=" + json.dumps(p["tomas"])); print("muestras=" + str(p["muestras"])); print("res=" + p["res"])
+          PY
+  texturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: tex
+          key: arte-tex-${{ hashFiles('pruebas/arte/texturas.py', 'pruebas/arte/arte.json') }}
+          restore-keys: arte-tex-
+      - run: |
+          pip install -q pillow || (sleep 20; pip install -q pillow)
+          python3 pruebas/arte/texturas.py tex $(python3 -c "import json; print(' '.join(json.load(open('pruebas/arte/pedido.json'))['tomas']))") && du -sh tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arte-texturas
+          path: tex
+          compression-level: 1
+          retention-days: 3
+  render:
+    needs: [plan, texturas]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Escenas (LFS)
+        run: |
+          for p in ${{ matrix.job.p }}; do
+            for i in 1 2 3 4 5; do git lfs pull --include "pruebas/arte/entrada/$p.tar.xz" && break; sleep $((RANDOM % 20 + 5)); done
+            mkdir -p geo && tar -xJf "pruebas/arte/entrada/$p.tar.xz" -C geo
+          done
+          ls geo
+      - uses: actions/download-artifact@v4
+        with:
+          name: arte-texturas
+          path: tex
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - &blender
+        name: Blender ${{ env.BLENDER_VERSION }}
+        run: bash pruebas/arte/instalar_blender.sh "$BLENDER_VERSION"
+      - name: ${{ matrix.job.t }} · semilla ${{ matrix.job.s }}
+        env:
+          MUESTRAS: ${{ needs.plan.outputs.muestras }}
+          RES: ${{ needs.plan.outputs.res }}
+        run: |
+          mkdir -p out
+          "$HOME/blender/blender" -b -P pruebas/arte/arte.py -- geo "${{ matrix.job.t }}" "${{ matrix.job.s }}" "$PWD/out/${{ matrix.job.t }}_${{ matrix.job.s }}.exr" "$PWD/tex" > /tmp/b.log 2>&1 || true
+          grep -E "LISTO|Error|Traceback|siembra|line [0-9]|^ *Time" /tmp/b.log | tail -20
+          grep -q "LISTO" /tmp/b.log && ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arte-exr-${{ matrix.job.t }}-${{ matrix.job.s }}
+          path: out
+          compression-level: 0
+          retention-days: 7
+  revelar:
+    needs: [plan, render]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: arte-exr-*
+          merge-multiple: true
+          path: exr
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - *blender
+      - run: |
+          mkdir -p fotos
+          for t in $(echo '${{ needs.plan.outputs.tomas }}' | python3 -c "import json,sys; print(' '.join(json.load(sys.stdin)))"); do
+            ls exr/${t}_*.exr >/dev/null 2>&1 || { echo "::warning::sin $t"; continue; }
+            "$HOME/blender/blender" -b -P pruebas/arte/revelar.py -- "$t" "$PWD/fotos/$t.png" $(ls $PWD/exr/${t}_*.exr) 2>&1 | grep -E "Error|Traceback|Saved|line [0-9]" || true
+          done
+          ls -la fotos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arte-fotos
+          path: fotos
+          compression-level: 0
+          retention-days: 30

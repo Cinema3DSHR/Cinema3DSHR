@@ -45,6 +45,6 @@ def nodos(sc, T, exrs):
 
 if __name__ == "__main__":
     A = sys.argv[sys.argv.index("--") + 1:]; T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "arte.json")))[A[0]]
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; im = bpy.data.images.load(A[2]); sc.render.resolution_x, sc.render.resolution_y = im.size; sc.render.resolution_percentage = 100
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.resolution_x, sc.render.resolution_y = [int(x) for x in (os.environ.get("RES") or json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pedido.json")))["res"]).split(",")]; sc.render.resolution_percentage = 100
     cd = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cd); sc.collection.objects.link(co); sc.camera = co
     sc.render.engine = "BLENDER_WORKBENCH"; nodos(sc, T, A[2:]); sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"; sc.render.filepath = A[1]; bpy.ops.render.render(write_still=True); print("REVELADA", A[0], len(A) - 2)

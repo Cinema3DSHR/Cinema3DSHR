@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "res": "1920,864",
+ "semillas": 4,
+ "muestras": 72,
+ "tomas": [
+  "duelo",
+  "torres",
+  "petrolera",
+  "represa",
+  "tren",
+  "copa_0",
+  "copa_1",
+  "copa_2",
+  "copa_3",
+  "copa_4",
+  "cabeza_0",
+  "cabeza_1",
+  "cabeza_2",
+  "cabeza_3"
+ ]
+}

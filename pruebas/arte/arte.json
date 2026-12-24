@@ -145,7 +145,7 @@
     "solo": "mapa"
    },
    {
-    "p": "actores_5",
+    "p": "actores_23",
     "solo": "actor",
     "a": [
      3.1,
@@ -176,10 +176,15 @@
     0.1,
     -1.0
    ],
-   "fuerza": 0.3
+   "fuerza": 0.1,
+   "tinte": [
+    0.75,
+    0.85,
+    1.15
+   ]
   },
   "sol": {
-   "w": 0.9,
+   "w": 0.35,
    "color": [
     0.5,
     0.68,
@@ -191,7 +196,7 @@
   "nubes": {
    "y": -17,
    "alto": 16,
-   "ciudad": 45.0
+   "ciudad": 60.0
   },
   "luz_mapa": {
    "fuerza": 14.0,
@@ -212,7 +217,7 @@
    "fuerza": 0.8
   },
   "revelado": {
-   "exposicion": 0.7,
+   "exposicion": 0.9,
    "resplandor": -0.6,
    "umbral": 0.8
   },

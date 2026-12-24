@@ -432,7 +432,13 @@ def siembra(a):
         x, z = rr.uniform(x0, x1), rr.uniform(z0, z1)
         if any(q[0] < x < q[1] and q[2] < z < q[3] for q in a.get("hueco", [])): continue
         ok, loc, nor, _i, ob, _m = sc.ray_cast(dg, gb((x, a.get("desde", 60.0), z)), Vector((0, 0, -1)))
+        if nor.z < 0: nor = -nor                                                # (los terrenos del juego vienen con las caras para abajo)
         if ok and ob.name.split(".")[0] in a["sobre"] and nor.z > a.get("pendiente", 0.6) and (loc - cam).length > a.get("lejos_cam", 1.2): puestos.append((loc.copy(), nor.copy()))
+    if not puestos:                                                             # nada: decir qué hay abajo
+        q = {}
+        for _ in range(300):
+            ok, loc, nor, _i, ob, _m = sc.ray_cast(dg, gb((rr.uniform(x0, x1), a.get("desde", 60.0), rr.uniform(z0, z1))), Vector((0, 0, -1))); n_ = ob.name.split(".")[0] if ok else "nada"; q.setdefault(n_, []).append(round(nor.z, 2) if ok else 0)
+        print("siembra VACÍA; abajo hay", {k: (len(v), min(v), max(v)) for k, v in q.items()})
     for loc, nor in puestos:
         c, zb, tam = rr.choice(cols); e = bpy.data.objects.new("si", None); e.instance_type = "COLLECTION"; e.instance_collection = c; COL.objects.link(e); s = rr.uniform(*a["alto"]) / tam; e.scale = (s, s, s)
         e.location = loc - Vector((0, 0, zb * s + a.get("hunde", 0.03) * tam * s)); e.rotation_euler = (rr.uniform(-0.12, 0.12), rr.uniform(-0.12, 0.12), rr.uniform(0, 6.28))
