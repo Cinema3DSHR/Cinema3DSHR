@@ -985,4 +985,5 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
   (CC0) y dibuja los carteles; `hornear.py` arma la escena y hornea una zona por trabajo a 70 px/m (como LAB-02), sólo lo que un jugador puede ver; lo lejano
   a 1 px/m con textura de detalle; el agua no se hornea. Se dispara al cambiar `prerender/mapas/orden.json`.
 - n=7: los seis mapas completos, 207 zonas y sin fallas. n=9 y n=10: carteles del hospital y del barco que daban contra la pared. n=12 (la 11 se canceló: usaba la marca vieja de la caché): marca de los
-  contenedores de la represa y la plataforma, que quedaba tapada por las puertas abiertas (sólo esas zonas).
+  contenedores de la represa y la plataforma, que quedaba tapada por las puertas abiertas (sólo esas zonas). n=13: colchones en los camarotes de la plataforma y cierre de una
+  ranura sobre la sala de tableros de la represa.
