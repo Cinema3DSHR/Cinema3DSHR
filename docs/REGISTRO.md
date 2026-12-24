@@ -993,3 +993,4 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
   `hornear_mapas.yml`. Novedades de `hornear.py`: con `"apagada": 1` cada zona se hornea también con las lámparas cortadas (`<zona>_x`, media resolución) y las
   fotos aceptan `niebla`. `"sin_cielo": 1` evita rehacer el cielo en cada módulo. Materiales nuevos en `materiales.py`. `nf_portada` es sólo la foto de presentación.
 - n=14: fotos de control de los 17 módulos.
+- n=15: horneado completo de los 16 módulos (cada zona prendida y `_x` = lámparas cortadas a media resolución), `nf_puertas` (5 hojas), foto de presentación a 1920 y `nf_ciudad`: panorámica de 360° recortada en altura (`"pano": 45` en la foto) para lo que se ve por las ventanas.

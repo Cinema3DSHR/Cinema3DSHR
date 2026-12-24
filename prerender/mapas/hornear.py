@@ -325,6 +325,8 @@ if MODO.startswith("foto"):
             q_ = m_.name.split("#")[0]; h_ = sum(ord(c_) * (7 * k_ + 3) for k_, c_ in enumerate(q_)) % 97 / 97.0; m_.diffuse_color = (0.35 + 0.5 * h_, 0.4 + 0.45 * ((h_ * 7) % 1), 0.4 + 0.45 * ((h_ * 13) % 1), 1)
         sc.render.engine = "BLENDER_WORKBENCH"; sh_ = sc.display.shading; sh_.light = "STUDIO"; sh_.color_type = "MATERIAL"; sh_.show_cavity = True; sh_.show_shadows = True; sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; sc.view_settings.exposure = 0
         sc.render.resolution_x = an; sc.render.resolution_y = int(an * 9 / 16); sc.render.filepath = os.path.join(OUT, "bosquejo_%s_%s.png" % (S["id"], fo["n"])); bpy.ops.render.render(write_still=True); sys.exit(0)
+    if fo.get("pano"):                                                  # panorámica de 360° recortada en altura (±pano grados): lo que se ve por las ventanas
+        g_ = math.radians(fo["pano"]); cam.type = "PANO"; q_ = cam if hasattr(cam, "panorama_type") else cam.cycles; q_.panorama_type = "EQUIRECTANGULAR"; q_.latitude_min = -g_; q_.latitude_max = g_
     sc.render.resolution_x = an; sc.render.resolution_y = int(an * fo.get("prop", 9 / 16)); cy.use_denoising = True; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.03; sc.render.filepath = os.path.join(OUT, "foto_%s_%s.png" % (S["id"], fo["n"])); bpy.ops.render.render(write_still=True); print("LISTO foto", fo["n"]); sys.exit(0)
 
 # ================================================================== QUÉ SE VE desde donde se camina, y a qué distancia
