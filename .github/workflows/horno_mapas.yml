@@ -78,7 +78,10 @@ jobs:
           HORNO: ${{ matrix.j.t }}
         run: |
           mkdir -p "out/${{ matrix.j.m }}"
-          "$HOME/blender/blender" -b -P pruebas/arte/arte.py -- geo "h_${{ matrix.j.m }}" 1 "$PWD/out/${{ matrix.j.m }}/${{ matrix.j.t }}.exr" "$PWD/tex" > /tmp/b.log 2>&1 || true
+          for i in 1 2 3; do                       # (Blender 4.2 a veces se cae al hornear: se reintenta)
+            "$HOME/blender/blender" -b -P pruebas/arte/arte.py -- geo "h_${{ matrix.j.m }}" 1 "$PWD/out/${{ matrix.j.m }}/${{ matrix.j.t }}.exr" "$PWD/tex" > /tmp/b.log 2>&1 || true
+            grep -q "LISTO" /tmp/b.log && break; echo "intento $i sin terminar"
+          done
           grep -E "LISTO|Error|Traceback|tesela|^luz|line [0-9]" /tmp/b.log | tail -20
           grep -q "LISTO" /tmp/b.log && ls -la out/*
       - uses: actions/upload-artifact@v4

@@ -19,9 +19,14 @@ def nodos(sc, T, exrs):
             for i, f in enumerate(exrs):
                 im = bpy.data.images.load(f, check_existing=True); n = N("Image", image=im); s = [o for o in n.outputs if o.name.split(".")[-1] == suf or o.name == suf]
                 if not s: raise SystemExit("falta la pasada " + suf + " en " + f + ": " + str([o.name for o in n.outputs]))
-                if r is None: r = s[0]
+                q = s[0]
+                if suf in ("Env", "Denoising Albedo"):                          # el disco del sol de algunos cielos se pasa del EXR de 16 bits (infinito) y el resplandor lo contagia: todo negro
+                    tope = 400.0 if suf == "Env" else 1.0; se = N("SeparateColor"); co = N("CombineColor"); L(q, se.inputs[0])      # (con «oscurecer» no alcanza: 0 × infinito = NaN)
+                    for c_ in range(3): mi = N("Math", operation="MINIMUM"); mi.inputs[1].default_value = tope; L(se.outputs[c_], mi.inputs[0]); L(mi.outputs[0], co.inputs[c_])
+                    q = co.outputs[0]
+                if r is None: r = q
                 else:
-                    m = N("MixRGB"); m.inputs[0].default_value = 1.0 / (i + 1); L(r, m.inputs[1]); L(s[0], m.inputs[2]); r = m.outputs[0]
+                    m = N("MixRGB"); m.inputs[0].default_value = 1.0 / (i + 1); L(r, m.inputs[1]); L(q, m.inputs[2]); r = m.outputs[0]
             return r
         comb = capa("Combined"); alfa0 = capa_alfa = None
         dn = N("Denoise"); dn.use_hdr = True; dn.prefilter = "ACCURATE"; L(comb, dn.inputs["Image"]); L(capa("Denoising Normal"), dn.inputs["Normal"]); L(capa("Denoising Albedo"), dn.inputs["Albedo"]); img = dn.outputs[0]

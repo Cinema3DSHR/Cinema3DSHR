@@ -5,7 +5,7 @@ de verdad (Operación Nexus: tools/arte/exportar_arte.gd → escena.json + geo.b
 Uso:  blender -b -P arte.py -- <carpeta_entrada> <toma> <semilla> <salida.exr> <carpeta_texturas> [previa]
 Cada trabajo rinde la imagen ENTERA con otra semilla (MUESTRAS); revelar.py promedia los EXR, saca el ruido y hace el revelado.
 Con «previa» sale directo un PNG chico para encuadrar. Las tomas (cámara, cielo, luces) están en arte.json."""
-import bpy, sys, os, math, json, random
+import bpy, bmesh, sys, os, math, json, random
 import numpy as np
 from mathutils import Vector, Matrix
 
@@ -73,6 +73,8 @@ BISEL = T.get("bisel", 0.012)
 def mat_mapa(nombre, papel, rug=0.8, bump=0.4, metal=0.0, tinte=0.9, desgaste=0.0, propio=0.0, sucio=0.35):
     """Foto real (gris) × el color del juego; con cantos biselados, suciedad en manchas grandes y desgaste en las aristas."""
     k = NT(nombre); geo = k.n("NewGeometry"); pos = geo.outputs["Position"]
+    if nombre in T.get("escala", {}):                                           # cosas enormes y lejanas: la foto más grande, si no hace trama
+        ve = k.n("VectorMath", operation="SCALE"); ve.inputs["Scale"].default_value = 1.0 / T["escala"][nombre]; k.l(pos, ve.inputs[0]); pos = ve.outputs[0]
     vc = k.n("VertexColor", layer_name="col").outputs["Color"]
     d = foto(k, papel, pos, "diff"); h = foto(k, papel, pos, "disp"); rg = foto(k, papel, pos, "rough")
     bw = k.n("RGBToBW"); k.l(d, bw.inputs[0]); med = TI[papel]["gris"]
@@ -313,6 +315,8 @@ def paquete(q):
             mm[p["malla"]] = malla(buf, dict(d["mallas"][p["malla"]], sin_n=p["tipo"] == "gel"), n)
             mm[p["malla"]].transform(G2B)                                       # malla en ejes de Blender: la proyección en caja mira la normal del OBJETO (si no, los pisos salen estirados)
         me = mm[p["malla"]]
+        if p["tipo"] == "gel" and n == "canal" and not me.materials:            # la boca del canal es un tubo abierto en estrella: sin tapa se ve una cruz negra
+            bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); nf = len(bm.faces); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0); print("tapas del canal", len(bm.faces) - nf); bm.to_mesh(me); bm.free()
         if p["tipo"] == "mapa":
             key = n if not n.startswith("@") else "mastil"
             if key not in MATS:
@@ -455,6 +459,7 @@ def luz(l):
     if tp == "POINT": d.shadow_soft_size = l.get("r", 0.2)
     if tp == "AREA": d.shape = "RECTANGLE"; d.size = l.get("an", 1.0); d.size_y = l.get("al", 1.0)
     if l.get("oculta", True) and tp != "SUN": o.visible_camera = False
+    if not l.get("brillo", True): o.visible_glossy = o.visible_transmission = False      # ilumina pero no deja su cuadrado blanco reflejado
     return o
 
 if os.environ.get("SONDA"):                                                     # alturas: SONDA=x0,x1,paso,z0,z1,paso,desde
@@ -482,7 +487,7 @@ c = T["cam"]; c["ojo"], c["mira"] = camara(c); cd = bpy.data.cameras.new("cam");
 cam.location = gb(c["ojo"]); cam.rotation_euler = (gb(c["mira"]) - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.rotation_euler.rotate_axis("Z", math.radians(c.get("rola", 0)))
 cd.lens = c.get("lente", 35); cd.sensor_width = 36.0; cd.clip_start = 0.05; cd.clip_end = 15000.0
 if c.get("fstop"):
-    cd.dof.use_dof = True; cd.dof.aperture_fstop = c["fstop"]; f = c.get("foco"); cd.dof.focus_distance = f if isinstance(f, (int, float)) else (gb(f if f else ACTORES[0]["ojo"]) - cam.location).length
+    cd.dof.use_dof = True; cd.dof.aperture_fstop = c["fstop"]; f = c.get("foco"); cd.dof.focus_distance = f if isinstance(f, (int, float)) else (gb(f if f else ACTORES[0]["ojo"] if ACTORES else c["mira"]) - cam.location).length
 
 # cielo: HDRI girado para que su sol quede donde lo pide la toma
 h = T["cielo"]; w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); N = t.nodes.new; L = t.links.new
@@ -516,9 +521,9 @@ if os.environ.get("GUARDAR"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["G
 if os.environ.get("HORNO"): exec(open(os.path.join(AQUI, "horno.py")).read()); sys.exit()
 if os.environ.get("VARIOS"):                                                     # elegir lugar: una sola carga, muchas fotos chicas
     for i, vv in enumerate(json.load(open(os.environ["VARIOS"]))[TOMA]):
-        mv = Matrix.Translation(Vector(vv["a"])) @ Matrix.Rotation(math.radians(vv["giro"]), 4, "Y")
+        mv = Matrix.Identity(4) if "a" not in vv else Matrix.Translation(Vector(vv["a"])) @ Matrix.Rotation(math.radians(vv["giro"]), 4, "Y")
         for o, x, p0 in MOVIBLES: o.matrix_world = G2B @ mv @ Matrix.Translation(-p0) @ x @ B2G
-        e, m = camara(vv); cam.location = gb(e); cam.rotation_euler = (gb(m) - cam.location).to_track_quat("-Z", "Y").to_euler(); cd.lens = vv.get("lente", 32); cd.dof.focus_distance = vv["d"]
+        e, m = camara(vv); cam.location = gb(e); cam.rotation_euler = (gb(m) - cam.location).to_track_quat("-Z", "Y").to_euler(); cd.lens = vv.get("lente", 32); cd.dof.focus_distance = vv.get("d") or (Vector(e) - Vector(m)).length
         sc.render.filepath = SAL.replace(".png", "_%d.png" % i); bpy.ops.render.render(write_still=True)
 else: bpy.ops.render.render(write_still=True)
 print("LISTO", TOMA, SEM)
