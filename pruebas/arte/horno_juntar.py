@@ -5,6 +5,7 @@ import bpy, sys, os, json, struct
 import numpy as np
 A = sys.argv[sys.argv.index("--") + 1:]; MAPA, SRC, DST = A[:3]; AQUI = os.path.dirname(os.path.abspath(__file__)); T = json.load(open(os.path.join(AQUI, "arte.json")))["h_" + MAPA]; R = T.get("revelado", {})
 EXPO = float(A[3]) if len(A) > 3 else R.get("exposicion", 0.0); MIN = float(A[4]) if len(A) > 4 else T.get("minimo", 0.07); LADO = 4096
+PISO = T.get("piso_color", 0.20)          # el metal no tiene color difuso (sale 0): sin este piso, un tanque negro a la sombra parecía un agujero
 os.makedirs(DST, exist_ok=True); Z = np.load(os.path.join(AQUI, "horno", T["horno"] + ".npz")); nom = [str(x) for x in Z["nombre"]]; dim = Z["dim"]
 falta = [n for n in nom if not os.path.exists(os.path.join(SRC, n + ".exr"))]
 if falta: raise SystemExit("faltan teselas: " + " ".join(falta))
@@ -23,7 +24,7 @@ tam = []; info = []
 for k, P in enumerate(pags):
     W, H = LADO, -(-int(P.max()) // 256) * 256; tam.append((W, H)); pg = np.zeros((H, W, 4), np.float32); pg[:, :, :3] = 0.12; pg[:, :, 3] = 1
     for t, (q, x, y) in lugar.items():
-        if q == k: w, h = [int(v) for v in dim[t]]; b = os.path.join(SRC, nom[t]); L = leer(b + ".exr"); pg[y:y + h, x:x + w, :3] = L + leer(b + "_color.exr") * MIN
+        if q == k: w, h = [int(v) for v in dim[t]]; b = os.path.join(SRC, nom[t]); L = leer(b + ".exr"); pg[y:y + h, x:x + w, :3] = L + np.maximum(leer(b + "_color.exr"), PISO) * MIN
     im = bpy.data.images.new("p", W, H, alpha=False, float_buffer=True); im.colorspace_settings.name = "Linear Rec.709"; im.pixels.foreach_set(pg.ravel()); im.save_render(os.path.join(DST, f"{MAPA}_pag{k}.png"), scene=sc); info.append([W, H]); print("página", k, W, H, flush=True)
 # malla: grupos (página, celda, clase): clase 0 = sólido, 1 = tornillos
 G = {}

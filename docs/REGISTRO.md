@@ -1,5 +1,11 @@
 # Registro
 
+## BLACK VEIL · fotos de fusiles, municiones y salones del armero (24/12/2026)
+* `pruebas/arte/fusiles/` + `fotos_fusiles.yml` (se dispara al subir `pedido.json`): `foto_estudio.py` = los 66 fusiles armados (1600×560, fondo transparente);
+  `foto_municion.py` = las 26 municiones (cartucho, bala y cómo queda después de pegar en hueso; perfiles exportados por el juego en `municiones.json`);
+  `armero.py` = el taller y la galería del mercado en 8 franjas de 1920×864 (muebles y texturas CC0 de Poly Haven, `modelos.py`). Artefactos
+  `fotos-fusiles`, `fotos-municion`, `escenas-armero`. No toca las producciones.
+
 
 
 ## BLACK VEIL · horno de mapas (24/12/2026)

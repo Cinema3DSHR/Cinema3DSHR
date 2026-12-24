@@ -16,6 +16,7 @@ jobs:
     outputs:
       fusiles: ${{ steps.p.outputs.fusiles }}
       escenas: ${{ steps.p.outputs.escenas }}
+      municion: ${{ steps.p.outputs.municion }}
       res: ${{ steps.p.outputs.res }}
       muestras: ${{ steps.p.outputs.muestras }}
     steps:
@@ -29,6 +30,8 @@ jobs:
           n = int(p.get("por_trabajo", 4))
           print("fusiles=" + json.dumps([" ".join(ids[i:i + n]) for i in range(0, len(ids), n)]))
           print("escenas=" + json.dumps([{"e": e, "k": k} for e in p.get("escenas", []) for k in range(int(p.get("franjas", 8)))]))
+          mu = list(json.load(open("pruebas/arte/fusiles/municiones.json"))) if p.get("municion") == "todas" else p.get("municion", [])
+          print("municion=" + json.dumps([" ".join(mu[i:i + 5]) for i in range(0, len(mu), 5)]))
           print("res=" + p["res"]); print("muestras=" + str(p["muestras"]))
           PY
   fusiles:
@@ -103,8 +106,41 @@ jobs:
           name: esc-${{ matrix.t.e }}-${{ matrix.t.k }}
           path: fotos
           retention-days: 7
+  municion:
+    needs: plan
+    if: ${{ needs.plan.outputs.municion != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        m: ${{ fromJSON(needs.plan.outputs.municion) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender
+        run: bash pruebas/arte/fusiles/instalar_blender.sh
+      - name: Fotos
+        run: |
+          mkdir -p fotos
+          for m in ${{ matrix.m }}; do
+            for i in 1 2 3; do
+              "$HOME/blender/blender" -b -P pruebas/arte/fusiles/foto_municion.py -- pruebas/arte/fusiles/municiones.json fotos $m 2>&1 | grep -E "MUNICION|Error|Traceback|line [0-9]" || true
+              [ -s fotos/$m.png ] && break
+            done
+            [ -s fotos/$m.png ] || exit 1
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muni-${{ strategy.job-index }}
+          path: fotos
+          retention-days: 7
   juntar:
-    needs: [fusiles, escenas]
+    needs: [fusiles, escenas, municion]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -114,7 +150,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: "esc-*", path: escenas, merge-multiple: true}
         continue-on-error: true
-      - run: ls -la fotos escenas || true
+      - uses: actions/download-artifact@v4
+        with: {pattern: "muni-*", path: municion, merge-multiple: true}
+        continue-on-error: true
+      - run: ls -la fotos escenas municion || true
+      - uses: actions/upload-artifact@v4
+        with: {name: fotos-municion, path: municion, retention-days: 30, if-no-files-found: ignore}
       - uses: actions/upload-artifact@v4
         with: {name: fotos-fusiles, path: fotos, retention-days: 30, if-no-files-found: ignore}
       - uses: actions/upload-artifact@v4
