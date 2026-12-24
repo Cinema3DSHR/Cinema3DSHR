@@ -269,6 +269,9 @@ else: bg.inputs[0].default_value = (*S.get("ambiente_color", [0.004, 0.006, 0.01
 if SOL and MODO != "cielo":
     ld = bpy.data.lights.new("sol", "SUN"); ld.energy = SOL["e"]; ld.color = tuple(SOL["color"]); ld.angle = math.radians(SOL.get("tam", 1.0)); lo = bpy.data.objects.new("sol", ld); sc.collection.objects.link(lo); lo.rotation_euler = (-dir_sol(SOL["az"], SOL["alt"])).to_track_quat("-Z", "Y").to_euler()
 LK = float(S.get("luz_k", 1.0))
+# relleno: luz ambiente pareja con oclusión (sólo entra donde hay aire alrededor). Nada queda negro: el que está en la sombra se tiene que poder ver.
+RELLENO = float(os.environ.get("RELLENO", str(S.get("relleno", 0.18))))
+if RELLENO > 0: sc.cycles.use_fast_gi = True; sc.cycles.fast_gi_method = "ADD"; w.light_settings.ao_factor = RELLENO; w.light_settings.distance = 2.5
 for i, l in enumerate(S["luces"]):
     (x, z), y = l["c"], l["y"]; t = l["tipo"]
     if t == "panel": ld = bpy.data.lights.new("l%d" % i, "AREA"); ld.shape = "RECTANGLE"; g = l.get("largo", 1.2); ld.size, ld.size_y = (g, 0.25) if l.get("eje", "x") == "x" else (0.25, g)
