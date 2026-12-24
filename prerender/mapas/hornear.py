@@ -316,6 +316,11 @@ if MODO.startswith("foto"):
         for v_ in b_.verts: t_ = (v_.co.z + 1) / 2; k_ = math.sin(math.pi * min(1, t_ * 1.15) ** 0.6) if t_ < 0.87 else 0.25 * (1 - t_) / 0.13; a_ = math.atan2(v_.co.y, v_.co.x); rr = 1.05 * k_ * (1 + 0.25 * math.sin(3 * a_ + 5 * t_)); v_.co = (rr * math.cos(a_) + 1.6 * t_ * t_, rr * math.sin(a_), 5.2 * t_)
         e_ = bpy.data.meshes.new("llama"); b_.to_mesh(e_); b_.free(); ml = bpy.data.materials.new("llama"); ml.use_nodes = True; bl = ml.node_tree.nodes["Principled BSDF"]; bl.inputs["Emission Color"].default_value = (1.0, 0.36, 0.06, 1); bl.inputs["Emission Strength"].default_value = 9; bl.inputs["Base Color"].default_value = (0, 0, 0, 1); e_.materials.append(ml); oe = bpy.data.objects.new("llama", e_); oe.location = gb(x_, y_, z_); sc.collection.objects.link(oe)
     if fo.get("foco"): cam.dof.use_dof = True; cam.dof.focus_distance = fo["foco"]; cam.dof.aperture_fstop = fo.get("f", 2.8)
+    if os.environ.get("BOSQUEJO"):                                      # control rápido de formas en la compu (visor de Blender, sin Cycles)
+        for m_ in bpy.data.materials:
+            q_ = m_.name.split("#")[0]; h_ = sum(ord(c_) * (7 * k_ + 3) for k_, c_ in enumerate(q_)) % 97 / 97.0; m_.diffuse_color = (0.35 + 0.5 * h_, 0.4 + 0.45 * ((h_ * 7) % 1), 0.4 + 0.45 * ((h_ * 13) % 1), 1)
+        sc.render.engine = "BLENDER_WORKBENCH"; sh_ = sc.display.shading; sh_.light = "STUDIO"; sh_.color_type = "MATERIAL"; sh_.show_cavity = True; sh_.show_shadows = True; sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; sc.view_settings.exposure = 0
+        sc.render.resolution_x = an; sc.render.resolution_y = int(an * 9 / 16); sc.render.filepath = os.path.join(OUT, "bosquejo_%s_%s.png" % (S["id"], fo["n"])); bpy.ops.render.render(write_still=True); sys.exit(0)
     sc.render.resolution_x = an; sc.render.resolution_y = int(an * fo.get("prop", 9 / 16)); cy.use_denoising = True; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.03; sc.render.filepath = os.path.join(OUT, "foto_%s_%s.png" % (S["id"], fo["n"])); bpy.ops.render.render(write_still=True); print("LISTO foto", fo["n"]); sys.exit(0)
 
 # ================================================================== QUÉ SE VE desde donde se camina, y a qué distancia
