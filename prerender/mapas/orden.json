@@ -1,1 +1,1 @@
-{"n": 7, "muestras": 128, "trabajos": {"contenedores": ["fotos:1280", "todo"], "represa": ["fotos:1280", "todo"], "petrolera": ["fotos:1280", "todo"], "barco": ["fotos:1280", "todo"], "hospital": ["fotos:1280", "todo"], "tren": ["fotos:1280", "todo"]}}
+{"n": 7, "muestras": 128, "trabajos": {"contenedores": ["todo"], "represa": ["todo"], "petrolera": ["todo"], "barco": ["todo"], "hospital": ["todo"], "tren": ["todo"]}}
