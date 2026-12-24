@@ -1,10 +1,9 @@
 {
  "_doc": "Qué fotografiar. fusiles: \"todos\" o lista de ids ([] = ninguno); municion: \"todas\" o lista; escenas: armero, mercado (en franjas).",
  "fusiles": [],
- "municion": "todas",
+ "municion": [],
  "escenas": [
-  "armero",
-  "mercado"
+  "armero"
  ],
  "franjas": 8,
  "res": "1600,560",

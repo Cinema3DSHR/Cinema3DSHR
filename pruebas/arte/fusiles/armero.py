@@ -135,7 +135,7 @@ def taller():
     # banco: tapa de madera gastada con canto de acero, tapete de goma en el centro
     caja((-3.2, -1.02, 0.86), (3.2, 0.04, 0.93), madera, 0.006); caja((-3.2, -1.035, 0.80), (3.2, -1.02, 0.934), hierro, 0.003)
     caja((-0.98, -0.93, 0.93), (0.98, -0.30, 0.936), goma, 0.002)
-    modelo("bench_vice_01", (-1.62, -0.62, 0.93), 200); modelo("ammo_box", (1.30, -0.36, 0.93), -18); modelo("small_oil_can_01", (-1.24, -0.42, 0.93), 30)
+    modelo("ammo_box", (1.30, -0.36, 0.93), -18); modelo("small_oil_can_01", (-1.24, -0.42, 0.93), 30)
     modelo("desk_lamp_arm_01", (1.86, -0.40, 0.93), 200, k=1.0); modelo("metal_toolbox", (-2.05, -0.22, 0.93), 12)
     modelo("combination_wrench", (1.28, -0.82, 0.93), 60); modelo("wooden_military_crate", (2.55, -0.30, 0.93), 8)
     for i, (x, y) in enumerate([(1.12, -0.60), (1.17, -0.635), (1.105, -0.675), (1.205, -0.585), (1.24, -0.655)]): cartucho(x, y, 0.93, 1.0)
