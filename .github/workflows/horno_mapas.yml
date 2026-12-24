@@ -27,9 +27,10 @@ jobs:
           p = json.load(open("pruebas/arte/horno_pedido.json")); T = json.load(open("pruebas/arte/arte.json")); m = []
           for q in p["mapas"]:
               t = T["h_" + q]
-              for n in np.load("pruebas/arte/horno/" + t["horno"] + ".npz")["nombre"]: m.append({"m": q, "t": str(n), "p": t["paquetes"][0]["p"]})
+              for n in np.load("pruebas/arte/horno/" + t["horno"] + ".npz")["nombre"]:
+                  if q not in p.get("solo", {}) or str(n) in p["solo"][q]: m.append({"m": q, "t": str(n), "p": t["paquetes"][0]["p"]})      # «solo»: rehacer algunas teselas (se juntan en la sesión con las de antes)
           assert len(m) <= 256, "más de 256 teselas"
-          print("matriz=" + json.dumps(m)); print("mapas=" + json.dumps(p["mapas"])); print("muestras=" + str(p["muestras"]))
+          print("matriz=" + json.dumps(m)); print("mapas=" + json.dumps([q for q in p["mapas"] if q not in p.get("solo", {})] or ["nada"])); print("muestras=" + str(p["muestras"]))
           PY
   texturas:
     runs-on: ubuntu-latest

@@ -18,9 +18,12 @@ for o in fuente:
         if not (caja_[0] - 1 < p_.x < caja_[3] + 1 and -caja_[4] - 1 < p_.y < -caja_[1] + 1 and caja_[2] - 1 < p_.z < caja_[5] + 1): continue
         n_ = (R_ @ f.normal).normalized(); q_ = [(h[3], n_.dot(h[1])) for h in arb.find_nearest_range(p_, 0.04)]
         if q_ and min(d for d, _ in q_) + 0.004 >= min([d for d, c in q_ if c < -0.5] or [9]) and not any(c > 0.5 and d < min(e for e, _ in q_) + 0.004 for d, c in q_): mal.append(f)
-    if mal: bmesh.ops.reverse_faces(bm, faces=mal); bm.to_mesh(o.data); o.data.update(); vueltas += len(mal); print("  vuelta", o.name, len(mal), "de", len(bm.faces), flush=True)
+    if mal: bmesh.ops.reverse_faces(bm, faces=mal); o.data = o.data.copy() if o.data.users > 1 else o.data; bm.to_mesh(o.data); o.data.update(); vueltas += len(mal); print("  vuelta", o.name, len(mal), "de", len(bm.faces), flush=True)
     bm.free()
 print("caras dadas vuelta:", vueltas, flush=True)
+# Blender hornea pieza por pieza (y vuelve a cargar la escena cada vez): sólo las que tocan esta tesela; las demás quedan para la luz y las sombras.
+def toca(o): e = [o.matrix_world @ Vector(c) for c in o.bound_box]; return all(min(v[i] for v in e) < b + 0.12 and max(v[i] for v in e) > a_ - 0.12 for i, a_, b in ((0, caja_[0], caja_[3]), (1, -caja_[4], -caja_[1]), (2, caja_[2], caja_[5])))
+fuente = [o for o in fuente if toca(o)]; print("fuentes que tocan", len(fuente), flush=True)
 sac, lejos = {"w": (0.045, 0.11), "p": (0.045, 0.11), "o": (0.022, 0.06), "t": (0.008, 0.03)}[tipo]
 KL = T.get("lamparas", 1.0)                                                     # las lámparas del mapa alumbran de verdad (en el juego son un punto pintado)
 for x, y, z, dx, dy, dz, tl in json.loads(str(Z["luces"])):

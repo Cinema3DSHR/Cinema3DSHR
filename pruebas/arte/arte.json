@@ -1991,5 +1991,48 @@
   "revelado": {
    "exposicion": 0.0
   }
+ },
+ "h_copa": {
+  "horno": "copa",
+  "paquetes": [
+   {
+    "p": "copa_n",
+    "solo": "mapa"
+   }
+  ],
+  "cam": {
+   "ojo": [
+    0,
+    1.8,
+    5
+   ],
+   "mira": [
+    0,
+    2.2,
+    -20
+   ],
+   "lente": 24
+  },
+  "cielo": {
+   "color": [
+    0,
+    0,
+    0
+   ],
+   "fuerza": 0.0
+  },
+  "luz_mapa": {
+   "fuerza": 22.0, "tubo": 130.0, "foco": 60.0,
+   "color": [
+    1,
+    1,
+    1
+   ]
+  },
+  "revelado": {
+   "exposicion": 0.8
+  },
+  "minimo": 0.05,
+  "piso_color": 0.12
  }
 }

@@ -12,6 +12,11 @@
 * `pruebas/arte/horno_*.py` + `horno_mapas.yml`: hornea La Represa y El Tren del Oro (autorizado por el dueño) desde la escena fina sobre el modelo liviano del juego.
   Paso 1 en la sesión (`horno_preparar.py` → `horno/<mapa>.npz`), paso 2 una máquina por tesela (121), paso 3 `horno_juntar.py` (páginas de 4096 + malla). Quedan
   las teselas en EXR lineal (artefacto `horno-lineal-<mapa>`): exposición y luz mínima se cambian sin volver a hornear.
+* 24/12, corrección: caras con la normal al revés salían negras (muro de la represa, tanque) → `horno.py` las da vuelta antes de hornear. Corrida 51512450444.
+* 24/12, nave de la Copa: se hornea por ZONAS que el juego repite (`"zonas"` y `"rects"` en el JSON liviano; `tools/arte/exportar_nave.gd` de Nexus): cabinas,
+  un módulo de 20 m, estación de blancos y ventiladores = 19 teselas para 1.060 m. `"solo"` en `horno_pedido.json` rehace teselas sueltas (los lingotes del
+  tren). Y cada máquina carga sólo las piezas que tocan su tesela (antes las repasaba todas: una hora → un minuto por tesela de prueba).
+* 24/12, salón del armero: se rehízo sin la morsa que quedaba delante de un fusil. Corrida 51512596304.
 
 ## BLACK VEIL · imágenes de presentación (24/12/2026)
 * `pruebas/arte/` + `arte_menu.yml`: 14 fotos de 1920×864 para el menú y la carga del juego (5 mapas, maniquí de gelatina en 5 instantes, disparo a la cabeza en

@@ -70,7 +70,7 @@ def foto(nt, papel, pos, suf):
     return n.outputs["Color"]
 
 BISEL = T.get("bisel", 0.012)
-def mat_mapa(nombre, papel, rug=0.8, bump=0.4, metal=0.0, tinte=0.9, desgaste=0.0, propio=0.0, sucio=0.35):
+def mat_mapa(nombre, papel, rug=0.8, bump=0.4, metal=0.0, tinte=0.9, desgaste=0.0, propio=0.0, sucio=0.35, oro=False):
     """Foto real (gris) × el color del juego; con cantos biselados, suciedad en manchas grandes y desgaste en las aristas."""
     k = NT(nombre); geo = k.n("NewGeometry"); pos = geo.outputs["Position"]
     if nombre in T.get("escala", {}):                                           # cosas enormes y lejanas: la foto más grande, si no hace trama
@@ -93,9 +93,13 @@ def mat_mapa(nombre, papel, rug=0.8, bump=0.4, metal=0.0, tinte=0.9, desgaste=0.
             bw2 = k.n("Bevel", samples=4); bw2.inputs["Radius"].default_value = 0.014; vm = k.n("VectorMath", operation="DOT_PRODUCT"); k.l(bw2.outputs[0], vm.inputs[0]); k.l(geo.outputs["True Normal"], vm.inputs[1])
             w = k.mat("MAXIMUM", w, k.mat("MULTIPLY", k.rampa(vm.outputs["Value"], 0.985, 0.90), k.rampa(k.ruido(pos, 7.0), 0.38, 0.60, 0.15, desgaste)))
         col = k.mezcla(w, col, (0.30, 0.27, 0.24))
-    k.l(col, k.b.inputs["Base Color"])
-    r = k.mat("MULTIPLY", rg, rug / max(TI[papel]["rug"], 0.05), True); k.l(r, k.b.inputs["Roughness"])
+    r = k.mat("MULTIPLY", rg, rug / max(TI[papel]["rug"], 0.05), True); me_ = None
+    if oro:                                                                     # lingotes: se reconocen por su color (tools/duelo/piezas/piezas.py, ORO); limpios, lustrados, sin óxido ni pintura saltada
+        di = k.n("VectorMath", operation="DISTANCE"); k.l(vc, di.inputs[0]); di.inputs[1].default_value = lin((0.93, 0.70, 0.20)); f = k.rampa(di.outputs["Value"], 0.10, 0.05)
+        col = k.mezcla(f, col, k.mezcla(k.ruido(pos, 9.0, 4.0), (1.0, 0.56, 0.13), (0.95, 0.68, 0.24))); me_ = k.mat("ADD", metal, k.mat("MULTIPLY", f, 0.45), True); r = k.mat("ADD", k.mat("MULTIPLY", r, k.mat("SUBTRACT", 1.0, f)), k.mat("MULTIPLY", f, 0.26), True)
+    k.l(col, k.b.inputs["Base Color"]); k.l(r, k.b.inputs["Roughness"])
     k.b.inputs["Metallic"].default_value = metal
+    if me_: k.l(me_, k.b.inputs["Metallic"])
     bu = k.n("Bump"); bu.inputs["Strength"].default_value = bump; bu.inputs["Distance"].default_value = 0.02; k.l(h, bu.inputs["Height"])
     if BISEL > 0 and not PREVIA:
         be = k.n("Bevel", samples=3); be.inputs["Radius"].default_value = BISEL; k.l(be.outputs[0], bu.inputs["Normal"])
@@ -122,7 +126,7 @@ def material_mapa(n):
     M = {
         "hormigon": ("hormigon", dict(rug=0.85, bump=0.5, propio=0.35)), "losa": ("losa", dict(rug=0.85, bump=0.45, propio=0.3)), "fachada": ("hormigon", dict(rug=0.85, bump=0.4, propio=0.25)),
         "acero": ("metal", dict(rug=0.5, bump=0.25, metal=0.55, desgaste=0.8)), "metal": ("oxido", dict(rug=0.6, bump=0.35, metal=0.35, desgaste=0.7)), "chasis": ("metal", dict(rug=0.55, bump=0.3, metal=0.5, desgaste=0.8)),
-        "piezas": ("pintura", dict(rug=0.5, bump=0.25, metal=0.25, desgaste=0.8)), "pintura": ("pintura", dict(rug=0.45, bump=0.25, metal=0.15, desgaste=0.9)), "vagon": ("chapa", dict(rug=0.5, bump=0.5, metal=0.3, desgaste=0.9)),
+        "piezas": ("pintura", dict(rug=0.5, bump=0.25, metal=0.25, desgaste=0.8, oro=True)), "pintura": ("pintura", dict(rug=0.45, bump=0.25, metal=0.15, desgaste=0.9)), "vagon": ("chapa", dict(rug=0.5, bump=0.5, metal=0.3, desgaste=0.9)),
         "compuerta": ("oxido", dict(rug=0.55, bump=0.4, metal=0.4, desgaste=0.6)), "tanque": ("pintura", dict(rug=0.4, bump=0.2, metal=0.2, desgaste=0.7)), "baranda": ("pintura", dict(rug=0.45, bump=0.2, metal=0.3, desgaste=1.0)),
         "chapa": ("chapa", dict(rug=0.55, bump=0.6, metal=0.35, desgaste=0.8)), "caja": ("pintura", dict(rug=0.5, bump=0.3, metal=0.2, desgaste=0.8)), "techo": ("chapa", dict(rug=0.6, bump=0.5, metal=0.3)),
         "sacos": ("sacos", dict(rug=0.95, bump=0.7, propio=0.45)), "lona": ("lona", dict(rug=0.9, bump=0.4)), "red": ("lona", dict(rug=0.95, bump=0.4)), "madera": ("madera", dict(rug=0.8, bump=0.6, propio=0.35, desgaste=0.3)),
@@ -132,9 +136,12 @@ def material_mapa(n):
         "CanonI": ("canon", dict(rug=0.9, bump=1.0, propio=0.35)), "CanonD": ("canon", dict(rug=0.9, bump=1.0, propio=0.35)), "Mesas": ("canon", dict(rug=0.9, bump=1.0, propio=0.9)), "Montanas": ("canon", dict(rug=0.95, bump=0.8, propio=0.6)),
         "Desierto": ("arena", dict(rug=0.95, bump=0.8, propio=0.5)), "ViasLejos": ("metal", dict(rug=0.6, bump=0.3)), "Molino": ("oxido", dict(rug=0.6, bump=0.3, metal=0.3)), "Rueda": ("metal", dict(rug=0.5, bump=0.3, metal=0.4)), "Cola": ("metal", dict(rug=0.5, bump=0.3, metal=0.4)),
         "p_piso": ("losa", dict(rug=0.35, bump=0.25, propio=0.2)), "piso": ("losa", dict(rug=0.35, bump=0.25, propio=0.2)), "obj": ("pintura", dict(rug=0.4, bump=0.2, metal=0.2, desgaste=0.6)), "Caja": ("chapa", dict(rug=0.5, bump=0.5, metal=0.3)), "e_e": ("pintura", dict(rug=0.42, bump=0.2, metal=0.35, desgaste=0.8)),
+        "nave_piso": ("losa", dict(rug=0.30, bump=0.12, propio=0.25, sucio=0.25)), "nave_abajo": ("losa", dict(rug=0.9, bump=0.2)), "nave_muro": ("hormigon", dict(rug=0.5, bump=0.35, propio=0.12, sucio=0.3)), "nave_ambar": ("pintura", dict(rug=0.45, bump=0.2, metal=0.1, desgaste=0.8)),
+        "nave_chapa": ("metal", dict(rug=0.5, bump=0.15, metal=0.15, sucio=0.3)), "nave_espuma": ("lona", dict(rug=1.0, bump=0.3)), "nave_ducto": ("metal", dict(rug=0.35, bump=0.12, metal=0.7, sucio=0.25)), "e": ("pintura", dict(rug=0.42, bump=0.2, metal=0.35, desgaste=0.8)),
         "PorticosF": ("pintura", dict(rug=0.5, bump=0.2, metal=0.3, desgaste=0.6)), "Porticos": ("pintura", dict(rug=0.5, bump=0.2, metal=0.3, desgaste=0.6)),
         "Plantas": ("lona", dict(rug=0.8, bump=0.3)), "Matas": ("lona", dict(rug=0.9, bump=0.3)), "pano": ("lona", dict(rug=0.9, bump=0.3)), "papel": ("lona", dict(rug=0.8, bump=0.1)),
     }
+    if b in ("luz_tubo", "luz_foco"): return mat_plano(n, 0.3, emite=LUZ[b[4:]])
     if b in ("luz", "e_luz", "ventana_luz"): return mat_plano(n, 0.3, emite=LUZ["fuerza"], color=LUZ["color"] if b == "ventana_luz" else None)
     if b == "baliza": return mat_plano(n, 0.3, emite=25.0, color=(1.0, 0.08, 0.04))
     if b in ("vidrio", "ventana", "panel"): return mat_plano(n, 0.04, 0.0, ior=1.5, coat=0.5)

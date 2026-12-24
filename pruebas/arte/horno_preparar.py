@@ -11,6 +11,10 @@ from mathutils.bvhtree import BVHTree
 A = sys.argv[sys.argv.index("--") + 1:]
 D = json.load(open(A[0] + ".json")); B = open(A[0] + ".bin", "rb").read(); PPM = float(A[2]) if len(A) > 2 else 56.0
 FINA = 0.13; PAD = 2; CORTE = 6.0; TOPE = 420000          # tope de píxeles por tesela
+ZONAS = D.get("zonas")                                    # la nave de la Copa: se hornea por zonas (z desde, z hasta) que el juego repite; sin esto, celdas de 9 m a lo largo de x
+def celda(x, z=0.0):
+    if ZONAS: return next(i for i, (a, b) in enumerate(ZONAS) if a <= z <= b)
+    return min(5, max(0, int((x + 27.0) / 9.0)))
 def gb(v): v = np.asarray(v, dtype=np.float64); return np.stack([v[..., 0], -v[..., 2], v[..., 1]], -1)
 def bg(v): v = np.asarray(v, dtype=np.float64); return np.stack([v[..., 0], v[..., 2], -v[..., 1]], -1)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -61,18 +65,18 @@ def en_plano(v):                                            # panel que ya está
         f |= (a[:, 0] > p["x0"] - 0.01) & (b[:, 0] < p["x1"] + 0.01) & (a[:, 1] > p["y0"] - 0.01) & (b[:, 1] < p["y1"] + 0.01) & (a[:, 2] > z0) & (b[:, 2] < z1)
     for p in D["pisos"]: f |= (a[:, 0] > p["x0"] - 0.01) & (b[:, 0] < p["x1"] + 0.01) & (a[:, 2] > p["z0"] - 0.01) & (b[:, 2] < p["z1"] + 0.01) & (a[:, 1] > p["y"] - 0.045) & (b[:, 1] < p["y"] + 0.012)
     return f
-rects = []                                                  # (tipo, 4 puntos en orden, ancho m, alto m): las paredes y pisos lisos
+rects = [(q["t"], [tuple(p) for p in q["q"]], q["an"], q["al"], q["ppm"]) for q in D.get("rects", [])]          # (tipo, 4 puntos en orden, ancho m, alto m, densidad): las paredes y pisos lisos
 for p in D["planos"]:
     ca = p.get("cara", 1.0)
     for x0, x1, y0, y1 in p["quads"]:
         nx = max(1, math.ceil((x1 - x0) / 9.0))
         for i in range(nx):
             a, b = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx; q = [(a, y0), (b, y0), (b, y1), (a, y1)] if ca > 0 else [(b, y0), (a, y0), (a, y1), (b, y1)]
-            rects.append(("w", [(x, y, p["z"]) for x, y in q], b - a, y1 - y0))
+            rects.append(("w", [(x, y, p["z"]) for x, y in q], b - a, y1 - y0, PPM))
 for p in D["pisos"]:
     for x0, x1, z0, z1 in p["quads"]:
         nx = max(1, math.ceil((x1 - x0) / 9.0))
-        for i in range(nx): a, b = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx; rects.append(("p", [(a, p["y"], z1), (b, p["y"], z1), (b, p["y"], z0), (a, p["y"], z0)], b - a, z1 - z0))
+        for i in range(nx): a, b = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx; rects.append(("p", [(a, p["y"], z1), (b, p["y"], z1), (b, p["y"], z0), (a, p["y"], z0)], b - a, z1 - z0, PPM))
 
 # ───────── 2) objetos: soldar, juntar planos, cortar lo largo y sacar lo que nunca se ve
 bm = bmesh.new(); col = bm.loops.layers.float_color.new("col"); lm = bm.faces.layers.int.new("mat"); nombres = [k for k in M if not k.startswith("t_")]; torn = [k for k in M if k.startswith("t_")]
@@ -101,13 +105,13 @@ for im, k in enumerate(nombres):
         SAC[0] += len(chicas); bmesh.ops.delete(t, geom=chicas, context="FACES")
     bmesh.ops.join_triangles(t, faces=t.faces, cmp_seam=False, cmp_sharp=False, cmp_uvs=False, cmp_vcols=True, cmp_materials=False, angle_face_threshold=0.01, angle_shape_threshold=math.pi)
     for e_ in range(3):
-        for q in range(-7, 8):
+        for q in range(-7, 8) if not ZONAS else range(-68, 8):
             gr = [f for f in t.faces if max(x.co[e_] for x in f.verts) - min(x.co[e_] for x in f.verts) > CORTE * 1.35]
             if gr: bmesh.ops.bisect_plane(t, geom=gr + list({e for f in gr for e in f.edges}) + list({x for f in gr for x in f.verts}), plane_co=[q * CORTE + 1.5 if i == e_ else 0 for i in range(3)], plane_no=[1 if i == e_ else 0 for i in range(3)])
     me = bpy.data.meshes.new("t"); t.to_mesh(me); t.free(); bm.from_mesh(me)
 bm.normal_update(); bm.faces.ensure_lookup_table()
 tapa = bmesh.new(); me = bpy.data.meshes.new("t"); bm.to_mesh(me); tapa.from_mesh(me)
-for _t, q, _a, _b in rects: tapa.faces.new([tapa.verts.new(p) for p in gb(q)])
+for _t, q, _a, _b, _c in rects: tapa.faces.new([tapa.verts.new(p) for p in gb(q)])
 tapa.normal_update(); bvh = BVHTree.FromBMesh(tapa, epsilon=0.0)
 DIRS = []
 for i in range(48): z_ = math.sqrt(1 - (i + 0.5) / 48); r_ = math.sqrt(1 - z_ * z_); a_ = i * 2.399963; DIRS.append(Vector((math.cos(a_) * r_, math.sin(a_) * r_, z_)))
@@ -120,7 +124,7 @@ def tapada(c, n):                                          # la base que queda p
 for f in bm.faces:
     n = f.normal; c = f.calc_center_median(); k = nombres[f[lm]]; gy, gz = c.z, -c.y; nz = -n.y; fuera = tapada(c, n)
     if n.z < -0.5 and gy < ymin + 0.02 and not k.startswith("x_"): fuera = True
-    elif gz < -9.9 and nz < -0.3: fuera = True                                   # espalda del mapa
+    elif not ZONAS and gz < -9.9 and nz < -0.3: fuera = True                                   # espalda del mapa
     elif k.startswith("x_") and (nz < -0.3 or gz < -2.8): fuera = True
     if not fuera:
         up = Vector((0, 0, 1)) if abs(n.z) < 0.9 else Vector((1, 0, 0)); tx = n.cross(up).normalized(); ty = n.cross(tx); ve = False
@@ -144,28 +148,29 @@ print("piecitas pintadas", SAC[0], "triángulos"); print("caras", len(bm.faces),
 def dens(k, n, c):
     gy, gz = c.z, -c.y
     if k.startswith("x_"): return 16.0
+    if ZONAS:                                                                    # todo se mira desde +z y desde abajo; de atrás, sólo en la cámara de muerte
+        z = celda(0, gz); return (26.0 if n.z > 0.5 else 34.0 if gy > 9.0 or n.y > 0.5 else 48.0) if z in (1, 3) or gy > 6.0 else PPM * (0.45 if n.y > 0.5 or n.z < -0.5 else 1.0)
     if n.z < -0.5: return PPM * 0.4
     if gy > max(D["niveles"]) + 2.6: return PPM * 0.5                             # lo alto (grúa, tanque de agua): siempre lejos
     if gz < -9.0: return PPM * 0.6
     return PPM * (0.8 if n.z > 0.5 else 1.0)
 def fina(f): e = sorted(x.calc_length() for x in f.edges); return len(f.verts) == 4 and e[0] < FINA
-celda = lambda x: min(5, max(0, int((x + 27.0) / 9.0)))
 cajas = []                                                 # (tipo, celda, ancho px, alto px, [(3 puntos godot, 3 uv px)…])
-for t, q, an, al in rects:
-    W, H = max(4, round(an * PPM)), max(4, round(al * PPM)); g = [q[0], q[1], q[2], q[3]]; u = [(0, 0), (W, 0), (W, H), (0, H)]
-    cajas.append((t, celda((q[0][0] + q[1][0]) / 2), W, H, [([g[i] for i in s], [u[i] for i in s]) for s in ((0, 1, 2), (0, 2, 3))]))
+for t, q, an, al, d_ in rects:
+    W, H = max(4, round(an * d_)), max(4, round(al * d_)); g = [q[0], q[1], q[2], q[3]]; u = [(0, 0), (W, 0), (W, H), (0, H)]
+    cajas.append((t, celda((q[0][0] + q[1][0]) / 2, (q[0][2] + q[2][2]) / 2), W, H, [([g[i] for i in s], [u[i] for i in s]) for s in ((0, 1, 2), (0, 2, 3))]))
 # tiras finas
 fin = [f for f in bm.faces if fina(f)]; tiras = 0
 for f in fin:
     lp = list(f.loops); lp = lp[1:] + lp[:1] if lp[0].edge.calc_length() < lp[1].edge.calc_length() else lp; c = f.calc_center_median(); d_ = dens(nombres[f[lm]], f.normal, c)
     largo, corto = max(lp[0].edge.calc_length(), lp[2].edge.calc_length()), max(lp[1].edge.calc_length(), lp[3].edge.calc_length())
     W, H = min(256, max(2, round(largo * d_ * 0.6))), max(2, round(corto * d_)); g = [bg(l.vert.co).tolist() for l in lp]; u = [(0, 0), (W, 0), (W, H), (0, H)]
-    cajas.append(("f", celda(c.x), W, H, [([g[i] for i in s], [u[i] for i in s]) for s in ((0, 1, 2), (0, 2, 3))])); tiras += 1
+    cajas.append(("f", celda(c.x, -c.y), W, H, [([g[i] for i in s], [u[i] for i in s]) for s in ((0, 1, 2), (0, 2, 3))])); tiras += 1
 bmesh.ops.delete(bm, geom=fin, context="FACES")
 PX = {}
 # islas (por celda, para que el desplegado no tarde)
 for ce in range(6):
-    b2 = bm.copy(); bmesh.ops.delete(b2, geom=[f for f in b2.faces if celda(f.calc_center_median().x) != ce], context="FACES")
+    b2 = bm.copy(); bmesh.ops.delete(b2, geom=[f for f in b2.faces if celda(f.calc_center_median().x, -f.calc_center_median().y) != ce], context="FACES")
     if not len(b2.faces): b2.free(); continue
     l2 = b2.faces.layers.int["mat"]; dd = {f: dens(nombres[f[l2]], f.normal, f.calc_center_median()) for f in b2.faces}
     ed = [e for e in b2.edges if len(e.link_faces) == 2 and (dd[e.link_faces[0]] != dd[e.link_faces[1]] or e.calc_face_angle(0) > 1.0)]
@@ -231,8 +236,8 @@ V, U, T, K, dim, info = [], [], [], [], [], []
 for (tp, ce), L in sorted(grupos.items()):
     pd = lambda c: 0 if tp == "t" else 1 if c[0] == "f" or c[3] < 14 else PAD; L.sort(key=lambda c: (-c[3], -c[2])); area = sum((c[2] + 2 * pd(c)) * (c[3] + 2 * pd(c)) for c in L); nt = max(1, math.ceil(area * 1.06 / TOPE)); parte = [[] for _ in range(nt)]; suma = [0] * nt
     for c in L: i = suma.index(min(suma)); parte[i].append(c); suma[i] += (c[2] + 2 * pd(c)) * (c[3] + 2 * pd(c))
-    for i, pl in enumerate(parte):
-        W = max(64, math.ceil(max(math.sqrt(suma[i]) * 1.02, max(c[2] for c in pl) + 2 * PAD) / 16) * 16); it = len(dim)
+    for i, pl in enumerate([x for x in parte if x]):
+        suma_ = sum((c[2] + 2 * pd(c)) * (c[3] + 2 * pd(c)) for c in pl); W = max(64, math.ceil(max(math.sqrt(suma_) * 1.02, max(c[2] for c in pl) + 2 * PAD) / 16) * 16); it = len(dim)
         pos, al = acomodar([(c[2] + 2 * pd(c), c[3] + 2 * pd(c)) for c in pl], W, pd)
         for c, (x, y) in zip(pl, pos):
             q = pd(c)
