@@ -308,7 +308,7 @@ def paquete(q):
         d["actor"]["ojo"] = list(mv @ Vector(d["actor"]["ojo"]))
         if q.get("solo") == "fusil":
             d["actor"]["ojo"] = list(mv @ Vector((p0.x, p0.y + 0.22, p0.z + 0.35))); cul = pts[pts[:, 2] > pts[:, 2].max() - 0.14]; zt = float(pts[:, 2].max()) - 0.08; yt = float(cul[:, 1].min())        # bolsita de arena bajo la culata
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14); o = bpy.context.active_object; al_ = max(yt - p0.y, 0.03); o.matrix_world = G2B @ mv @ Matrix.Translation(Vector((p0.x, p0.y + al_ * 0.5, zt))) @ Matrix.Diagonal((0.075, al_ * 0.56, 0.095, 1)) @ G2B.inverted(); [setattr(f, "use_smooth", True) for f in o.data.polygons]
+            bpy.ops.mesh.primitive_cube_add(size=2); o = bpy.context.active_object; bv_ = o.modifiers.new("r", "BEVEL"); bv_.width = 0.62; bv_.segments = 6; bv_.limit_method = "NONE"; [setattr(p_, "use_smooth", True) for p_ in o.data.polygons]; al_ = max(yt - p0.y, 0.03); o.matrix_world = G2B @ mv @ Matrix.Translation(Vector((p0.x, p0.y + al_ * 0.5, zt))) @ Matrix.Diagonal((0.075, al_ * 0.56, 0.095, 1)) @ G2B.inverted(); [setattr(f, "use_smooth", True) for f in o.data.polygons]
             ca_ = o.data.color_attributes.new("col", "FLOAT_COLOR", "CORNER"); ca_.data.foreach_set("color", [0.16, 0.13, 0.085, 1.0] * len(o.data.loops)); o.data.materials.append(mat_mapa("bolsa", "sacos", rug=0.95, bump=0.5, propio=0.2))
             tx_ = bpy.data.textures.new("arrb", "CLOUDS"); tx_.noise_scale = 0.05; sb_ = o.modifiers.new("s", "SUBSURF"); sb_.levels = sb_.render_levels = 2; md_ = o.modifiers.new("d", "DISPLACE"); md_.texture = tx_; md_.strength = 0.012; md_.texture_coords = "GLOBAL"
     if q.get("solo") != "mapa": ACTORES.append(d["actor"])
@@ -476,6 +476,7 @@ if os.environ.get("SONDA"):                                                     
 # ================================================================== armado
 CAM0 = T["cam"]["ojo"] if "ojo" in T["cam"] else T["cam"]["a"]
 for p in T["paquetes"]: paquete(p)
+if T.get("video"): exec(open(os.path.join(AQUI, "video.py")).read())
 if "agua" in T and "y" in T["agua"]: mar()
 if "nubes" in T: nubes()
 if T.get("arboles") and not (PREVIA and os.environ.get("SIN_ARBOLES")): arboles()
@@ -526,6 +527,7 @@ else:
     cy.use_denoising = False; sc.render.image_settings.file_format = "OPEN_EXR_MULTILAYER"; sc.render.image_settings.color_depth = "16"; sc.render.image_settings.exr_codec = "DWAA"; sc.render.filepath = SAL
 if os.environ.get("GUARDAR"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["GUARDAR"])
 if os.environ.get("HORNO"): exec(open(os.path.join(AQUI, "horno.py")).read()); sys.exit()
+if os.environ.get("CUADROS"): rendir([int(x) for x in os.environ["CUADROS"].split(",")]); print("LISTO", TOMA, SEM); sys.exit()
 if os.environ.get("VARIOS"):                                                     # elegir lugar: una sola carga, muchas fotos chicas
     for i, vv in enumerate(json.load(open(os.environ["VARIOS"]))[TOMA]):
         mv = Matrix.Identity(4) if "a" not in vv else Matrix.Translation(Vector(vv["a"])) @ Matrix.Rotation(math.radians(vv["giro"]), 4, "Y")

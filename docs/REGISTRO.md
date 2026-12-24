@@ -1,5 +1,12 @@
 # Registro
 
+## BLACK VEIL · secuencias del tráiler (24/12/2026)
+* `pruebas/arte/video.py` + `arte_video.yml` (se dispara al subir `pedido_video.json`): apertura (amanecer en la represa, 3 tomas) y cierre (diez francotiradores
+  con el fusil colgado entran a la nave, 3 tomas), 1280×720 a 30 cuadros por segundo, 64 muestras, OpenImageDenoise por cuadro. Ocho cuadros seguidos por máquina.
+  Los personajes caminan con la piel calculada en Python desde lo que exporta el juego (`tools/arte/exportar_marcha.gd` de Nexus: malla, pesos y un ciclo de
+  huesos); sale la secuencia en PNG (artefactos `video-<toma>-<cuadro>`) y el montaje se hace en la sesión. No toca las producciones.
+* La foto de La Represa se rehízo: al fusil le faltaba la pieza que une cajón, empuñadura y culata.
+
 ## BLACK VEIL · fotos de fusiles, municiones y salones del armero (24/12/2026)
 * `pruebas/arte/fusiles/` + `fotos_fusiles.yml` (se dispara al subir `pedido.json`): `foto_estudio.py` = los 66 fusiles armados (1600×560, fondo transparente);
   `foto_municion.py` = las 26 municiones (cartucho, bala y cómo queda después de pegar en hueso; perfiles exportados por el juego en `municiones.json`);

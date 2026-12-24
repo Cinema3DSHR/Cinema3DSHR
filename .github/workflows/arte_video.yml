@@ -1,0 +1,98 @@
+name: "Secuencias del tráiler (BLACK VEIL)"
+# pruebas/arte/video.py: apertura (amanecer en la represa) y cierre (los francotiradores entran a la nave) del tráiler. Cada máquina rinde unos pocos
+# cuadros seguidos, ya sin ruido y con color; el montaje se hace afuera con los PNG.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/arte/pedido_video.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      res: ${{ steps.p.outputs.res }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/arte/pedido_video.json")); T = json.load(open("pruebas/arte/arte.json")); m = []; k = p["por_maquina"]
+          for t in p["tomas"]:
+              n = p.get("cuadros", {}).get(t) or list(range(round(T[t]["video"]["dur"] * 30)))
+              m += [{"t": t, "n": "%05d" % n[i], "c": ",".join(map(str, n[i:i + k]))} for i in range(0, len(n), k)]
+          assert len(m) <= 256, len(m)
+          print("matriz=" + json.dumps(m)); print("muestras=" + str(p["muestras"])); print("res=" + p["res"])
+          PY
+  recursos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: tex
+          key: arte-tex-${{ hashFiles('pruebas/arte/texturas.py', 'pruebas/arte/arte.json') }}
+          restore-keys: arte-tex-
+      - name: Texturas y escenas (LFS una sola vez)
+        run: |
+          pip install -q pillow || (sleep 20; pip install -q pillow)
+          python3 pruebas/arte/texturas.py tex $(python3 -c "import json; print(' '.join(json.load(open('pruebas/arte/pedido_video.json'))['tomas']))")
+          mkdir -p geo
+          for p in $(python3 -c "
+          import json; T = json.load(open('pruebas/arte/arte.json')); s = set()
+          for t in json.load(open('pruebas/arte/pedido_video.json'))['tomas']:
+              s |= {x if isinstance(x, str) else x['p'] for x in T[t]['paquetes']} | {g['p'] for g in T[t]['video'].get('marcha', {}).get('gente', [])}
+          print(' '.join('marcha' if x.startswith('marcha_') else x for x in sorted(s)))" | tr ' ' '\n' | sort -u); do
+            for i in 1 2 3 4 5; do git lfs pull --include "pruebas/arte/entrada/$p.tar.xz" && break; sleep $((RANDOM % 20 + 5)); done
+            tar -xJf "pruebas/arte/entrada/$p.tar.xz" -C geo
+          done
+          ls geo; du -sh geo tex; tar -cf recursos.tar geo tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-recursos
+          path: recursos.tar
+          compression-level: 1
+          retention-days: 3
+  render:
+    needs: [plan, recursos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: video-recursos
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - run: tar -xf recursos.tar && rm recursos.tar && bash pruebas/arte/instalar_blender.sh "$BLENDER_VERSION"
+      - name: ${{ matrix.job.t }} · desde ${{ matrix.job.n }}
+        env:
+          MUESTRAS: ${{ needs.plan.outputs.muestras }}
+          RES: ${{ needs.plan.outputs.res }}
+          CUADROS: ${{ matrix.job.c }}
+        run: |
+          for i in 1 2 3; do
+            "$HOME/blender/blender" -b -P pruebas/arte/arte.py -- geo "${{ matrix.job.t }}" 1 "$PWD/out/${{ matrix.job.t }}" "$PWD/tex" > /tmp/b.log 2>&1 || true
+            grep -q "^LISTO" /tmp/b.log && break; echo "intento $i sin terminar"
+          done
+          grep -E "LISTO|CUADRO|Error|Traceback|line [0-9]" /tmp/b.log | tail -20
+          grep -q "^LISTO" /tmp/b.log && ls -la out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ matrix.job.t }}-${{ matrix.job.n }}
+          path: out
+          compression-level: 0
+          retention-days: 14

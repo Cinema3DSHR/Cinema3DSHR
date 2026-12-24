@@ -1895,7 +1895,7 @@
  "h_represa": {
   "horno": "represa",
   "minimo": 0.12,
-  "piso_color": 0.30,
+  "piso_color": 0.3,
   "paquetes": [
    {
     "p": "represa_0",
@@ -1941,7 +1941,7 @@
  "h_tren": {
   "horno": "tren",
   "minimo": 0.12,
-  "piso_color": 0.30,
+  "piso_color": 0.3,
   "paquetes": [
    {
     "p": "tren_0",
@@ -2026,7 +2026,9 @@
    "fuerza": 0.0
   },
   "luz_mapa": {
-   "fuerza": 22.0, "tubo": 130.0, "foco": 60.0,
+   "fuerza": 22.0,
+   "tubo": 130.0,
+   "foco": 60.0,
    "color": [
     1,
     1,
@@ -2038,5 +2040,1096 @@
   },
   "minimo": 0.05,
   "piso_color": 0.12
+ },
+ "v_marcha_1": {
+  "paquetes": [
+   {
+    "p": "copa_n",
+    "solo": "mapa"
+   }
+  ],
+  "cam": {
+   "ojo": [
+    0,
+    1.8,
+    -100
+   ],
+   "mira": [
+    0,
+    2.2,
+    -130
+   ],
+   "lente": 28,
+   "fstop": 2.8,
+   "foco": 10
+  },
+  "cielo": {
+   "color": [
+    0.01,
+    0.012,
+    0.016
+   ],
+   "fuerza": 1.0
+  },
+  "luz_mapa": {
+   "fuerza": 3.0,
+   "tubo": 6.0,
+   "foco": 0.0,
+   "color": [
+    1,
+    1,
+    1
+   ]
+  },
+  "niebla": {
+   "inicio": 6,
+   "fondo": 120,
+   "color": [
+    0.05,
+    0.055,
+    0.065
+   ],
+   "fuerza": 0.35
+  },
+  "revelado": {
+   "exposicion": 0.0,
+   "vineta": 0.5,
+   "sat": 1.05,
+   "umbral": 2.0,
+   "resplandor": -0.8
+  },
+  "video": {
+   "dur": 5.4,
+   "porton": {
+    "z": -138.0,
+    "ancho": 11.0,
+    "alto": 8.0,
+    "abre": [
+     0.3,
+     4.2
+    ],
+    "luz": 5.0,
+    "color": [
+     1.0,
+     0.56,
+     0.24
+    ],
+    "fondo": 22
+   },
+   "bruma": {
+    "c": [
+     0,
+     5.5,
+     -124.0
+    ],
+    "t": [
+     17.6,
+     10.9,
+     36
+    ],
+    "d": 0.007,
+    "g": 0.6
+   },
+   "marcha": {
+    "vel": 1.25,
+    "ritmo": 0.72,
+    "gente": [
+     {
+      "p": "marcha_0",
+      "x": -3.6,
+      "z": -144.1,
+      "fase": 0.0
+     },
+     {
+      "p": "marcha_1",
+      "x": -2.5,
+      "z": -142.3,
+      "fase": 0.37
+     },
+     {
+      "p": "marcha_2",
+      "x": -0.85,
+      "z": -141.0,
+      "fase": 0.74
+     },
+     {
+      "p": "marcha_3",
+      "x": 0.55,
+      "z": -140.6,
+      "fase": 0.11
+     },
+     {
+      "p": "marcha_4",
+      "x": 2.0,
+      "z": -141.8,
+      "fase": 0.48
+     },
+     {
+      "p": "marcha_5",
+      "x": 3.3,
+      "z": -143.1,
+      "fase": 0.85
+     },
+     {
+      "p": "marcha_6",
+      "x": -1.7,
+      "z": -144.4,
+      "fase": 0.22
+     },
+     {
+      "p": "marcha_7",
+      "x": 1.25,
+      "z": -143.8,
+      "fase": 0.59
+     },
+     {
+      "p": "marcha_8",
+      "x": -0.25,
+      "z": -145.1,
+      "fase": 0.96
+     },
+     {
+      "p": "marcha_9",
+      "x": 2.6,
+      "z": -145.5,
+      "fase": 0.33
+     }
+    ]
+   },
+   "cam": [
+    {
+     "t": 0,
+     "ojo": [
+      0.5,
+      0.45,
+      -124.5
+     ],
+     "mira": [
+      0,
+      2.4,
+      -138.0
+     ],
+     "lente": 32,
+     "foco": 13
+    },
+    {
+     "t": 5.4,
+     "ojo": [
+      0.1,
+      0.7,
+      -128.4
+     ],
+     "mira": [
+      0,
+      1.9,
+      -138.0
+     ],
+     "lente": 34,
+     "foco": 8.5
+    }
+   ]
+  }
+ },
+ "v_marcha_2": {
+  "paquetes": [
+   {
+    "p": "copa_n",
+    "solo": "mapa"
+   }
+  ],
+  "cam": {
+   "ojo": [
+    0,
+    1.8,
+    -100
+   ],
+   "mira": [
+    0,
+    2.2,
+    -130
+   ],
+   "lente": 28,
+   "fstop": 2.8,
+   "foco": 10
+  },
+  "cielo": {
+   "color": [
+    0.01,
+    0.012,
+    0.016
+   ],
+   "fuerza": 1.0
+  },
+  "luz_mapa": {
+   "fuerza": 3.0,
+   "tubo": 90.0,
+   "foco": 0.0,
+   "color": [
+    1,
+    1,
+    1
+   ]
+  },
+  "niebla": {
+   "inicio": 6,
+   "fondo": 120,
+   "color": [
+    0.05,
+    0.055,
+    0.065
+   ],
+   "fuerza": 0.35
+  },
+  "revelado": {
+   "exposicion": 0.0,
+   "vineta": 0.5,
+   "sat": 1.05,
+   "umbral": 2.0,
+   "resplandor": -0.8
+  },
+  "video": {
+   "dur": 5.4,
+   "porton": {
+    "z": -138.0,
+    "ancho": 11.0,
+    "alto": 8.0,
+    "abre": [
+     -2,
+     -1
+    ],
+    "luz": 5.0,
+    "color": [
+     1.0,
+     0.56,
+     0.24
+    ],
+    "fondo": 22
+   },
+   "bruma": {
+    "c": [
+     0,
+     5.5,
+     -124.0
+    ],
+    "t": [
+     17.6,
+     10.9,
+     36
+    ],
+    "d": 0.007,
+    "g": 0.6
+   },
+   "marcha": {
+    "vel": 1.25,
+    "ritmo": 0.6,
+    "desde": 6.0,
+    "gente": [
+     {
+      "p": "marcha_0",
+      "x": -3.6,
+      "z": -140.6,
+      "fase": 0.0
+     },
+     {
+      "p": "marcha_1",
+      "x": -2.5,
+      "z": -138.8,
+      "fase": 0.37
+     },
+     {
+      "p": "marcha_2",
+      "x": -0.85,
+      "z": -137.5,
+      "fase": 0.74
+     },
+     {
+      "p": "marcha_3",
+      "x": 0.55,
+      "z": -137.1,
+      "fase": 0.11
+     },
+     {
+      "p": "marcha_4",
+      "x": 2.0,
+      "z": -138.3,
+      "fase": 0.48
+     },
+     {
+      "p": "marcha_5",
+      "x": 3.3,
+      "z": -139.6,
+      "fase": 0.85
+     },
+     {
+      "p": "marcha_6",
+      "x": -1.7,
+      "z": -140.9,
+      "fase": 0.22
+     },
+     {
+      "p": "marcha_7",
+      "x": 1.25,
+      "z": -140.3,
+      "fase": 0.59
+     },
+     {
+      "p": "marcha_8",
+      "x": -0.25,
+      "z": -141.6,
+      "fase": 0.96
+     },
+     {
+      "p": "marcha_9",
+      "x": 2.6,
+      "z": -142.0,
+      "fase": 0.33
+     }
+    ]
+   },
+   "cam": [
+    {
+     "t": 0,
+     "ojo": [
+      -2.7,
+      1.35,
+      -128.3
+     ],
+     "mira": [
+      -1.2,
+      1.42,
+      -133.5
+     ],
+     "lente": 42,
+     "foco": 4.4
+    },
+    {
+     "t": 5.4,
+     "ojo": [
+      1.9,
+      1.5,
+      -124.4
+     ],
+     "mira": [
+      0.7,
+      1.42,
+      -129.8
+     ],
+     "lente": 42,
+     "foco": 4.3
+    }
+   ]
+  }
+ },
+ "v_marcha_3": {
+  "paquetes": [
+   {
+    "p": "copa_n",
+    "solo": "mapa"
+   }
+  ],
+  "cam": {
+   "ojo": [
+    0,
+    1.8,
+    -100
+   ],
+   "mira": [
+    0,
+    2.2,
+    -130
+   ],
+   "lente": 28,
+   "fstop": 2.8,
+   "foco": 10
+  },
+  "cielo": {
+   "color": [
+    0.01,
+    0.012,
+    0.016
+   ],
+   "fuerza": 1.0
+  },
+  "luz_mapa": {
+   "fuerza": 3.0,
+   "tubo": 140.0,
+   "foco": 0.0,
+   "color": [
+    1,
+    1,
+    1
+   ]
+  },
+  "niebla": {
+   "inicio": 6,
+   "fondo": 120,
+   "color": [
+    0.05,
+    0.055,
+    0.065
+   ],
+   "fuerza": 0.35
+  },
+  "revelado": {
+   "exposicion": 0.0,
+   "vineta": 0.5,
+   "sat": 1.05,
+   "umbral": 2.0,
+   "resplandor": -0.8
+  },
+  "video": {
+   "dur": 5.4,
+   "porton": {
+    "z": -138.0,
+    "ancho": 11.0,
+    "alto": 8.0,
+    "abre": [
+     -2,
+     -1
+    ],
+    "luz": 16.0,
+    "color": [
+     1.0,
+     0.56,
+     0.24
+    ],
+    "fondo": 22
+   },
+   "marcha": {
+    "vel": 1.25,
+    "ritmo": 0.72,
+    "desde": 0.0,
+    "gente": [
+     {
+      "p": "marcha_0",
+      "x": -3.6,
+      "z": -131.6,
+      "fase": 0.0
+     },
+     {
+      "p": "marcha_1",
+      "x": -2.5,
+      "z": -129.8,
+      "fase": 0.37
+     },
+     {
+      "p": "marcha_2",
+      "x": -0.85,
+      "z": -128.5,
+      "fase": 0.74
+     },
+     {
+      "p": "marcha_3",
+      "x": 0.55,
+      "z": -128.1,
+      "fase": 0.11
+     },
+     {
+      "p": "marcha_4",
+      "x": 2.0,
+      "z": -129.3,
+      "fase": 0.48
+     },
+     {
+      "p": "marcha_5",
+      "x": 3.3,
+      "z": -130.6,
+      "fase": 0.85
+     },
+     {
+      "p": "marcha_6",
+      "x": -1.7,
+      "z": -131.9,
+      "fase": 0.22
+     },
+     {
+      "p": "marcha_7",
+      "x": 1.25,
+      "z": -131.3,
+      "fase": 0.59
+     },
+     {
+      "p": "marcha_8",
+      "x": -0.25,
+      "z": -132.6,
+      "fase": 0.96
+     },
+     {
+      "p": "marcha_9",
+      "x": 2.6,
+      "z": -133.0,
+      "fase": 0.33
+     }
+    ]
+   },
+   "cam": [
+    {
+     "t": 0,
+     "ojo": [
+      0.4,
+      1.25,
+      -136.0
+     ],
+     "mira": [
+      0,
+      1.75,
+      -124.0
+     ],
+     "lente": 30,
+     "foco": 6
+    },
+    {
+     "t": 5.4,
+     "ojo": [
+      0.0,
+      4.6,
+      -133.8
+     ],
+     "mira": [
+      0,
+      2.0,
+      -118.0
+     ],
+     "lente": 26,
+     "foco": 9
+    }
+   ],
+   "encendido": {
+    "t": 0.55,
+    "paso": 0.6667,
+    "z": -124.0,
+    "antes": 0.0
+   }
+  }
+ },
+ "v_alba_1": {
+  "cielo": {
+   "hdri": "qwantani_sunrise_puresky",
+   "sol": [
+    0.3,
+    0.1,
+    -1.0
+   ],
+   "fuerza": 0.55,
+   "tinte": [
+    1.0,
+    0.86,
+    0.8
+   ]
+  },
+  "sol": {
+   "w": 5.0,
+   "color": [
+    1.0,
+    0.55,
+    0.26
+   ],
+   "alto": 7.5,
+   "ang": 0.7
+  },
+  "niebla": {
+   "inicio": 50,
+   "fondo": 1500,
+   "color": [
+    0.95,
+    0.5,
+    0.27
+   ],
+   "fuerza": 0.8
+  },
+  "revelado": {
+   "exposicion": 0.25,
+   "sat": 1.1,
+   "vineta": 0.5,
+   "resplandor": -0.55,
+   "umbral": 1.0
+  },
+  "relieve": {
+   "CanonI": [
+    4,
+    2.2,
+    7.0
+   ],
+   "CanonD": [
+    4,
+    2.2,
+    7.0
+   ],
+   "Montanas": [
+    3,
+    30.0,
+    120.0
+   ]
+  },
+  "suave": [
+   "CanonI",
+   "CanonD",
+   "Montanas"
+  ],
+  "sin": [
+   "Matas"
+  ],
+  "siembras": [
+   {
+    "modelos": [
+     "othonna_cerarioides"
+    ],
+    "n": 2600,
+    "zona": [
+     -48,
+     -20,
+     0,
+     100
+    ],
+    "sobre": [
+     "CanonI"
+    ],
+    "alto": [
+     0.6,
+     1.9
+    ],
+    "pendiente": 0.35,
+    "semilla": 5
+   },
+   {
+    "modelos": [
+     "othonna_cerarioides"
+    ],
+    "n": 600,
+    "zona": [
+     20,
+     48,
+     0,
+     96
+    ],
+    "sobre": [
+     "CanonD"
+    ],
+    "alto": [
+     0.6,
+     1.9
+    ],
+    "pendiente": 0.35,
+    "semilla": 6
+   }
+  ],
+  "paquetes": [
+   {
+    "p": "represa_0",
+    "solo": "mapa"
+   }
+  ],
+  "cam": {
+   "ojo": [
+    0,
+    40,
+    120
+   ],
+   "mira": [
+    0,
+    10,
+    0
+   ],
+   "lente": 28
+  },
+  "video": {
+   "dur": 5.9,
+   "cam": [
+    {
+     "t": 0,
+     "ojo": [
+      -6,
+      34,
+      150
+     ],
+     "mira": [
+      2,
+      14,
+      20
+     ],
+     "lente": 26
+    },
+    {
+     "t": 5.9,
+     "ojo": [
+      2,
+      24,
+      112
+     ],
+     "mira": [
+      2,
+      10,
+      0
+     ],
+     "lente": 26
+    }
+   ]
+  }
+ },
+ "v_alba_2": {
+  "cielo": {
+   "hdri": "qwantani_sunrise_puresky",
+   "sol": [
+    0.3,
+    0.1,
+    -1.0
+   ],
+   "fuerza": 0.55,
+   "tinte": [
+    1.0,
+    0.86,
+    0.8
+   ]
+  },
+  "sol": {
+   "w": 5.0,
+   "color": [
+    1.0,
+    0.55,
+    0.26
+   ],
+   "alto": 7.5,
+   "ang": 0.7
+  },
+  "niebla": {
+   "inicio": 50,
+   "fondo": 1500,
+   "color": [
+    0.95,
+    0.5,
+    0.27
+   ],
+   "fuerza": 0.8
+  },
+  "revelado": {
+   "exposicion": 0.25,
+   "sat": 1.1,
+   "vineta": 0.5,
+   "resplandor": -0.55,
+   "umbral": 1.0
+  },
+  "relieve": {
+   "CanonI": [
+    4,
+    2.2,
+    7.0
+   ],
+   "CanonD": [
+    4,
+    2.2,
+    7.0
+   ],
+   "Montanas": [
+    3,
+    30.0,
+    120.0
+   ]
+  },
+  "suave": [
+   "CanonI",
+   "CanonD",
+   "Montanas"
+  ],
+  "sin": [
+   "Matas"
+  ],
+  "siembras": [
+   {
+    "modelos": [
+     "othonna_cerarioides"
+    ],
+    "n": 2600,
+    "zona": [
+     -48,
+     -20,
+     0,
+     100
+    ],
+    "sobre": [
+     "CanonI"
+    ],
+    "alto": [
+     0.6,
+     1.9
+    ],
+    "pendiente": 0.35,
+    "semilla": 5
+   },
+   {
+    "modelos": [
+     "othonna_cerarioides"
+    ],
+    "n": 600,
+    "zona": [
+     20,
+     48,
+     0,
+     96
+    ],
+    "sobre": [
+     "CanonD"
+    ],
+    "alto": [
+     0.6,
+     1.9
+    ],
+    "pendiente": 0.35,
+    "semilla": 6
+   }
+  ],
+  "paquetes": [
+   {
+    "p": "represa_0",
+    "solo": "mapa"
+   }
+  ],
+  "cam": {
+   "ojo": [
+    0,
+    40,
+    120
+   ],
+   "mira": [
+    0,
+    10,
+    0
+   ],
+   "lente": 28
+  },
+  "video": {
+   "dur": 2.8,
+   "cam": [
+    {
+     "t": 0,
+     "ojo": [
+      -9,
+      -15.5,
+      46
+     ],
+     "mira": [
+      5,
+      1,
+      0
+     ],
+     "lente": 26
+    },
+    {
+     "t": 2.8,
+     "ojo": [
+      -6.5,
+      -13.5,
+      43
+     ],
+     "mira": [
+      4.5,
+      2.5,
+      0
+     ],
+     "lente": 26
+    }
+   ]
+  }
+ },
+ "v_alba_3": {
+  "paquetes": [
+   {
+    "p": "represa_0",
+    "solo": "mapa"
+   },
+   {
+    "p": "actores_18",
+    "solo": "fusil",
+    "a": [
+     13.3,
+     null,
+     101.05
+    ],
+    "giro": 78,
+    "desde": 10.0
+   }
+  ],
+  "cam": {
+   "ojo": [
+    14.15,
+    9.02,
+    102.75
+   ],
+   "mira": [
+    13.3,
+    8.66,
+    101.0
+   ],
+   "lente": 32,
+   "fstop": 5.6,
+   "foco": 1.85
+  },
+  "cielo": {
+   "hdri": "qwantani_sunrise_puresky",
+   "sol": [
+    0.3,
+    0.1,
+    -1.0
+   ],
+   "fuerza": 0.55,
+   "tinte": [
+    1.0,
+    0.86,
+    0.8
+   ]
+  },
+  "sol": {
+   "w": 5.0,
+   "color": [
+    1.0,
+    0.55,
+    0.26
+   ],
+   "alto": 7.5,
+   "ang": 0.7
+  },
+  "niebla": {
+   "inicio": 50,
+   "fondo": 1500,
+   "color": [
+    0.95,
+    0.5,
+    0.27
+   ],
+   "fuerza": 0.8
+  },
+  "revelado": {
+   "exposicion": 0.25,
+   "sat": 1.1,
+   "vineta": 0.5,
+   "resplandor": -0.55,
+   "umbral": 1.0
+  },
+  "relieve": {
+   "CanonI": [
+    4,
+    2.2,
+    7.0
+   ],
+   "CanonD": [
+    4,
+    2.2,
+    7.0
+   ],
+   "Montanas": [
+    3,
+    30.0,
+    120.0
+   ]
+  },
+  "suave": [
+   "CanonI",
+   "CanonD",
+   "Montanas"
+  ],
+  "luces": [
+   {
+    "tipo": "area",
+    "pos": [
+     12.6,
+     10.4,
+     103.0
+    ],
+    "a": [
+     13.8,
+     8.7,
+     101.0
+    ],
+    "w": 70,
+    "color": [
+     1.0,
+     0.93,
+     0.82
+    ],
+    "an": 1.2,
+    "al": 0.8
+   }
+  ],
+  "sin": [
+   "Matas"
+  ],
+  "siembras": [
+   {
+    "modelos": [
+     "othonna_cerarioides"
+    ],
+    "n": 2600,
+    "zona": [
+     -48,
+     -20,
+     0,
+     100
+    ],
+    "sobre": [
+     "CanonI"
+    ],
+    "alto": [
+     0.6,
+     1.9
+    ],
+    "pendiente": 0.35,
+    "semilla": 5
+   },
+   {
+    "modelos": [
+     "othonna_cerarioides"
+    ],
+    "n": 600,
+    "zona": [
+     20,
+     48,
+     0,
+     96
+    ],
+    "sobre": [
+     "CanonD"
+    ],
+    "alto": [
+     0.6,
+     1.9
+    ],
+    "pendiente": 0.35,
+    "semilla": 6
+   }
+  ],
+  "video": {
+   "dur": 5.5,
+   "cam": [
+    {
+     "t": 0,
+     "ojo": [
+      14.75,
+      8.52,
+      103.45
+     ],
+     "mira": [
+      13.62,
+      8.86,
+      101.2
+     ],
+     "lente": 35,
+     "foco": 2.35
+    },
+    {
+     "t": 5.5,
+     "ojo": [
+      14.25,
+      8.72,
+      102.85
+     ],
+     "mira": [
+      13.42,
+      8.84,
+      101.05
+     ],
+     "lente": 35,
+     "foco": 1.95
+    }
+   ]
+  }
  }
 }
