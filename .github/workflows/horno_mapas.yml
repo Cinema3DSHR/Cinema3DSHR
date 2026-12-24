@@ -1,0 +1,125 @@
+name: "Horno de mapas (BLACK VEIL)"
+# pruebas/arte/horno_*.py: hornea los mapas de duelo (La Represa, El Tren del Oro…) sobre su modelo liviano. Una máquina por tesela; juntar deja páginas
+# de 4096 + malla para el juego. Las teselas quedan en EXR lineal: la exposición y la luz mínima se pueden cambiar sin volver a hornear.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/arte/horno_pedido.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+      mapas: ${{ steps.p.outputs.mapas }}
+      muestras: ${{ steps.p.outputs.muestras }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          pip install -q numpy || (sleep 20; pip install -q numpy)
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, numpy as np
+          p = json.load(open("pruebas/arte/horno_pedido.json")); T = json.load(open("pruebas/arte/arte.json")); m = []
+          for q in p["mapas"]:
+              t = T["h_" + q]
+              for n in np.load("pruebas/arte/horno/" + t["horno"] + ".npz")["nombre"]: m.append({"m": q, "t": str(n), "p": t["paquetes"][0]["p"]})
+          assert len(m) <= 256, "más de 256 teselas"
+          print("matriz=" + json.dumps(m)); print("mapas=" + json.dumps(p["mapas"])); print("muestras=" + str(p["muestras"]))
+          PY
+  texturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: tex
+          key: arte-tex-${{ hashFiles('pruebas/arte/texturas.py', 'pruebas/arte/arte.json') }}
+          restore-keys: arte-tex-
+      - run: |
+          pip install -q pillow || (sleep 20; pip install -q pillow)
+          python3 pruebas/arte/texturas.py tex $(python3 -c "import json; print(' '.join('h_' + m for m in json.load(open('pruebas/arte/horno_pedido.json'))['mapas']))") && rm -rf tex/modelos && du -sh tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horno-texturas
+          path: tex
+          compression-level: 1
+          retention-days: 3
+  hornear:
+    needs: [plan, texturas]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        j: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for i in 1 2 3 4 5; do git lfs pull --include "pruebas/arte/entrada/${{ matrix.j.p }}.tar.xz" && break; sleep $((RANDOM % 20 + 5)); done
+          mkdir -p geo && tar -xJf "pruebas/arte/entrada/${{ matrix.j.p }}.tar.xz" -C geo
+      - uses: actions/download-artifact@v4
+        with:
+          name: horno-texturas
+          path: tex
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - run: bash pruebas/arte/instalar_blender.sh "$BLENDER_VERSION"
+      - name: ${{ matrix.j.m }} · ${{ matrix.j.t }}
+        env:
+          MUESTRAS: ${{ needs.plan.outputs.muestras }}
+          HORNO: ${{ matrix.j.t }}
+        run: |
+          mkdir -p "out/${{ matrix.j.m }}"
+          "$HOME/blender/blender" -b -P pruebas/arte/arte.py -- geo "h_${{ matrix.j.m }}" 1 "$PWD/out/${{ matrix.j.m }}/${{ matrix.j.t }}.exr" "$PWD/tex" > /tmp/b.log 2>&1 || true
+          grep -E "LISTO|Error|Traceback|tesela|^luz|line [0-9]" /tmp/b.log | tail -20
+          grep -q "LISTO" /tmp/b.log && ls -la out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horno-exr-${{ matrix.j.m }}-${{ matrix.j.t }}
+          path: out
+          compression-level: 0
+          retention-days: 14
+  juntar:
+    needs: [plan, hornear]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        m: ${{ fromJSON(needs.plan.outputs.mapas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: horno-exr-${{ matrix.m }}-*
+          merge-multiple: true
+          path: exr
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - run: bash pruebas/arte/instalar_blender.sh "$BLENDER_VERSION"
+      - run: |
+          "$HOME/blender/blender" -b -P pruebas/arte/horno_juntar.py -- "${{ matrix.m }}" "exr/${{ matrix.m }}" paginas 2>&1 | grep -E "LISTO|página|faltan|Error|line [0-9]" | tee /tmp/j.log
+          grep -q LISTO /tmp/j.log
+          mkdir -p lineal && cp exr/${{ matrix.m }}/*.exr lineal/ && ls -la paginas
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horno-${{ matrix.m }}
+          path: paginas
+          compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horno-lineal-${{ matrix.m }}
+          path: lineal
+          compression-level: 0
+          retention-days: 30

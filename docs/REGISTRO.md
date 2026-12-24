@@ -1,6 +1,12 @@
 # Registro
 
 
+
+## BLACK VEIL · horno de mapas (24/12/2026)
+* `pruebas/arte/horno_*.py` + `horno_mapas.yml`: hornea La Represa y El Tren del Oro (autorizado por el dueño) desde la escena fina sobre el modelo liviano del juego.
+  Paso 1 en la sesión (`horno_preparar.py` → `horno/<mapa>.npz`), paso 2 una máquina por tesela (121), paso 3 `horno_juntar.py` (páginas de 4096 + malla). Quedan
+  las teselas en EXR lineal (artefacto `horno-lineal-<mapa>`): exposición y luz mínima se cambian sin volver a hornear.
+
 ## BLACK VEIL · imágenes de presentación (24/12/2026)
 * `pruebas/arte/` + `arte_menu.yml`: 14 fotos de 1920×864 para el menú y la carga del juego (5 mapas, maniquí de gelatina en 5 instantes, disparo a la cabeza en
   4). Escenas exportadas por el juego (`tools/arte/` de Operación Nexus) en `pruebas/arte/entrada/` (LFS). 14 tomas × 4 semillas = 56 máquinas; `revelar.py`

@@ -513,6 +513,7 @@ if PREVIA:
 else:
     cy.use_denoising = False; sc.render.image_settings.file_format = "OPEN_EXR_MULTILAYER"; sc.render.image_settings.color_depth = "16"; sc.render.image_settings.exr_codec = "DWAA"; sc.render.filepath = SAL
 if os.environ.get("GUARDAR"): bpy.ops.wm.save_as_mainfile(filepath=os.environ["GUARDAR"])
+if os.environ.get("HORNO"): exec(open(os.path.join(AQUI, "horno.py")).read()); sys.exit()
 if os.environ.get("VARIOS"):                                                     # elegir lugar: una sola carga, muchas fotos chicas
     for i, vv in enumerate(json.load(open(os.environ["VARIOS"]))[TOMA]):
         mv = Matrix.Translation(Vector(vv["a"])) @ Matrix.Rotation(math.radians(vv["giro"]), 4, "Y")
