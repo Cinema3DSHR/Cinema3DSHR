@@ -42,12 +42,13 @@ def textos():
         t = max(8, int(alto)); f = ImageFont.truetype(F, t); b = dr.textbbox((0, 0), cad, font=f)
         if b[2] - b[0] > W * ancho: t = max(8, int(t * W * ancho / (b[2] - b[0]))); f = ImageFont.truetype(F, t); b = dr.textbbox((0, 0), cad, font=f)
         dr.text((W / 2 - (b[0] + b[2]) / 2, y - (b[1] + b[3]) / 2), cad, font=f, fill=col)
+    hechas = set()
     for S in MAPAS:
         for p in S["partes"]:
             if p.get("marca"):
                 f = os.path.join(d, "marca_" + hashlib.md5((p["marca"] + "%.1f" % p.get("prop", 2.4)).encode()).hexdigest()[:12] + ".png")
-                if os.path.exists(f): continue
-                H = 512; W = int(H * p.get("prop", 2.4)); im = Image.new("L", (W, H), 0); dr = ImageDraw.Draw(im)
+                if f in hechas: continue                      # se redibuja siempre: la caché de Actions puede traer una versión vieja
+                hechas.add(f); H = 512; W = int(H * p.get("prop", 2.4)); im = Image.new("L", (W, H), 0); dr = ImageDraw.Draw(im)
                 pone(dr, p["marca"], W, H, H * 0.42, H * 0.24, 255, 0.72 if p.get("prop", 2.4) > 3 else 0.56)      # el corto lleva las puertas abiertas contra las puntas
                 num = "XVU %06d %d" % (int(hashlib.md5(p["marca"].encode()).hexdigest()[:5], 16) % 999999, len(p["marca"]) % 10)
                 f2 = ImageFont.truetype(F, int(H * 0.055)); nx = W * (0.72 if p.get("prop", 2.4) > 3 else 0.6); dr.text((nx, H * 0.13), num, font=f2, fill=255); dr.text((nx, H * 0.2), "22G1", font=f2, fill=255)
