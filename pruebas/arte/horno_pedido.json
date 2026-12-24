@@ -1,1 +1,9 @@
-{"version": 1, "muestras": 224, "mapas": ["represa", "tren"]}
+{
+ "version": 1,
+ "muestras": 224,
+ "mapas": [
+  "represa",
+  "tren"
+ ],
+ "nota": "24/12: se repite con las caras dadas vuelta corregidas (salían negras)"
+}

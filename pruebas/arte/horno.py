@@ -6,6 +6,21 @@ W, H = [int(x) for x in Z["dim"][it]]; s_ = Z["t"] == it; Vt = Z["v"][s_].reshap
 me = bpy.data.meshes.new("blanco"); me.from_pydata([(x, -z, y) for x, y, z in Vt.tolist()], [], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(nt_)]); uvl = me.uv_layers.new(name="atlas"); uvl.data.foreach_set("uv", Ut.ravel())
 bl = bpy.data.objects.new("blanco", me); COL.objects.link(bl); mb = bpy.data.materials.new("blanco"); mb.use_nodes = True; me.materials.append(mb); nd = mb.node_tree.nodes.new("ShaderNodeTexImage"); mb.node_tree.nodes.active = nd
 fuente = [o for o in sc.objects if o.type == "MESH" and o.get("tipo") == "mapa" and o.name.startswith("m_")]; print("tesela", nom[it], W, H, "triángulos", nt_, "fuentes", len(fuente), flush=True)
+# Caras dadas vuelta: el juego las dibuja de los dos lados y no se notan, pero acá la luz se calcula del lado de la normal → negro. Cada cara fina que
+# mira al revés que la cara liviana que tiene encima (a menos de 4 cm) se da vuelta.
+from mathutils.bvhtree import BVHTree; import bmesh
+Vg = Z["v"].reshape(-1, 3).astype(float); Vg = np.stack([Vg[:, 0], -Vg[:, 2], Vg[:, 1]], 1); arb = BVHTree.FromPolygons(Vg.tolist(), [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(Vg) // 3)]); caja_ = [f(Vt[:, i]) for f in (np.min, np.max) for i in (0, 2, 1)]
+vueltas = 0
+for o in fuente:
+    bm = bmesh.new(); bm.from_mesh(o.data); mal = []; M_ = o.matrix_world; R_ = M_.to_3x3()
+    for f in bm.faces:
+        p_ = M_ @ f.calc_center_median()
+        if not (caja_[0] - 1 < p_.x < caja_[3] + 1 and -caja_[4] - 1 < p_.y < -caja_[1] + 1 and caja_[2] - 1 < p_.z < caja_[5] + 1): continue
+        n_ = (R_ @ f.normal).normalized(); q_ = [(h[3], n_.dot(h[1])) for h in arb.find_nearest_range(p_, 0.04)]
+        if q_ and min(d for d, _ in q_) + 0.004 >= min([d for d, c in q_ if c < -0.5] or [9]) and not any(c > 0.5 and d < min(e for e, _ in q_) + 0.004 for d, c in q_): mal.append(f)
+    if mal: bmesh.ops.reverse_faces(bm, faces=mal); bm.to_mesh(o.data); o.data.update(); vueltas += len(mal); print("  vuelta", o.name, len(mal), "de", len(bm.faces), flush=True)
+    bm.free()
+print("caras dadas vuelta:", vueltas, flush=True)
 sac, lejos = {"w": (0.045, 0.11), "p": (0.045, 0.11), "o": (0.022, 0.06), "t": (0.008, 0.03)}[tipo]
 KL = T.get("lamparas", 1.0)                                                     # las lámparas del mapa alumbran de verdad (en el juego son un punto pintado)
 for x, y, z, dx, dy, dz, tl in json.loads(str(Z["luces"])):
