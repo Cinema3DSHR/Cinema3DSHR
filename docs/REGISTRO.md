@@ -977,3 +977,12 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
   piezas). Los `.blend` de geometría viajan por Git LFS (`prerender/personajes/geo/`), Release `personajes-tex-v1`.
 - `personajes-tex-v1` salió con manchas negras: la oclusión se horneó con el original de Tripo visible y superpuesto (tapaba la
   superficie). Corregido en `hornear_personaje.py` (original fuera del render en los horneados propios) → `personajes-tex-v2`.
+
+## 23–24/12/2026 — Mapas de Extracción Vertical: seis mapas horneados por zonas (`prerender/mapas/`, `hornear_mapas.yml`)
+- Pedido del dueño para el juego Extracción Vertical (represa, plataforma petrolera, tren, barco, hospital y patio de contenedores). **No toca ninguna
+  producción de cine:** flujo, carpeta y Releases propios (`mapas-<n>`).
+- Cómo funciona: el juego genera `datos/<id>.json` (`tools/mapas/enviar.sh` de aquel repositorio); `recursos.py` baja texturas, objetos y cielos de Poly Haven
+  (CC0) y dibuja los carteles; `hornear.py` arma la escena y hornea una zona por trabajo a 70 px/m (como LAB-02), sólo lo que un jugador puede ver; lo lejano
+  a 1 px/m con textura de detalle; el agua no se hornea. Se dispara al cambiar `prerender/mapas/orden.json`.
+- n=7: los seis mapas completos, 201 zonas y sin fallas. n=9 y n=10: carteles del hospital y del barco que daban contra la pared. n=11: marca de los
+  contenedores de la represa y la plataforma, que quedaba tapada por las puertas abiertas (sólo esas zonas).

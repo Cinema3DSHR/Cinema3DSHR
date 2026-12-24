@@ -48,9 +48,9 @@ def textos():
                 f = os.path.join(d, "marca_" + hashlib.md5((p["marca"] + "%.1f" % p.get("prop", 2.4)).encode()).hexdigest()[:12] + ".png")
                 if os.path.exists(f): continue
                 H = 512; W = int(H * p.get("prop", 2.4)); im = Image.new("L", (W, H), 0); dr = ImageDraw.Draw(im)
-                pone(dr, p["marca"], W, H, H * 0.42, H * 0.24, 255, 0.72)
+                pone(dr, p["marca"], W, H, H * 0.42, H * 0.24, 255, 0.72 if p.get("prop", 2.4) > 3 else 0.56)      # el corto lleva las puertas abiertas contra las puntas
                 num = "XVU %06d %d" % (int(hashlib.md5(p["marca"].encode()).hexdigest()[:5], 16) % 999999, len(p["marca"]) % 10)
-                f2 = ImageFont.truetype(F, int(H * 0.055)); dr.text((W * 0.72, H * 0.13), num, font=f2, fill=255); dr.text((W * 0.72, H * 0.2), "22G1", font=f2, fill=255)
+                f2 = ImageFont.truetype(F, int(H * 0.055)); nx = W * (0.72 if p.get("prop", 2.4) > 3 else 0.6); dr.text((nx, H * 0.13), num, font=f2, fill=255); dr.text((nx, H * 0.2), "22G1", font=f2, fill=255)
                 for k, s in enumerate(("MAX GROSS 30480 KG", "TARE 2230 KG", "NET 28250 KG")): dr.text((W * 0.06, H * (0.72 + k * 0.05)), s, font=ImageFont.truetype(F, int(H * 0.034)), fill=200)
                 im.save(f); n += 1; continue
             if p["s"] not in ("cartel", "pintado"): continue
