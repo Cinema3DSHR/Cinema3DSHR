@@ -1894,6 +1894,8 @@
  },
  "h_represa": {
   "horno": "represa",
+  "minimo": 0.12,
+  "piso_color": 0.30,
   "paquetes": [
    {
     "p": "represa_0",
@@ -1938,6 +1940,8 @@
  },
  "h_tren": {
   "horno": "tren",
+  "minimo": 0.12,
+  "piso_color": 0.30,
   "paquetes": [
    {
     "p": "tren_0",
