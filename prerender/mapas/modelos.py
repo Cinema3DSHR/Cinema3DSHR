@@ -1,6 +1,7 @@
 """Arma recursos/modelos.blend: cada modelo de Poly Haven en UNA malla, simplificado a los triángulos de modelos.json, centrado y apoyado en el piso.
 Uso: blender -b -P modelos.py -- modelos.json"""
 import bpy, os, sys, json
+import bmesh
 from mathutils import Matrix, Vector
 AQUI = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(AQUI, "recursos"); D = json.load(open(sys.argv[sys.argv.index("--") + 1]))
 bpy.ops.wm.read_factory_settings(use_empty=True); quedan = []
@@ -19,6 +20,12 @@ for m in sorted(os.listdir(os.path.join(R, "modelos"))):
     o = bpy.context.view_layer.objects.active; n = sum(len(p.vertices) - 2 for p in o.data.polygons)
     if n > D[m]["tri"] * 1.1:
         md = o.modifiers.new("d", "DECIMATE"); md.ratio = D[m]["tri"] / n; md.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier="d")
+        for tol in (0.004, 0.012, 0.03):                 # mallas sueltas (cada cara con sus vértices) no se simplifican: se sueldan y se insiste
+            k_ = len(o.data.polygons)
+            if k_ <= D[m]["tri"] * 1.3: break
+            b_ = bmesh.new(); b_.from_mesh(o.data); bmesh.ops.remove_doubles(b_, verts=b_.verts, dist=tol * max(o.dimensions)); b_.to_mesh(o.data); b_.free()
+            md = o.modifiers.new("d", "DECIMATE"); md.ratio = min(1.0, D[m]["tri"] / max(1, len(o.data.polygons))); md.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier="d")
+            print("soldada", m, k_, "→", len(o.data.polygons))
     vs = [v.co for v in o.data.vertices]; lo = Vector([min(v[k] for v in vs) for k in range(3)]); hi = Vector([max(v[k] for v in vs) for k in range(3)])
     kk = D[m].get("k", 1.0)                                       # algunos vienen en otra unidad
     if kk != 1.0: o.data.transform(Matrix.Scale(kk, 4)); lo *= kk; hi *= kk

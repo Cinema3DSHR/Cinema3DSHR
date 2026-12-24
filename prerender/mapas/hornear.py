@@ -275,6 +275,7 @@ for i, l in enumerate(S["luces"]):
     elif t == "spot": ld = bpy.data.lights.new("l%d" % i, "SPOT"); ld.spot_size = math.radians(l.get("cono", 90)); ld.spot_blend = 0.4; ld.shadow_soft_size = 0.12
     else: ld = bpy.data.lights.new("l%d" % i, "POINT"); ld.shadow_soft_size = l.get("radio", 0.1)
     ld.energy = float(l["e"]) * LK; ld.color = tuple(l["color"]); lo = bpy.data.objects.new(ld.name, ld); sc.collection.objects.link(lo); lo.location = gb(x, y, z)
+    if t == "panel": lf = bpy.data.lights.new("r%d" % i, "POINT"); lf.energy = ld.energy * 0.16; lf.color = ld.color; lf.shadow_soft_size = 0.3; lq = bpy.data.objects.new(lf.name, lf); sc.collection.objects.link(lq); lq.location = gb(x, y - 0.55, z)      # el tubo también alumbra para arriba y a los costados
     if l.get("a"): lo.rotation_euler = (gb(*l["a"]) - lo.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS; cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = 6; cy.diffuse_bounces = 4; cy.glossy_bounces = 2; cy.transmission_bounces = 4; cy.sample_clamp_indirect = 5; cy.seed = 1234; cy.use_light_tree = True
 sc.view_settings.view_transform = "AgX"

@@ -39,7 +39,7 @@ COL = {   # planos: color sRGB
     "zuncho": (0.10, 0.10, 0.11), "caño_azul": (0.12, 0.30, 0.50), "caño_gris": (0.52, 0.54, 0.55), "caño_rojo": (0.62, 0.09, 0.07), "caño_verde": (0.14, 0.38, 0.26), "caño_amarillo": (0.80, 0.58, 0.08), "caño_blanco": (0.78, 0.79, 0.77),
     "panel_apagado": (0.52, 0.53, 0.54), "equipo_blanco": (0.80, 0.81, 0.80), "equipo_gris": (0.48, 0.50, 0.53), "maquina_verde": (0.20, 0.35, 0.29), "maquina_azul": (0.16, 0.30, 0.42), "gris_electrico": (0.55, 0.57, 0.55), "goma": (0.05, 0.05, 0.05),
     "cobre": (0.60, 0.33, 0.20), "aislador": (0.42, 0.14, 0.08), "oro": (0.80, 0.60, 0.20), "vidrio_oscuro": (0.05, 0.08, 0.10), "patio_noche": (0.04, 0.045, 0.06), "agua_fondo": (0.03, 0.12, 0.16), "espuma": (0.85, 0.88, 0.88), "cable": (0.06, 0.06, 0.06),
-    "salvavidas": (0.85, 0.28, 0.06), "sangre_seca": (0.20, 0.03, 0.02), "vidrio_ambar": (0.55, 0.30, 0.08), "vidrio_azul": (0.18, 0.30, 0.62), "vidrio_verde": (0.18, 0.50, 0.26), "hoja": (0.16, 0.30, 0.13), "pino": (0.09, 0.18, 0.12), "tronco": (0.22, 0.16, 0.11),
+    "salvavidas": (0.85, 0.28, 0.06), "sangre_seca": (0.20, 0.03, 0.02), "vidrio_ambar": (0.55, 0.30, 0.08), "vidrio_azul": (0.18, 0.30, 0.62), "vidrio_verde": (0.18, 0.50, 0.26), "hoja": (0.16, 0.30, 0.13), "pino": (0.09, 0.18, 0.12), "nieve_rama": (0.80, 0.84, 0.90), "tronco": (0.22, 0.16, 0.11),
 }
 EMI = {   # brillan: color sRGB, fuerza
     "panel_luz": ((0.95, 0.97, 1.0), 9.0), "farol_on": ((1.0, 0.74, 0.40), 9.0), "pantalla_on": ((0.28, 0.52, 0.80), 2.2), "pantalla_verde": ((0.20, 0.75, 0.40), 1.8), "pantalla_ambar": ((0.95, 0.60, 0.15), 1.8),
