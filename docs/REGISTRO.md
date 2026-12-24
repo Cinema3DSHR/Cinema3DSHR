@@ -16,6 +16,7 @@
 * 24/12, nave de la Copa: se hornea por ZONAS que el juego repite (`"zonas"` y `"rects"` en el JSON liviano; `tools/arte/exportar_nave.gd` de Nexus): cabinas,
   un módulo de 20 m, estación de blancos y ventiladores = 19 teselas para 1.060 m. `"solo"` en `horno_pedido.json` rehace teselas sueltas (los lingotes del
   tren). Y cada máquina carga sólo las piezas que tocan su tesela (antes las repasaba todas: la prueba en la sesión no terminaba en varios minutos; ahora, 24 muestras en 62–66 s).
+* 24/12, El Tren, 21 teselas (`solo` en `horno_pedido.json`): al modelo le faltaban la tapa izquierda del tanque y la base del tanque de agua. Se juntan en la sesión con las otras 24.
 * 24/12, El Tren del Oro completo otra vez: `horno_preparar.py` trataba al tanque como fondo y le sacaba la espalda, que es justo lo que ve el jugador desde el
   andén. «Fondo» queda sólo para la represa. En Nexus lo detecta `tools/check/test_horneado_huecos.gd` (caras vistas del revés desde donde se para el jugador).
 * 24/12, salón del armero: se rehízo sin la morsa que quedaba delante de un fusil. Corrida 51512596304.

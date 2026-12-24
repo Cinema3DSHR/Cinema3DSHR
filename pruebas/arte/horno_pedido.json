@@ -1,8 +1,33 @@
 {
- "version": 3,
+ "version": 4,
  "muestras": 320,
  "mapas": [
   "tren"
  ],
- "nota": "24/12: el tanque del tren visto desde el andén (antes se le sacaba la espalda)"
+ "nota": "24/12: tapa izquierda del tanque y base del tanque de agua (al modelo le faltaban); el resto de las teselas no cambia",
+ "solo": {
+  "tren": [
+   "o0_0",
+   "o0_1",
+   "o0_2",
+   "o0_3",
+   "o0_4",
+   "o1_0",
+   "o1_1",
+   "o1_2",
+   "o2_0",
+   "o2_1",
+   "o2_2",
+   "o2_3",
+   "o3_0",
+   "o3_1",
+   "o3_2",
+   "o3_3",
+   "o4_0",
+   "o4_1",
+   "o4_2",
+   "o4_3",
+   "o4_4"
+  ]
+ }
 }
