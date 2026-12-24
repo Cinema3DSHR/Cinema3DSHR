@@ -57,6 +57,7 @@ def std_mats():
         "rubber": mat("goma", (0.015, 0.015, 0.015), metal=0.0, rough=0.92),
         "cerakote": mat("cerakote_fde", (0.3, 0.23, 0.15), metal=0.0, rough=0.62),
         "brass": mat("laton", (0.78, 0.55, 0.22), metal=1.0, rough=0.25),
+        "screw": mat("acero_tornillo", (0.09, 0.09, 0.095), metal=1.0, rough=0.35),   # cabezas de tornillo (detalles.py)
         "copper": mat("cobre", (0.75, 0.38, 0.2), metal=1.0, rough=0.25),
         "glass": mat("lente", (0.05, 0.12, 0.1), metal=0.3, rough=0.03, spec=1.0, coat=1.0),
         "accent": mat("acento_rojo", (0.55, 0.04, 0.03), metal=0.4, rough=0.4),

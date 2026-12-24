@@ -7,7 +7,7 @@ from lib import box, cyl, tube, lathe, prism
 
 ID = "cheytac_m200_intervention"
 NAME = "CheyTac M200 Intervention"
-CATEGORY = 2
+CATEGORY = 3
 P = dict(act="redondo", act_len=0.3, act_r=0.0225, port_y=0.12, port=(0.03, 0.09), rail_y0=-0.01, rail_y1=0.74, rail_z=0.044,
          ch_z=-0.07, ch_w=0.056, ch_top=0.0, fore="tubo", fore_y0=0.31, fore_y1=0.74, fore_r=0.04, fore_zc=-0.002,
          fore_slots=7, fore_segs=12, fore_rail_top=False, fore_rails_lado=True, grip="vertical", stock="tubo", st_y0=-0.04,

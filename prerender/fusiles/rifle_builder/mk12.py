@@ -6,7 +6,7 @@ import fam_ar as F
 
 ID = "mk_12_spr"
 NAME = "Mk 12 SPR"
-CATEGORY = 2
+CATEGORY = 1
 P = dict(up_len=0.18, up_w=0.032, chamber=0.13, up_top=0.02, rail_z=0.0245, fore="rieles", fore_y1=0.43, fore_r=0.024,
          stock="a2", st_y1=-0.26, mag_y=0.085, mag_len=0.06, mag_w=0.023, mag_curva=0.18)
 BARRELS = [("mk12_barrel_18_556", '18" inoxidable de match (1:7) · 5,56×45 NATO', 18.0, 0.0118, 0.0098, False, True)]

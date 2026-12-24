@@ -1,0 +1,121 @@
+name: "BLACK VEIL · fotos de estudio de los fusiles y escenas del armero"
+# pruebas/arte/fusiles/: foto de cada fusil con fondo transparente (geometría «alta» de prerender/fusiles/rifle_builder) y las escenas del
+# armero / mercado (armero.py). Se dispara al tocar pedido.json. Artefactos «fotos-fusiles» y «escenas-armero» (30 días).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/arte/fusiles/pedido.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      fusiles: ${{ steps.p.outputs.fusiles }}
+      escenas: ${{ steps.p.outputs.escenas }}
+      res: ${{ steps.p.outputs.res }}
+      muestras: ${{ steps.p.outputs.muestras }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/arte/fusiles/pedido.json"))
+          ids = list(json.load(open("pruebas/arte/fusiles/armados.json"))["fusiles"]) if p["fusiles"] == "todos" else p["fusiles"]
+          n = int(p.get("por_trabajo", 4))
+          print("fusiles=" + json.dumps([" ".join(ids[i:i + n]) for i in range(0, len(ids), n)]))
+          print("escenas=" + json.dumps([{"e": e, "k": k} for e in p.get("escenas", []) for k in range(int(p.get("franjas", 8)))]))
+          print("res=" + p["res"]); print("muestras=" + str(p["muestras"]))
+          PY
+  fusiles:
+    needs: plan
+    if: ${{ needs.plan.outputs.fusiles != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        f: ${{ fromJSON(needs.plan.outputs.fusiles) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender
+        run: bash pruebas/arte/fusiles/instalar_blender.sh
+      - name: Fotos
+        env: {RES: "${{ needs.plan.outputs.res }}", MUESTRAS: "${{ needs.plan.outputs.muestras }}"}
+        run: |
+          mkdir -p geo fotos
+          B="$HOME/blender/blender"
+          mod(){ grep -l "^ID *= *\"$1\"" prerender/fusiles/rifle_builder/*.py | head -1 | xargs -n1 basename | sed 's/\.py$//'; }
+          "$B" -b -P prerender/fusiles/rifle_builder/build.py -- comun /tmp/x geo --modo alta 2>&1 | grep -E "ALTA|Error|Traceback"
+          for f in ${{ matrix.f }}; do
+            m=$(mod $f); [ -n "$m" ] || m=rpr
+            "$B" -b -P prerender/fusiles/rifle_builder/build.py -- $m /tmp/x geo --modo alta 2>&1 | grep -E "ALTA|Error|Traceback"
+            for i in 1 2 3; do
+              "$B" -b -P pruebas/arte/fusiles/foto_estudio.py -- $f geo pruebas/arte/fusiles/armados.json fotos/$f.png 2>&1 | grep -E "MEDIDAS|AVISO|FOTO|Error|Traceback|line [0-9]" || true
+              [ -s fotos/$f.png ] && break
+            done
+            [ -s fotos/$f.png ] || exit 1
+          done
+          ls -la fotos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foto-${{ strategy.job-index }}
+          path: fotos
+          retention-days: 7
+  escenas:
+    needs: plan
+    if: ${{ needs.plan.outputs.escenas != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        t: ${{ fromJSON(needs.plan.outputs.escenas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender
+        run: bash pruebas/arte/fusiles/instalar_blender.sh
+      - name: Escena ${{ matrix.t.e }} franja ${{ matrix.t.k }}
+        run: |
+          mkdir -p geo fotos tex
+          bash pruebas/arte/fusiles/armero.sh "$HOME/blender/blender" geo tex
+          for i in 1 2 3; do
+            FRANJA=${{ matrix.t.k }} "$HOME/blender/blender" -b -P pruebas/arte/fusiles/armero.py -- ${{ matrix.t.e }} geo pruebas/arte/fusiles/armados.json tex fotos/${{ matrix.t.e }}_f${{ matrix.t.k }}.png 2>&1 | grep -E "ESCENA|AVISO|Error|Traceback|line [0-9]" || true
+            [ -s fotos/${{ matrix.t.e }}_f${{ matrix.t.k }}.png ] && break
+          done
+          [ -s fotos/${{ matrix.t.e }}_f${{ matrix.t.k }}.png ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esc-${{ matrix.t.e }}-${{ matrix.t.k }}
+          path: fotos
+          retention-days: 7
+  juntar:
+    needs: [fusiles, escenas]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "foto-*", path: fotos, merge-multiple: true}
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: {pattern: "esc-*", path: escenas, merge-multiple: true}
+        continue-on-error: true
+      - run: ls -la fotos escenas || true
+      - uses: actions/upload-artifact@v4
+        with: {name: fotos-fusiles, path: fotos, retention-days: 30, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@v4
+        with: {name: escenas-armero, path: escenas, retention-days: 30, if-no-files-found: ignore}

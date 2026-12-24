@@ -136,6 +136,7 @@ if HOR:
                               export_format="GLB", export_yup=True, export_materials="EXPORT", export_normals=True,
                               export_texcoords=(MODO == "juego"), export_tangents=False)
     print("HORNEAR", os.path.join(HOR, "%s_%s.glb" % (RID, MODO)), len(todos), "objetos")
+    json.dump({"id": RID, "empunadura": gl(GRIP)}, open(os.path.join(HOR, "%s_marco.json" % RID), "w"))   # fotos de estudio: las piezas del marco del fusil van con el origen en la empuñadura
 if MODO == "alta":
     print("ALTA ok", RID, lib.tris(todos), "triángulos")
     sys.exit(0)
