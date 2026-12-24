@@ -987,3 +987,9 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 - n=7: los seis mapas completos, 207 zonas y sin fallas. n=9 y n=10: carteles del hospital y del barco que daban contra la pared. n=12 (la 11 se canceló: usaba la marca vieja de la caché): marca de los
   contenedores de la represa y la plataforma, que quedaba tapada por las puertas abiertas (sólo esas zonas). n=13: colchones en los camarotes de la plataforma y cierre de una
   ranura sobre la sala de tableros de la represa.
+
+## 24/12/2026 — Torre modular NIGHTFALL de Extracción Vertical (`prerender/mapas/datos/nf_*.json`)
+- Pedido del dueño para el juego: un edificio modular nocturno (estacionamiento con búnker, 3 núcleos, 10 alas, azotea y helicóptero) a 50 px/m. Mismo flujo
+  `hornear_mapas.yml`. Novedades de `hornear.py`: con `"apagada": 1` cada zona se hornea también con las lámparas cortadas (`<zona>_x`, media resolución) y las
+  fotos aceptan `niebla`. `"sin_cielo": 1` evita rehacer el cielo en cada módulo. Materiales nuevos en `materiales.py`. `nf_portada` es sólo la foto de presentación.
+- n=14: fotos de control de los 17 módulos.

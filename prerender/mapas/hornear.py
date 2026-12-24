@@ -315,6 +315,10 @@ if MODO.startswith("foto"):
         x_, y_, z_ = S["llama"]; b_ = bmesh.new(); bmesh.ops.create_uvsphere(b_, u_segments=24, v_segments=16, radius=1.0)
         for v_ in b_.verts: t_ = (v_.co.z + 1) / 2; k_ = math.sin(math.pi * min(1, t_ * 1.15) ** 0.6) if t_ < 0.87 else 0.25 * (1 - t_) / 0.13; a_ = math.atan2(v_.co.y, v_.co.x); rr = 1.05 * k_ * (1 + 0.25 * math.sin(3 * a_ + 5 * t_)); v_.co = (rr * math.cos(a_) + 1.6 * t_ * t_, rr * math.sin(a_), 5.2 * t_)
         e_ = bpy.data.meshes.new("llama"); b_.to_mesh(e_); b_.free(); ml = bpy.data.materials.new("llama"); ml.use_nodes = True; bl = ml.node_tree.nodes["Principled BSDF"]; bl.inputs["Emission Color"].default_value = (1.0, 0.36, 0.06, 1); bl.inputs["Emission Strength"].default_value = 9; bl.inputs["Base Color"].default_value = (0, 0, 0, 1); e_.materials.append(ml); oe = bpy.data.objects.new("llama", e_); oe.location = gb(x_, y_, z_); sc.collection.objects.link(oe)
+    if fo.get("niebla") and not os.environ.get("BOSQUEJO"):                     # neblina de noche: hace visible el haz del reflector y separa los planos
+        b_ = bmesh.new(); bmesh.ops.create_cube(b_, size=1.0); e_ = bpy.data.meshes.new("niebla"); b_.to_mesh(e_); b_.free(); on_ = bpy.data.objects.new("niebla", e_); on_.scale = (420, 420, 190); on_.location = (0, 0, 90); sc.collection.objects.link(on_)
+        mn = bpy.data.materials.new("niebla"); mn.use_nodes = True; tn = mn.node_tree; [tn.nodes.remove(q_) for q_ in list(tn.nodes)]; o_ = tn.nodes.new("ShaderNodeOutputMaterial"); vs_ = tn.nodes.new("ShaderNodeVolumeScatter"); vs_.inputs["Density"].default_value = fo["niebla"]; vs_.inputs["Color"].default_value = (0.75, 0.82, 1.0, 1); vs_.inputs["Anisotropy"].default_value = 0.45
+        tn.links.new(vs_.outputs[0], o_.inputs["Volume"]); e_.materials.append(mn); cy.volume_bounces = 0; cy.volume_step_rate = 4; cy.volume_max_steps = 64
     if fo.get("foco"): cam.dof.use_dof = True; cam.dof.focus_distance = fo["foco"]; cam.dof.aperture_fstop = fo.get("f", 2.8)
     if os.environ.get("BOSQUEJO"):                                      # control rápido de formas en la compu (visor de Blender, sin Cycles)
         for m_ in bpy.data.materials:
@@ -386,6 +390,7 @@ if MODO == "revisar":
     print("TOTAL %d triángulos · ≈ %.0f Mpx · ≈ %.0f MB en la GPU · %.0f s" % (tt, mpx / 1e6, mpx / 1e6 * 0.667, time.time() - T0)); sys.exit(0)
 
 # ================================================================== HORNEAR UNA ZONA
+APAGA = {"panel_luz", "farol_on", "pantalla_tela", "vidrio_luz"}       # materiales que brillan sólo con la luz de la sala prendida
 def hornear(zid):
     k = next(i for i, z in enumerate(ZONAS) if z["id"] == zid); z = ZONAS[k]; idx, e, n0 = preparar(k)
     print(zid, "caras", n0, "→ a la vista", len(idx), "· %.0f s" % (time.time() - T0))
@@ -440,7 +445,26 @@ def hornear(zid):
     bk.use_pass_direct = bk.use_pass_indirect = False; bpy.ops.object.bake(type="DIFFUSE")
     for t, nd in nodos: nd.image = no
     bk.normal_space = "OBJECT"; bpy.ops.object.bake(type="NORMAL"); q = np.empty(n * n * 4, np.float32); no.pixels.foreach_get(q); q = q.reshape(-1, 4); q[:, :3] = q[:, :3] * 2 - 1; no.pixels.foreach_set(q.ravel()); cy.samples = m0
-    guardar(im, os.path.join(OUT, zid + ".png"), (al, no)); m.calc_loop_triangles(); vs, us = [], []
+    guardar(im, os.path.join(OUT, zid + ".png"), (al, no))
+    if S.get("apagada") and not z.get("esc") and not z.get("sin_apagada"):                         # la misma zona con las lámparas cortadas (quedan luna, pantallas y emergencia), a media resolución
+        w.light_settings.ao_factor = RELLENO * 0.5
+        for i, l in enumerate(S["luces"]):
+            if not l.get("sigue"):
+                for nl in ("l%d" % i, "r%d" % i):
+                    if nl in bpy.data.objects: bpy.data.objects[nl].hide_render = True
+        for m_ in bpy.data.materials:
+            if m_.name.split("#")[0] in APAGA and m_.node_tree: m_.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.03
+        k_ = max(128, n // 2); ims = []
+        for nom_, esp_ in (("ap", "Linear Rec.709"), ("ap_alb", "Linear Rec.709"), ("ap_nor", "Non-Color")): q_ = bpy.data.images.new(nom_, k_, k_, alpha=False, float_buffer=True); q_.colorspace_settings.name = esp_; ims.append(q_)
+        bk.margin = 3; bk.use_pass_direct = bk.use_pass_indirect = bk.use_pass_color = bk.use_pass_emit = True
+        for t, nd in nodos: nd.image = ims[0]
+        bpy.ops.object.bake(type="COMBINED"); cy.samples = 1; bk.use_pass_direct = bk.use_pass_indirect = False
+        for t, nd in nodos: nd.image = ims[1]
+        bpy.ops.object.bake(type="DIFFUSE")
+        for t, nd in nodos: nd.image = ims[2]
+        bpy.ops.object.bake(type="NORMAL"); q = np.empty(k_ * k_ * 4, np.float32); ims[2].pixels.foreach_get(q); q = q.reshape(-1, 4); q[:, :3] = q[:, :3] * 2 - 1; ims[2].pixels.foreach_set(q.ravel()); cy.samples = m0
+        guardar(ims[0], os.path.join(OUT, zid + "_x.png"), (ims[1], ims[2])); print("horneado apagada · %.0f s" % (time.time() - T0))
+    m.calc_loop_triangles(); vs, us = [], []
     alza = {q.index: 0.008 for q in m.polygons if m.attributes["tag"].data[q.index].value == TIDX.get("piso_pintado", -9)}          # lo pintado se separa del piso (sin parpadeo a lo lejos)
     det = {}; nmat = [s_.material.name if s_.material else "" for s_ in jo.material_slots]
     for tri in m.loop_triangles:

@@ -27,7 +27,7 @@ jobs:
           for m, l in o["trabajos"].items():
               S = json.load(open(f"prerender/mapas/datos/{m}.json"))
               for q in l:
-                  if q == "todo": T += [{"mapa": m, "modo": z["id"]} for z in S["zonas"]] + ([{"mapa": m, "modo": "cielo"}] if S.get("cielo") else [])
+                  if q == "todo": T += [{"mapa": m, "modo": z["id"]} for z in S["zonas"]] + ([{"mapa": m, "modo": "cielo"}] if S.get("cielo") and not S.get("sin_cielo") else [])
                   elif q.startswith("fotos"): T += [{"mapa": m, "modo": "foto:" + f["n"] + (":" + q.split(":")[1] if ":" in q else "")} for f in S["fotos"]]
                   else: T.append({"mapa": m, "modo": q})
           for t in T: t["id"] = t["mapa"] + "-" + t["modo"].replace(":", "_")
