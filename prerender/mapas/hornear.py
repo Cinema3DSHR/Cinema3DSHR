@@ -23,7 +23,7 @@ def gb(x, y, z): return Vector((x, -z, y))                 # Godot → Blender
 def lin(c): return tuple(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c)
 
 # ================================================================== GEOMETRÍA (listas → una malla)
-V, F, FM, FC, FS, FU, FT = [], [], [], [], [], [], []       # vértices, caras, material, casco (se corta), suave, uv por cara, tag
+V, F, FM, FC, FS, FU, FT, FE = [], [], [], [], [], [], [], []       # vértices, caras, material, casco (se corta), suave, uv por cara, tag
 MATS, MIDX, TAGS, TIDX = [], {}, [], {}
 def midx(n):
     if n not in MIDX: MIDX[n] = len(MATS); MATS.append(n)
@@ -35,7 +35,7 @@ CASCO = {"pared", "dintel", "losa", "techo_losa", "zocalo", "piso", "suelo_lejos
 def agrega(vs, fs, m, tag, suave=False, uvs=None, mirr=False):
     b = len(V); V.extend(vs); i = midx(m); t = tidx(tag); c = 1 if tag in CASCO else 0
     for k, f in enumerate(fs):
-        F.append([b + q for q in f]); FM.append(i); FC.append(c); FS.append(suave if isinstance(suave, bool) else suave[k]); FU.append(uvs[k] if uvs else None); FT.append(t)
+        F.append([b + q for q in f]); FM.append(i); FC.append(c); FS.append(suave if isinstance(suave, bool) else suave[k]); FU.append(uvs[k] if uvs else None); FT.append(t); FE.append(ESC_)
 def rot3(p):
     M = Matrix.Rotation(-math.radians(p.get("rot", 0)), 3, "Z")
     if p.get("r3"): M = M @ Matrix.Rotation(math.radians(p["r3"][0]), 3, "X") @ Matrix.Rotation(math.radians(p["r3"][1]), 3, "Y")
@@ -100,10 +100,12 @@ def pintado(p):
 def piso_debajo(x, z, y):
     b = [f for f in S["pisos"] if f["x"] <= x <= f["x"] + f["w"] and f["z"] <= z <= f["z"] + f["d"] and abs(f["y"] - y) < 0.3]
     return b[-1]["m"] if b else "asfalto"
+ZID = {z["id"]: k for k, z in enumerate(ZONAS)}; ESC_ = -1
+def zona_fija(p): e = p.get("zona_esc") or p.get("esc"); return ZID.get(e, -1) if isinstance(e, str) else -1       # piezas que van a una zona por nombre
 glbs = []
 for p in S["partes"]:
     if p.get("invis"): continue
-    s = p["s"]
+    s = p["s"]; ESC_ = zona_fija(p)
     if s == "glb": glbs.append(p)
     elif s == "box": caja(p)
     elif s == "cartel": caja(dict(p, t=[p["t"][0], p["t"][1], max(p["t"][2], 0.012)]), p["m"] + "#txt_" + clave_texto(p), True)
@@ -115,6 +117,7 @@ for p in S["partes"]:
     elif s == "prisma": prisma(p)
     elif s == "malla": malla(p)
     else: raise SystemExit("forma desconocida " + s)
+ESC_ = -1
 for f in S["pisos"]:
     if f.get("invis"): continue
     e = 0.012; caja({"c": [f["x"] + f["w"] / 2, f["z"] + f["d"] / 2], "y0": f["y"] - e, "t": [f["w"], e, f["d"]], "m": f["m"], "tag": "piso"})
@@ -176,7 +179,9 @@ def mat(name):
         bs.inputs["Base Color"].default_value = (*lin(S.get("agua_color", [0.05, 0.16, 0.19])), 1); bs.inputs["Roughness"].default_value = 0.12; nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.9; bu = nt.nodes.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = 0.35
         tc = nt.nodes.new("ShaderNodeTexCoord"); nt.links.new(tc.outputs["Object"], nz.inputs["Vector"]); nt.links.new(nz.outputs["Fac"], bu.inputs["Height"]); nt.links.new(bu.outputs["Normal"], bs.inputs["Normal"]); return m
     if base in VIDRIOS:
-        bs.inputs["Base Color"].default_value = (0.85, 0.95, 1.0, 1); bs.inputs["Roughness"].default_value = 0.05; bs.inputs["Transmission Weight"].default_value = 1.0; bs.inputs["IOR"].default_value = 1.05; return m
+        bs.inputs["Base Color"].default_value = (0.85, 0.95, 1.0, 1); bs.inputs["Roughness"].default_value = 0.05; bs.inputs["Transmission Weight"].default_value = 1.0; bs.inputs["IOR"].default_value = 1.05
+        lp = nt.nodes.new("ShaderNodeLightPath"); tr = nt.nodes.new("ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.86, 0.92, 0.94, 1); mx = nt.nodes.new("ShaderNodeMixShader"); su = nt.nodes.new("ShaderNodeMath"); su.operation = "MAXIMUM"      # el sol y los rebotes atraviesan el vidrio
+        nt.links.new(lp.outputs["Is Shadow Ray"], su.inputs[0]); nt.links.new(lp.outputs["Is Diffuse Ray"], su.inputs[1]); nt.links.new(su.outputs[0], mx.inputs[0]); nt.links.new(bs.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs["Surface"]); return m
     if base in EMI:
         c, f = EMI[base]; bs.inputs["Base Color"].default_value = (*lin(c), 1); bs.inputs["Emission Color"].default_value = (*lin(c), 1); bs.inputs["Emission Strength"].default_value = f; return m
     uvn = None
@@ -207,7 +212,7 @@ for f, u in zip(F, FU):
     if u: uv[k:k + len(f)] = u
     k += len(f)
 uvl.data.foreach_set("uv", uv.ravel())
-for nombre, datos in (("casco", FC), ("tag", FT)): a = me.attributes.new(nombre, "INT", "FACE"); a.data.foreach_set("value", datos)
+for nombre, datos in (("casco", FC), ("tag", FT), ("zfija", FE)): a = me.attributes.new(nombre, "INT", "FACE"); a.data.foreach_set("value", datos)
 tidx("modelo"); OB = bpy.data.objects.new("mapa", me); sc.collection.objects.link(OB)
 
 # cortar el casco en los límites de las zonas (y en cuadros de 6 m lo muy grande: así lo lejano y lo tapado se descarta por partes)
@@ -234,13 +239,14 @@ if glbs:
     with bpy.data.libraries.load(f) as (de, a): a.meshes = [n for n in de.meshes if n.startswith("M_") and n[2:] in {p["modelo"] for p in glbs}]
     MM = {q.name[2:]: q for q in a.meshes}; obs = []; ti = TIDX["modelo"]
     for q in MM.values():
-        at = q.attributes.new("tag", "INT", "FACE"); at.data.foreach_set("value", [ti] * len(q.polygons))
+        at = q.attributes.new("tag", "INT", "FACE"); at.data.foreach_set("value", [ti] * len(q.polygons)); at = q.attributes.new("zfija", "INT", "FACE"); at.data.foreach_set("value", [-1] * len(q.polygons))
         for mt in q.materials:
             if mt and mt.use_nodes:
                 mt.use_backface_culling = False; b = next((n for n in mt.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
                 if b and b.inputs["Metallic"].is_linked is False: b.inputs["Metallic"].default_value = min(b.inputs["Metallic"].default_value, 0.6)
     for p in glbs:
         o = bpy.data.objects.new("g", MM[p["modelo"]].copy()); e = p.get("esc", 1.0); R = rot3(p).to_4x4(); o.matrix_world = Matrix.Translation(gb(p["c"][0], p["y0"], p["c"][1])) @ R @ Matrix.Scale(e if isinstance(e, (int, float)) else 1.0, 4); sc.collection.objects.link(o); obs.append(o)
+        if zona_fija(p) >= 0: o.data.attributes["zfija"].data.foreach_set("value", [zona_fija(p)] * len(o.data.polygons))
     bpy.context.view_layer.update(); bpy.ops.object.select_all(action="DESELECT")
     for o in obs: o.select_set(True)
     OB.select_set(True); bpy.context.view_layer.objects.active = OB; bpy.ops.object.join()
@@ -288,6 +294,23 @@ if MODO == "cielo":
 if MODO.startswith("foto"):
     q = MODO.split(":"); fo = next(f for f in S["fotos"] if f["n"] == q[1]); an = int(q[2]) if len(q) > 2 else 960
     cam = bpy.data.cameras.new("cam"); co = bpy.data.objects.new("cam", cam); sc.collection.objects.link(co); sc.camera = co; co.location = gb(*fo["cam"]); co.rotation_euler = (gb(*fo["mira"]) - co.location).to_track_quat("-Z", "Y").to_euler(); cam.lens = fo.get("lente", 20); cam.clip_end = 1000
+    # lo que en el juego dibuja un shader liviano, en la foto va en malla: cascadas y llama
+    def mat_foto(n, col, em, esc_, umbral):
+        m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; b = t.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*col, 1); b.inputs["Roughness"].default_value = 0.35; b.inputs["Emission Color"].default_value = (*col, 1); b.inputs["Emission Strength"].default_value = em
+        uv = t.nodes.new("ShaderNodeUVMap"); mp = t.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = esc_; no = t.nodes.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 4; no.inputs["Detail"].default_value = 6; cr = t.nodes.new("ShaderNodeMapRange"); cr.inputs[1].default_value, cr.inputs[2].default_value = umbral
+        t.links.new(uv.outputs[0], mp.inputs[0]); t.links.new(mp.outputs[0], no.inputs["Vector"]); t.links.new(no.outputs["Fac"], cr.inputs[0]); t.links.new(cr.outputs[0], b.inputs["Alpha"]); return m
+    for n_, c in enumerate(S.get("caidas_agua", [])):
+        me_ = bpy.data.meshes.new("caida%d" % n_); N_ = 24; vs = []; H_c = c["y"] - c["abajo"]
+        for i in range(N_ + 1): t_ = i / N_; yy = c["y"] - H_c * t_; zz = c["z"] + 0.15 + c["sale"] * math.sqrt(t_); e_ = 0.25 * t_; vs += [gb(c["x0"] - e_, yy, zz), gb(c["x1"] + e_, yy, zz)]
+        me_.from_pydata(vs, [], [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(N_)]); ul = me_.uv_layers.new(name="UVMap"); 
+        for pl in me_.polygons:
+            for li in pl.loop_indices: vi = me_.loops[li].vertex_index; ul.data[li].uv = ((vi % 2) * (c["x1"] - c["x0"]) / 3.0, (vi // 2) / N_)
+        me_.materials.append(mat_foto("caida", (0.86, 0.94, 0.97), 0.05, (3.0, 0.45, 1), (0.30, 0.62))); sc.collection.objects.link(bpy.data.objects.new("caida", me_))
+        for k_ in range(26): e_ = bpy.data.meshes.new("esp"); b_ = bmesh.new(); bmesh.ops.create_icosphere(b_, subdivisions=2, radius=0.16 + 0.22 * ((k_ * 37) % 10) / 10); b_.to_mesh(e_); b_.free(); e_.materials.append(mat_foto("espuma", (0.95, 0.98, 1.0), 0.0, (2, 2, 2), (0.2, 0.9)) if k_ == 0 else bpy.data.materials["espuma"]); oe = bpy.data.objects.new("esp", e_); oe.location = gb(c["x0"] + (c["x1"] - c["x0"]) * ((k_ * 61) % 26) / 25, c["abajo"] + 0.02, c["z"] + c["sale"] + 0.1 + 0.9 * ((k_ * 17) % 11) / 11 - 0.4); oe.scale = (1, 1, 0.35); sc.collection.objects.link(oe)
+    if S.get("llama"):
+        x_, y_, z_ = S["llama"]; b_ = bmesh.new(); bmesh.ops.create_uvsphere(b_, u_segments=24, v_segments=16, radius=1.0)
+        for v_ in b_.verts: t_ = (v_.co.z + 1) / 2; k_ = math.sin(math.pi * min(1, t_ * 1.15) ** 0.6) if t_ < 0.87 else 0.25 * (1 - t_) / 0.13; a_ = math.atan2(v_.co.y, v_.co.x); rr = 1.05 * k_ * (1 + 0.25 * math.sin(3 * a_ + 5 * t_)); v_.co = (rr * math.cos(a_) + 1.6 * t_ * t_, rr * math.sin(a_), 5.2 * t_)
+        e_ = bpy.data.meshes.new("llama"); b_.to_mesh(e_); b_.free(); ml = bpy.data.materials.new("llama"); ml.use_nodes = True; bl = ml.node_tree.nodes["Principled BSDF"]; bl.inputs["Emission Color"].default_value = (1.0, 0.36, 0.06, 1); bl.inputs["Emission Strength"].default_value = 9; bl.inputs["Base Color"].default_value = (0, 0, 0, 1); e_.materials.append(ml); oe = bpy.data.objects.new("llama", e_); oe.location = gb(x_, y_, z_); sc.collection.objects.link(oe)
     if fo.get("foco"): cam.dof.use_dof = True; cam.dof.focus_distance = fo["foco"]; cam.dof.aperture_fstop = fo.get("f", 2.8)
     sc.render.resolution_x = an; sc.render.resolution_y = int(an * fo.get("prop", 9 / 16)); cy.use_denoising = True; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.03; sc.render.filepath = os.path.join(OUT, "foto_%s_%s.png" % (S["id"], fo["n"])); bpy.ops.render.render(write_still=True); print("LISTO foto", fo["n"]); sys.exit(0)
 
@@ -296,11 +319,12 @@ NAV = json.load(open(ENTRADA.replace(".json", "_nav.json"))); P = np.array(NAV["
 OJOS = np.concatenate([P + [0, h, 0] for h in (0.9, 1.75, 2.7)] + ([np.array(S["ojos_extra"], np.float32)] if S.get("ojos_extra") else [])); OJOS = np.stack([OJOS[:, 0], -OJOS[:, 2], OJOS[:, 1]], 1)
 NP = len(me.polygons); cen = np.empty(NP * 3, np.float32); nor = np.empty(NP * 3, np.float32); me.polygons.foreach_get("center", cen); me.polygons.foreach_get("normal", nor); cen, nor = cen.reshape(-1, 3), nor.reshape(-1, 3); mi = np.empty(NP, np.int32); me.polygons.foreach_get("material_index", mi)
 vid = {i for i, n in enumerate(NM) if n in VIDRIOS}; dibuja = ~np.isin(mi, list(vid)); tg = np.empty(NP, np.int32); me.attributes["tag"].data.foreach_get("value", tg)
-q = cen + nor * 0.05; gx, gy, gz = q[:, 0], q[:, 2], -q[:, 1]; zona = np.full(NP, -1, np.int32); ESCI = next((k for k, z in enumerate(ZONAS) if z["id"] == "esc"), -1)
+q = cen + nor * 0.05; gx, gy, gz = q[:, 0], q[:, 2], -q[:, 1]; zona = np.empty(NP, np.int32); me.attributes["zfija"].data.foreach_get("value", zona); ESCI = next((k for k, z in enumerate(ZONAS) if z["id"] == "esc"), -1)
 for k, z in sorted(enumerate(ZONAS), key=lambda kz: 0 if kz[1].get("esc") else 1):           # primero las especiales, después los ambientes; lo que sobra va a «esc»
-    if z["id"] == "esc": continue
+    if z["id"] == "esc" or z.get("movil"): continue
     x0, z0, x1, z1 = z["rect"]; m = (zona < 0) & (gx >= x0) & (gx < x1) & (gz >= z0) & (gz < z1) & (gy >= z["y0"]) & (gy < z["y1"]); zona[m] = k
-if ESCI >= 0: zona[zona < 0] = ESCI
+if S.get("solo_zonas"): pass                                                                  # lo que sobra no se hornea (vagones repetidos)
+elif ESCI >= 0: zona[zona < 0] = ESCI
 else:                                                                                     # sin zona de escenografía: a la zona más cercana
     for f in np.nonzero(zona < 0)[0]:
         d = [max(z["rect"][0] - gx[f], 0, gx[f] - z["rect"][2]) + max(z["rect"][1] - gz[f], 0, gz[f] - z["rect"][3]) + 2 * max(z["y0"] - gy[f], 0, gy[f] - z["y1"]) for z in ZONAS]; zona[f] = int(np.argmin(d))
@@ -330,8 +354,21 @@ def densidad(d, tag, m):
     for k, v in FINO.items():
         if k in TIDX: e = np.where(tag == TIDX[k], e * v, e)
     txt = np.isin(m, [i for i, n in enumerate(NM) if "#txt" in n]); return np.where(txt, np.minimum(e * 2.2, 2.2), e)
+def vistas_movil(idx):
+    """Paisaje que pasa: se ve desde cualquier x; manda la distancia al costado del tren. Se descarta sólo lo que mira para otro lado."""
+    c, n = cen[idx], nor[idx]; oz = np.unique(np.round(OJOS[:, 1:], 1), axis=0); d = np.full(len(idx), np.inf, np.float32)
+    for (y, z) in oz:
+        for dx in (-30, -8, 0, 8, 30): v = np.stack([np.full(len(idx), dx, np.float32), y - c[:, 1], z - c[:, 2]], 1); L = np.hypot(v[:, 1], v[:, 2]); ok = (v * n).sum(1) > 0; d = np.where(ok, np.minimum(d, L), d)
+    return d
+# montañas, nieve y arena (no se pisan): se hornea en BAJA la luz y el color; la nitidez la pone en el juego una textura chica que se repite (campo «det» de la zona)
+DETALLE = {"roca", "roca_roja", "nieve", "arena"}; PPM_DET = 5.0; DET = np.isin(mi, [i for i, n in enumerate(NM) if n in DETALLE])
 def preparar(k):
-    idx = np.nonzero((zona == k) & dibuja)[0]; d = vistas(idx); ve = np.isfinite(d); return idx[ve], densidad(d[ve], tg[idx[ve]], mi[idx[ve]]), len(idx)
+    idx = np.nonzero((zona == k) & dibuja)[0]; d = vistas_movil(idx) if ZONAS[k].get("movil") else vistas(idx); ve = np.isfinite(d); ii = idx[ve]; e = densidad(d[ve], tg[ii], mi[ii])
+    if ZONAS[k].get("esc"): e = np.where(DET[ii], np.clip(PPM_DET * 12.0 / np.maximum(d[ve], 12.0), 1.0, PPM_DET) / ZONAS[k]["ppm"], e)      # 5 px/m a 12 m → 1 px/m de 60 m en adelante
+    if ZONAS[k].get("esc") and len(ii):                                    # el exterior tiene TOPE de tamaño (pedido del dueño): si se pasa, baja parejo
+        ar_ = np.empty(NP, np.float32); me.polygons.foreach_get("area", ar_); px = float((ar_[ii] * e ** 2).sum()) * ZONAS[k]["ppm"] ** 2 / 0.6; tope = S.get("ext_max", 2048) ** 2
+        if px > tope: print("exterior", ZONAS[k]["id"], "recortado de %.1f a %.1f Mpx" % (px / 1e6, tope / 1e6)); e = e * math.sqrt(tope / px)
+    return ii, e, len(idx)
 if MODO == "revisar":
     ar = np.empty(NP, np.float32); me.polygons.foreach_get("area", ar); tot = 0.0; tt = 0; nl = np.empty(NP, np.int32); me.polygons.foreach_get("loop_total", nl); sel = os.environ.get("ZONAS_REV", ""); mpx = 0
     for k, z in enumerate(ZONAS):
@@ -348,6 +385,11 @@ def hornear(zid):
     jo = OB.copy(); jo.data = OB.data.copy(); sc.collection.objects.link(jo)
     for ob, mio in ((jo, True), (OB, False)):
         b = bmesh.new(); b.from_mesh(ob.data); l = b.faces.layers.float["dens"]; bmesh.ops.delete(b, geom=[f for f in b.faces if (f[l] > 0) != mio], context="FACES"); b.to_mesh(ob.data); b.free()
+    if z.get("movil"):                                                                             # el paisaje que pasa: sin el tren encima y con sus vecinos a los costados
+        for q_ in (-1, 1): v_ = bpy.data.objects.new("vecino", jo.data.copy()); v_.location.x = q_ * 120.0; sc.collection.objects.link(v_)
+        OB.hide_render = True
+        for o_ in sc.objects:
+            if o_.type == "LIGHT" and o_.data.type != "SUN": o_.hide_render = True
     m = jo.data; uv = m.uv_layers.new(name="atlas"); m.uv_layers.active = uv
     if "UVMap" in m.uv_layers: m.uv_layers["UVMap"].active_render = True
     ppm = z["ppm"] * float(os.environ.get("PPM_K", "1")); area = sum(p.area * m.attributes["dens"].data[p.index].value ** 2 for p in m.polygons); est = min(MAXN, max(256, math.sqrt(area / 0.6) * ppm)); marg = 1.6 / est
@@ -391,10 +433,16 @@ def hornear(zid):
     bk.normal_space = "OBJECT"; bpy.ops.object.bake(type="NORMAL"); q = np.empty(n * n * 4, np.float32); no.pixels.foreach_get(q); q = q.reshape(-1, 4); q[:, :3] = q[:, :3] * 2 - 1; no.pixels.foreach_set(q.ravel()); cy.samples = m0
     guardar(im, os.path.join(OUT, zid + ".png"), (al, no)); m.calc_loop_triangles(); vs, us = [], []
     alza = {q.index: 0.008 for q in m.polygons if m.attributes["tag"].data[q.index].value == TIDX.get("piso_pintado", -9)}          # lo pintado se separa del piso (sin parpadeo a lo lejos)
+    det = {}; nmat = [s_.material.name if s_.material else "" for s_ in jo.material_slots]
     for tri in m.loop_triangles:
-        for li in tri.loops: c = jo.matrix_world @ m.vertices[m.loops[li].vertex_index].co; vs += [round(c.x, 4), round(c.z + alza.get(tri.polygon_index, 0.0), 4), round(-c.y, 4)]; u = ua[li].uv; us += [round(u.x, 5), round(1 - u.y, 5)]
-    json.dump({"zona": zid, "ambiente": z["n"], "rect": z["rect"], "y0": z["y0"], "y1": z["y1"], "y": z.get("y", z["y0"]), "esc": bool(z.get("esc")), "atlas": n, "px_m": round(n * dens, 1), "muestras": MUESTRAS, "malla": {"v": vs, "uv": us, "n": len(us) // 6}}, open(os.path.join(OUT, zid + ".json"), "w"), separators=(",", ":"))
-    print("LISTO", zid, n, "px", len(us) // 6, "triángulos · %.0f s" % (time.time() - T0))
+        q = m.polygons[tri.polygon_index]; nm_ = nmat[q.material_index]; D = None
+        if z.get("esc") and nm_ in DETALLE: tx_, _, esc_t = T[nm_][:3]; D = det.setdefault(tx_, {"tex": tx_, "v": [], "uv": [], "uv2": []}); no_ = q.normal; ax = max(range(3), key=lambda t: abs(no_[t]))
+        for li in tri.loops:
+            c = jo.matrix_world @ m.vertices[m.loops[li].vertex_index].co; p3 = [round(c.x, 4), round(c.z + alza.get(tri.polygon_index, 0.0), 4), round(-c.y, 4)]; u = ua[li].uv; p2 = [round(u.x, 5), round(1 - u.y, 5)]
+            if D is None: vs += p3; us += p2
+            else: D["v"] += p3; D["uv"] += p2; a_, b_ = [(c.y, c.z), (c.x, c.z), (c.x, c.y)][ax]; D["uv2"] += [round(a_ / esc_t, 4), round(-b_ / esc_t, 4)]
+    json.dump({"zona": zid, "ambiente": z["n"], "rect": z["rect"], "y0": z["y0"], "y1": z["y1"], "y": z.get("y", z["y0"]), "esc": bool(z.get("esc")), "movil": bool(z.get("movil")), "atlas": n, "px_m": round(n * dens, 1), "muestras": MUESTRAS, "malla": {"v": vs, "uv": us, "n": len(us) // 6}, "det": list(det.values())}, open(os.path.join(OUT, zid + ".json"), "w"), separators=(",", ":"))
+    print("LISTO", zid, n, "px", len(us) // 6 + sum(len(q["uv"]) // 6 for q in det.values()), "triángulos · %.0f s" % (time.time() - T0))
 def guardar(im, ruta, g):
     n = im.size[0]; ds = bpy.data.scenes.new("den"); ds.render.engine = "CYCLES"; ds.render.resolution_x = ds.render.resolution_y = n; ds.render.resolution_percentage = 100; cam = bpy.data.objects.new("dcam", bpy.data.cameras.new("dcam")); ds.collection.objects.link(cam); ds.camera = cam
     ds.view_settings.view_transform = sc.view_settings.view_transform; ds.view_settings.look = sc.view_settings.look; ds.view_settings.exposure = sc.view_settings.exposure; ds.render.image_settings.file_format = "PNG"; ds.render.image_settings.color_depth = "8"; ds.render.filepath = ruta
