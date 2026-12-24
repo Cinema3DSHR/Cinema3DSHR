@@ -12,6 +12,9 @@ A = sys.argv[sys.argv.index("--") + 1:]
 D = json.load(open(A[0] + ".json")); B = open(A[0] + ".bin", "rb").read(); PPM = float(A[2]) if len(A) > 2 else 56.0
 FINA = 0.13; PAD = 2; CORTE = 6.0; TOPE = 420000          # tope de píxeles por tesela
 ZONAS = D.get("zonas")                                    # la nave de la Copa: se hornea por zonas (z desde, z hasta) que el juego repite; sin esto, celdas de 9 m a lo largo de x
+# piezas «x_»: en la represa son la cara del dique, de fondo (sólo se ven de frente y de lejos). En el tren son el tanque y la vía, y el jugador se para pegado
+# a su ESPALDA: ahí van como cualquier otra pieza (sin esto, el tanque quedaba hueco visto desde el andén).
+FONDO = D.get("mapa") == "represa"
 def celda(x, z=0.0):
     if ZONAS: return next(i for i, (a, b) in enumerate(ZONAS) if a <= z <= b)
     return min(5, max(0, int((x + 27.0) / 9.0)))
@@ -123,9 +126,9 @@ def tapada(c, n):                                          # la base que queda p
     return False
 for f in bm.faces:
     n = f.normal; c = f.calc_center_median(); k = nombres[f[lm]]; gy, gz = c.z, -c.y; nz = -n.y; fuera = tapada(c, n)
-    if n.z < -0.5 and gy < ymin + 0.02 and not k.startswith("x_"): fuera = True
+    if n.z < -0.5 and gy < ymin + 0.02 and not (FONDO and k.startswith("x_")): fuera = True
     elif not ZONAS and gz < -9.9 and nz < -0.3: fuera = True                                   # espalda del mapa
-    elif k.startswith("x_") and (nz < -0.3 or gz < -2.8): fuera = True
+    elif FONDO and k.startswith("x_") and (nz < -0.3 or gz < -2.8): fuera = True
     if not fuera:
         up = Vector((0, 0, 1)) if abs(n.z) < 0.9 else Vector((1, 0, 0)); tx = n.cross(up).normalized(); ty = n.cross(tx); ve = False
         for p in [c] + [c.lerp(v.co, 0.9) for v in f.verts] + [((v.co + c) * 0.5) for v in f.verts]:
@@ -147,7 +150,7 @@ print("piecitas pintadas", SAC[0], "triángulos"); print("caras", len(bm.faces),
 
 def dens(k, n, c):
     gy, gz = c.z, -c.y
-    if k.startswith("x_"): return 16.0
+    if FONDO and k.startswith("x_"): return 16.0
     if ZONAS:                                                                    # todo se mira desde +z y desde abajo; de atrás, sólo en la cámara de muerte
         z = celda(0, gz); return (26.0 if n.z > 0.5 else 34.0 if gy > 9.0 or n.y > 0.5 else 48.0) if z in (1, 3) or gy > 6.0 else PPM * (0.45 if n.y > 0.5 or n.z < -0.5 else 1.0)
     if n.z < -0.5: return PPM * 0.4

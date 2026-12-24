@@ -1,25 +1,8 @@
 {
- "version": 2,
+ "version": 3,
  "muestras": 320,
  "mapas": [
-  "copa",
   "tren"
  ],
- "solo": {
-  "tren": [
-   "o4_0",
-   "o4_1",
-   "o4_2",
-   "o4_3",
-   "o4_4",
-   "o4_5",
-   "o5_0",
-   "o5_1",
-   "o5_2",
-   "o5_3",
-   "o5_4",
-   "o5_5"
-  ]
- },
- "nota": "24/12: la nave de la Copa (por zonas) y, del tren, sólo las teselas con lingotes (el oro parecía madera)"
+ "nota": "24/12: el tanque del tren visto desde el andén (antes se le sacaba la espalda)"
 }
