@@ -42,6 +42,14 @@ T = {
     "bolsa_cemento": ("rough_linen", (0.62, 0.58, 0.50), 0.5, 1.0, 0, 0.6), "verde_militar": ("rusty_painted_metal", (0.24, 0.28, 0.17), 1.5, 0.6, 0.1, 0.6), "maceta_gris": ("concrete_wall_008", (0.40, 0.40, 0.41), 0.8, 0.8, 0, 0.8), "asfalto_mojado": ("asphalt_02", (0.055, 0.06, 0.07), 3.0, 0.10, 0, 0.8), "fachada_torre": ("concrete_wall_008", (0.20, 0.21, 0.24), 3.0, 0.7, 0, 0.8), "heli_chapa": ("rusty_painted_metal", (0.085, 0.10, 0.095), 2.5, 0.45, 0.2, 0.35), "heli_claro": ("rusty_painted_metal", (0.20, 0.21, 0.19), 2.5, 0.5, 0.2, 0.35),
     "membrana": ("asphalt_02", (0.24, 0.25, 0.27), 2.6, 0.9, 0, 0.9),
 }
+# placas dibujadas en el color (sin geometría): lado m, junta m, cuánto oscurece la junta, tono de las placas alternadas
+GRILLA = {"cielorraso_placas": (0.6, 0.028, 0.50, 0.95), "alfombra_placas": (0.5, 0.010, 0.80, 0.84), "alfombra_placas_azul": (0.5, 0.010, 0.80, 0.84), "piso_tecnico": (0.6, 0.014, 0.55, 0.93)}
+T.update({
+    "cielorraso_placas": ("white_stucco", (0.60, 0.61, 0.61), 1.2, 0.9, 0, 0.8), "alfombra_placas": ("wool_boucle", (0.27, 0.29, 0.33), 0.8, 1.0, 0, 0.8), "alfombra_placas_azul": ("wool_boucle", (0.16, 0.22, 0.33), 0.8, 1.0, 0, 0.8),
+    "cortina_crema": ("rough_linen", (0.66, 0.60, 0.50), 0.5, 0.95, 0, 0.7), "cortina_bordo": ("rough_linen", (0.36, 0.08, 0.10), 0.5, 0.95, 0, 0.7), "cortina_gris": ("rough_linen", (0.36, 0.38, 0.42), 0.5, 0.95, 0, 0.7), "cortina_azul": ("rough_linen", (0.13, 0.20, 0.34), 0.5, 0.95, 0, 0.7),
+    "mimbre": ("rough_linen", (0.55, 0.40, 0.24), 0.2, 0.95, 0, 1.2), "tela_mostaza": ("rough_linen", (0.62, 0.42, 0.13), 0.5, 0.95, 0, 0.8), "tela_crema": ("rough_linen", (0.68, 0.62, 0.52), 0.5, 0.95, 0, 0.8), "tela_oliva": ("rough_linen", (0.30, 0.33, 0.20), 0.5, 0.95, 0, 0.8), "tela_terracota": ("rough_linen", (0.55, 0.26, 0.16), 0.5, 0.95, 0, 0.8),
+    "pared_acento_azul": ("plastered_wall_02", (0.14, 0.24, 0.38), 2.0, 0.75, 0, 0.8), "pared_acento_verde": ("plastered_wall_02", (0.16, 0.28, 0.23), 2.0, 0.75, 0, 0.8), "pared_acento_ocre": ("plastered_wall_02", (0.58, 0.38, 0.16), 2.0, 0.75, 0, 0.8), "pared_acento_terracota": ("plastered_wall_02", (0.50, 0.26, 0.18), 2.0, 0.75, 0, 0.8),
+})
 COL = {   # planos: color sRGB
     "zocalo": (0.22, 0.24, 0.26), "franja_peligro": (0.86, 0.64, 0.08), "pintura_blanca": (0.82, 0.82, 0.78), "pintura_amarilla": (0.84, 0.62, 0.10), "pintura_roja": (0.62, 0.10, 0.08), "nariz_amarilla": (0.86, 0.64, 0.08),
     "baranda": (0.82, 0.60, 0.07), "baranda_blanca": (0.80, 0.81, 0.79), "baranda_gris": (0.45, 0.48, 0.50), "amarillo_grua": (0.84, 0.55, 0.06), "acero_brillo": (0.70, 0.72, 0.74), "metal_negro": (0.09, 0.09, 0.10), "metal_pintado": (0.36, 0.41, 0.44),
@@ -53,13 +61,14 @@ COL = {   # planos: color sRGB
     "libro_a": (0.42, 0.11, 0.10), "libro_b": (0.12, 0.22, 0.34), "libro_c": (0.14, 0.27, 0.19), "libro_d": (0.55, 0.43, 0.26), "libro_e": (0.20, 0.17, 0.16), "espejo": (0.42, 0.50, 0.55), "vidrio_mate": (0.52, 0.60, 0.62), "agua_pecera": (0.10, 0.38, 0.48), "nylon": (0.60, 0.64, 0.66), "vidrio_noche": (0.03, 0.045, 0.07), "panel_solar": (0.05, 0.08, 0.17),
     "auto_gris": (0.32, 0.34, 0.37), "auto_negro": (0.06, 0.06, 0.07), "auto_blanco": (0.76, 0.77, 0.77), "auto_rojo": (0.45, 0.05, 0.05), "auto_azul": (0.07, 0.15, 0.32), "auto_verde": (0.10, 0.22, 0.17), "luz_trasera": (0.42, 0.03, 0.03), "cartel_amarillo_p": (0.86, 0.68, 0.10), "billete": (0.36, 0.47, 0.34),
     "cuadro_a": (0.14, 0.20, 0.32), "cuadro_b": (0.68, 0.64, 0.56), "cuadro_c": (0.30, 0.13, 0.11), "franja_piso": (0.80, 0.60, 0.10),
+    "naranja_cono": (0.85, 0.30, 0.06), "agua_azul": (0.36, 0.55, 0.72), "piel_pelota": (0.62, 0.32, 0.12), "ropa_a": (0.20, 0.26, 0.36), "ropa_b": (0.52, 0.20, 0.18), "ropa_c": (0.70, 0.66, 0.56), "flor_a": (0.75, 0.16, 0.20), "flor_b": (0.88, 0.70, 0.76), "flor_c": (0.90, 0.72, 0.24), "teclas": (0.86, 0.84, 0.78), "pano_verde": (0.07, 0.33, 0.20), "pano_azul": (0.08, 0.22, 0.40), "vela": (0.88, 0.82, 0.68),
 }
 EMI = {   # brillan: color sRGB, fuerza
     "panel_luz": ((0.95, 0.97, 1.0), 9.0), "farol_on": ((1.0, 0.74, 0.40), 9.0), "pantalla_on": ((0.28, 0.52, 0.80), 2.2), "pantalla_verde": ((0.20, 0.75, 0.40), 1.8), "pantalla_ambar": ((0.95, 0.60, 0.15), 1.8),
     "led_verde": ((0.2, 1.0, 0.35), 5.0), "led_rojo": ((1.0, 0.12, 0.08), 6.0), "led_azul": ((0.25, 0.5, 1.0), 5.0), "led_ambar": ((1.0, 0.6, 0.1), 5.0), "ventana_calida": ((1.0, 0.72, 0.38), 2.2), "neon_rojo": ((1.0, 0.10, 0.08), 6.0),
     "neon_azul": ((0.25, 0.65, 1.0), 5.0), "luz_emergencia": ((1.0, 0.20, 0.12), 7.0), "brasa": ((1.0, 0.35, 0.06), 10.0),
     "pantalla_tela": ((1.0, 0.80, 0.55), 1.8), "vidrio_luz": ((0.72, 0.88, 1.0), 1.1), "neon_violeta": ((0.58, 0.22, 1.0), 5.0), "neon_rosa": ((1.0, 0.18, 0.55), 5.0), "vent_calida": ((1.0, 0.72, 0.40), 2.6), "vent_calida2": ((1.0, 0.60, 0.28), 1.7), "vent_neutra": ((1.0, 0.92, 0.80), 2.8), "vent_fria": ((0.62, 0.80, 1.0), 2.2), "vent_violeta": ((0.62, 0.28, 1.0), 2.4), "vent_naranja": ((1.0, 0.50, 0.16), 3.0), "cortina": ((0.95, 0.70, 0.44), 0.55),
-    "piso_luz_a": ((0.20, 0.42, 1.0), 1.6), "piso_luz_b": ((1.0, 0.22, 0.60), 1.3),
+    "velador": ((1.0, 0.72, 0.42), 2.6), "llama": ((1.0, 0.62, 0.22), 9.0), "salida_luz": ((0.16, 1.0, 0.45), 2.0), "piso_luz_a": ((0.20, 0.42, 1.0), 1.6), "piso_luz_b": ((1.0, 0.22, 0.60), 1.3),
 }
 CARTEL = {"cartel": ((0.86, 0.86, 0.83), (0.07, 0.07, 0.09)), "cartel_amarillo": ((0.92, 0.70, 0.08), (0.05, 0.05, 0.05)), "cartel_rojo": ((0.64, 0.07, 0.06), (0.95, 0.95, 0.95)), "cartel_verde": ((0.04, 0.42, 0.22), (0.95, 1, 0.95)),
           "cartel_azul": ((0.07, 0.24, 0.50), (0.95, 0.95, 0.98)), "cartel_negro": ((0.07, 0.08, 0.09), (0.92, 0.93, 0.93)), "cartel_ambar": ((0.07, 0.07, 0.07), (1.0, 0.66, 0.12))}

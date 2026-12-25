@@ -65,11 +65,14 @@ def textos():
             if sub: pone(dr, sub, W, H, H * 0.76, H * 0.2, c(ti), 0.88)
             im.save(f); n += 1
     print("textos nuevos:", n)
+def dibujos():
+    import dibujos as D
+    D.todos(os.path.join(R, "dibujos"), sorted({p["dib"] for S in MAPAS for p in S["partes"] if p["s"] == "dib"}))
 if __name__ == "__main__":
     ms = sorted({p["modelo"] for S in MAPAS for p in S["partes"] if p["s"] == "glb"} | {m for S in MAPAS for m in S.get("modelos_extra", [])}); usa = {p.get("m") for S in MAPAS for p in S["partes"]} | {f["m"] for S in MAPAS for f in S["pisos"]}
-    falta = sorted(u for u in usa if u and u not in T and u not in COL and u not in CARTEL and u not in __import__("materiales").EMI and u not in __import__("materiales").VIDRIOS)
+    falta = sorted(u for u in usa if u and u not in T and u not in COL and u not in CARTEL and u not in __import__("materiales").EMI and u not in __import__("materiales").VIDRIOS and u != "dib")
     if falta: print("FALTAN MATERIALES:", falta); sys.exit(1)
     ts = sorted({T[u][0] for u in usa if u in T}); hs = sorted({S["cielo"]["hdri"] for S in MAPAS if S.get("cielo")})
     with ThreadPoolExecutor(8) as ex:
         for l in (ex.map(textura, ts), ex.map(modelo, ms), ex.map(hdri, hs)): list(l)
-    textos(); print(len(ts), "texturas ·", len(ms), "modelos ·", len(hs), "cielos")
+    textos(); dibujos(); print(len(ts), "texturas ·", len(ms), "modelos ·", len(hs), "cielos")

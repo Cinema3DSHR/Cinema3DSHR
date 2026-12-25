@@ -11,7 +11,8 @@ import numpy as np
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
-from materiales import T, COL, EMI, CARTEL, EMI_CARTEL, VIDRIOS
+from materiales import T, COL, EMI, CARTEL, EMI_CARTEL, VIDRIOS, GRILLA
+from dibujos import info as dib_info
 A = sys.argv[sys.argv.index("--") + 1:]
 ENTRADA, MODO = A[0], A[1]; OUT = A[2] if len(A) > 2 else "salida"; MUESTRAS = int(A[3]) if len(A) > 3 else 128
 REC = os.path.join(AQUI, "recursos"); S = json.load(open(ENTRADA)); ZONAS = S["zonas"]; MAXN = int(os.environ.get("MAX_ATLAS", "4096")); T0 = time.time()
@@ -47,6 +48,11 @@ def caja(p, m=None, tex=None):
     uv = None
     if tex: e = [(0.004, 0.004)] * 4; uv = [[(0, 0), (1, 0), (1, 1), (0, 1)], e, e, e, e, e]
     agrega(vs, CF, m or p["m"], p.get("tag", ""), False, uv)
+def dibujo(p):
+    """Una cara con un dibujo (dibujos.py). cara «f»: de frente, mira al sur · «t»: acostado, se lee parado al sur. uv = recorte [u0, v0, u1, v1] (v desde abajo)."""
+    (x, z), (w, h, d) = p["c"], p["t"]; M = rot3(p); c = gb(x, p["y0"] + h / 2, z); a, b, e, g = p.get("uv", (0, 0, 1, 1))
+    vs = [(-w / 2, -d / 2, -h / 2), (w / 2, -d / 2, -h / 2), (w / 2, -d / 2, h / 2), (-w / 2, -d / 2, h / 2)] if p.get("cara", "f") == "f" else [(-w / 2, -d / 2, h / 2), (w / 2, -d / 2, h / 2), (w / 2, d / 2, h / 2), (-w / 2, d / 2, h / 2)]
+    agrega([M @ Vector(q) + c for q in vs], [[0, 1, 2, 3]], "dib#dib_" + p["dib"], p.get("tag", ""), False, [[(a, b), (e, b), (e, g), (a, g)]])
 def aro(c, u, v, r, n, fase=0.0): return [c + u * (math.cos(fase + 2 * math.pi * k / n) * r) + v * (math.sin(fase + 2 * math.pi * k / n) * r) for k in range(n)]
 def tubo(a, b, d, m, tag, n=None, tapas=None, cuadrada=False):
     u = b - a
@@ -110,6 +116,7 @@ for p in S["partes"]:
     elif s == "box": caja(p)
     elif s == "cartel": caja(dict(p, t=[p["t"][0], p["t"][1], max(p["t"][2], 0.012)]), p["m"] + "#txt_" + clave_texto(p), True)
     elif s == "pintado": pintado(p)
+    elif s == "dib": dibujo(p)
     elif s == "cyl": cilindro(p)
     elif s == "sph": esfera(p)
     elif s == "seg": tubo(gb(*p["a"]), gb(*p["b"]), p["d"], p["m"], p.get("tag", ""), cuadrada=p.get("q", False))
@@ -201,6 +208,12 @@ def mat(name):
     if base in EMI:
         c, f = EMI[base]; bs.inputs["Base Color"].default_value = (*lin(c), 1); bs.inputs["Emission Color"].default_value = (*lin(c), 1); bs.inputs["Emission Strength"].default_value = f; return m
     uvn = None
+    if extra.startswith("dib_"):                           # dibujo pegado: la imagen manda; las pantallas además brillan (siguen prendidas con la luz cortada)
+        em = dib_info(extra[4:])[3]; im = _img(os.path.join(REC, "dibujos", extra[4:] + ".png"), True); uvm = nt.nodes.new("ShaderNodeUVMap"); uvm.uv_map = "UVMap"; tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = im; tn.extension = "EXTEND"
+        nt.links.new(uvm.outputs[0], tn.inputs["Vector"]); bs.inputs["Roughness"].default_value = 0.6
+        if em: nt.links.new(tn.outputs["Color"], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = em; bs.inputs["Base Color"].default_value = (0.02, 0.02, 0.02, 1)
+        else: nt.links.new(_mugre(nt, tn.outputs["Color"], 0.15), bs.inputs["Base Color"])
+        return m
     if extra:
         k = extra.partition("@")[0]; im = _img(os.path.join(REC, "textos", (k if k.startswith("marca") else k.split("_")[1]) + ".png"), k.startswith("txt"))
         uvm = nt.nodes.new("ShaderNodeUVMap"); uvm.uv_map = "UVMap"; uvn = nt.nodes.new("ShaderNodeTexImage"); uvn.image = im; uvn.extension = "EXTEND"; nt.links.new(uvm.outputs[0], uvn.inputs["Vector"])
@@ -209,7 +222,12 @@ def mat(name):
         if f: nt.links.new(uvn.outputs["Color"], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = f
         nt.links.new(_lineas(nt, col), bs.inputs["Base Color"]); return m
     if extra.startswith("pint"): base, pint = extra.partition("@")[2], base
-    if base in T: col = base_textura(nt, base, bs)
+    if base in T:
+        col = base_textura(nt, base, bs)
+        if base in GRILLA:                                 # placas de cielorraso, alfombra o piso: la junta y el tono de cada una van en el color, sin geometría
+            la, ju, osc_, var = GRILLA[base]; br = nt.nodes.new("ShaderNodeTexBrick"); br.offset = 0.0; br.squash = 1.0; tc = nt.nodes.new("ShaderNodeTexCoord"); nt.links.new(tc.outputs["Object"], br.inputs["Vector"])
+            for k_, v_ in (("Color1", (1, 1, 1, 1)), ("Color2", (var, var, var, 1)), ("Mortar", (osc_, osc_, osc_, 1)), ("Scale", 1.0), ("Mortar Size", ju / 2), ("Mortar Smooth", 0.0), ("Bias", 0.0), ("Brick Width", la), ("Row Height", la)): br.inputs[k_].default_value = v_
+            col = _mezcla(nt, "MULTIPLY", col, br.outputs["Color"])
     else:
         c = COL.get(base, CARTEL[base][0] if base in CARTEL else (0.5, 0.5, 0.5)); col = _mugre(nt, (*lin(c), 1.0), 0.3); met = base.startswith(("acero", "cobre", "oro")) or base == "metal_negro"
         bs.inputs["Metallic"].default_value = 0.55 if met else 0.0; bs.inputs["Roughness"].default_value = 0.35 if met else 0.5
@@ -268,6 +286,28 @@ if glbs:
     OB.select_set(True); bpy.context.view_layer.objects.active = OB; bpy.ops.object.join()
 OB = bpy.context.view_layer.objects.active or OB; me = OB.data; NM = [m.name if m else "" for m in me.materials]
 print("caras", len(me.polygons), "· materiales", len(NM), "· modelos", len(glbs), "· %.0f s" % (time.time() - T0))
+
+if MODO == "malla":                                        # para el visor de Godot (tools/mapas/visor.py del juego): la misma geometría que se hornea, por material, sin renderizar
+    me.calc_loop_triangles(); nt_ = len(me.loop_triangles); lo = np.empty(nt_ * 3, np.int32); me.loop_triangles.foreach_get("loops", lo); vi = np.empty(nt_ * 3, np.int32); me.loop_triangles.foreach_get("vertices", vi); mt_ = np.empty(nt_, np.int32); me.loop_triangles.foreach_get("material_index", mt_)
+    co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); uv_ = np.zeros(len(me.loops) * 2, np.float32); ("UVMap" in me.uv_layers) and me.uv_layers["UVMap"].data.foreach_get("uv", uv_); uv_ = uv_.reshape(-1, 2)
+    P3 = co[vi][:, [0, 2, 1]] * np.array([1, 1, -1], np.float32); U2 = uv_[lo]; U2[:, 1] = 1 - U2[:, 1]; mats = []; W_ = []
+    def color_de(i, n):
+        b_, _, x_ = n.partition("#")
+        if x_.startswith("dib_"): return [1, 1, 1], os.path.join(REC, "dibujos", x_[4:] + ".png"), dib_info(x_[4:])[3]
+        if x_.startswith("txt"): return [1, 1, 1], os.path.join(REC, "textos", x_.split("_")[1] + ".png"), EMI_CARTEL.get(b_, 0.0)
+        if x_.startswith("pint"): return list(COL["pintura_blanca"]), "", 0.0
+        if b_ in EMI: return list(EMI[b_][0]), "", 1.2
+        if b_ in T: return list(T[b_][1]), "", 0.0
+        if b_ in VIDRIOS: return [0.5, 0.6, 0.65], "", 0.0
+        if b_ in COL: return list(COL[b_]), "", 0.0
+        m_ = me.materials[i]; tx_ = next((q.image for q in m_.node_tree.nodes if q.type == "TEX_IMAGE" and q.image and q.image.colorspace_settings.name == "sRGB"), None) if m_ and m_.use_nodes else None
+        if tx_: a_ = np.empty(tx_.size[0] * tx_.size[1] * 4, np.float32); tx_.pixels.foreach_get(a_); a_ = a_.reshape(-1, 4)[::53]; return [float(v) for v in a_[a_[:, 3] > 0.5, :3].mean(0)], "", 0.0
+        return [0.5, 0.5, 0.5], "", 0.0
+    for i, n in enumerate(NM):
+        s_ = np.nonzero(mt_ == i)[0]
+        if len(s_) == 0 or n in VIDRIOS: continue
+        k_ = (s_[:, None] * 3 + np.arange(3)).ravel(); c_, t_, e_ = color_de(i, n); mats.append({"n": n, "tri": int(len(s_)), "c": c_, "tex": t_, "em": e_, "grilla": GRILLA.get(n, [0])[0]}); W_.append(np.concatenate([P3[k_], U2[k_]], 1).astype(np.float32).ravel())
+    np.concatenate(W_).tofile(os.path.join(OUT, S["id"] + ".bin")); json.dump({"mats": mats, "luces": S["luces"], "ambientes": S["ambientes"], "fotos": S["fotos"], "tri": int(nt_)}, open(os.path.join(OUT, S["id"] + ".json"), "w")); print("LISTO malla", nt_, "triángulos · %.0f s" % (time.time() - T0)); sys.exit(0)
 
 # ================================================================== LUZ
 def exposicion(): return float(os.environ.get("EXPOSICION", str(S.get("expo", 0.0))))
@@ -384,7 +424,10 @@ def densidad(d, tag, m):
     e = np.clip(9.0 / np.maximum(d, 0.1), S.get("dens_min", 0.10), 1.0)
     for k, v in FINO.items():
         if k in TIDX: e = np.where(tag == TIDX[k], e * v, e)
-    txt = np.isin(m, [i for i, n in enumerate(NM) if "#txt" in n]); return np.where(txt, np.minimum(e * 2.2, 2.2), e)
+    txt = np.isin(m, [i for i, n in enumerate(NM) if "#txt" in n]); e = np.where(txt, np.minimum(e * 2.2, 2.2), e)
+    for i, n in enumerate(NM):
+        if "#dib_" in n: k = dib_info(n.partition("#dib_")[2])[2]; e = np.where(m == i, np.clip(9.0 / np.maximum(d, 0.1), 0.2, 1.0) * k, e)
+    return e
 def vistas_movil(idx):
     """Paisaje que pasa: se ve desde cualquier x; manda la distancia al costado del tren. Se descarta sólo lo que mira para otro lado."""
     c, n = cen[idx], nor[idx]; oz = np.unique(np.round(OJOS[:, 1:], 1), axis=0); d = np.full(len(idx), np.inf, np.float32)
