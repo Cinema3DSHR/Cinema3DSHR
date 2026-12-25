@@ -71,7 +71,7 @@ def esfera(p):
     fs += [[1 + (nv - 2) * nu + k, 1 + (nv - 2) * nu + (k + 1) % nu, top] for k in range(nu)]; agrega(vs, fs, p["m"], p.get("tag", ""), True)
 def torno(p):
     c = gb(p["c"][0], p["y0"], p["c"][1]); n = p.get("lados", 20); e = p.get("eje", "y"); g = Matrix.Rotation(-math.radians(p.get("giro", 0)), 3, "Z"); cs = math.cos; sn = math.sin
-    ej = {"y": (Vector((0, 0, 1)), Vector((1, 0, 0)), Vector((0, 1, 0))), "x": (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))), "z": (Vector((0, -1, 0)), Vector((0, 0, 1)), Vector((1, 0, 0)))}[e]
+    ej = {"y": (Vector((0, 0, 1)), Vector((1, 0, 0)), Vector((0, 1, 0))), "x": (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))), "z": (Vector((0, -1, 0)), Vector((1, 0, 0)), Vector((0, 0, 1)))}[e]      # a × b = u: si no, las caras quedan hacia adentro y el descarte de lo que no se ve se lleva la pieza (ruedas de los autos, 0.99)
     if p.get("dir"): u = gb(*p["dir"]).normalized(); r_ = Vector((0, 0, 1)) if abs(u.z) < 0.9 else Vector((1, 0, 0)); a = r_.cross(u).normalized(); ej = (u, a, u.cross(a))
     u, a, b = (g @ q for q in ej); vs = []; pf = p["perfil"]
     for (r, h) in pf: vs += [c + u * h + a * (cs(2 * math.pi * k / n) * r) + b * (sn(2 * math.pi * k / n) * r) for k in range(n)]
