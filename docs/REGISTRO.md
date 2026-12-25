@@ -988,6 +988,11 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
   contenedores de la represa y la plataforma, que quedaba tapada por las puertas abiertas (sólo esas zonas). n=13: colchones en los camarotes de la plataforma y cierre de una
   ranura sobre la sala de tableros de la represa.
 
+## 25/12/2026 — NIGHTFALL: ruedas y trompa de los autos del estacionamiento (`prerender/mapas`, Releases `mapas-17` y `mapas-18`)
+- `hornear.py torno()`: con `eje` z la pieza quedaba con las caras hacia adentro y el descarte de lo que no se ve se la llevaba (autos sin ruedas). Corregido. **Afecta también** a las ambulancias del hospital y a las ruedas del tren: falta hornear esas zonas.
+- `vistas()` prueba sólo el centro y las esquinas de cada cara: una cara con esos puntos tapados por otra pieza se descarta aunque se vea por el medio (trompa del auto, detrás del paragolpes y los faros). Se resolvió en el modelo (`muebles.py auto`, parrilla y puntas propias).
+- `mapas-17` (corrida 51731391583, 33/33): ruedas. `mapas-18`: ruedas y trompa; es la que va al juego.
+
 ## 24/12/2026 — Torre modular NIGHTFALL de Extracción Vertical (`prerender/mapas/datos/nf_*.json`)
 - Pedido del dueño para el juego: un edificio modular nocturno (estacionamiento con búnker, 3 núcleos, 10 alas, azotea y helicóptero) a 50 px/m. Mismo flujo
   `hornear_mapas.yml`. Novedades de `hornear.py`: con `"apagada": 1` cada zona se hornea también con las lámparas cortadas (`<zona>_x`, media resolución) y las
