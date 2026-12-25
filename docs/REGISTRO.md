@@ -1,6 +1,7 @@
 # Registro
 
 ## NIGHTFALL LAB: horno de módulos de prueba (25/12/2026)
+- NIGHTFALL LAB, segunda pasada: sólo la oficina (se cambió un sillón que se veía roto al simplificarlo). `pedido.json` hornea los módulos que se le anoten; el pedido de los seis quedó en `pedido_completo.json`.
 Pedido del dueño para la prueba de una planta de oficinas de BLACK VEIL. Carpeta propia `pruebas/nightfall/` y flujo propio `hornear_nightfall.yml` (una máquina por pase; arranca al subir `pruebas/nightfall/pedido.json`). Sólo texturas y muebles CC0; no toca ninguna producción.
 
 ## BLACK VEIL · secuencias del tráiler (24/12/2026)

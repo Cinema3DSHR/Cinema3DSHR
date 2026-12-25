@@ -2,7 +2,7 @@
 Uso: python3 recursos.py <carpeta>"""
 import json, os, sys, time, urllib.request
 TEX = ["terrazzo_tiles", "granite_tile", "beige_wall_001", "plastered_wall_04", "concrete_wall_008", "concrete_floor_02", "oak_veneer_03", "european_walnut_veneer_04", "poly_wool_herringbone", "concrete_tile_facade"]
-MOD = ["modern_arm_chair_01", "mid_century_lounge_chair", "steel_frame_shelves_01", "drawer_cabinet", "cardboard_box_01", "modern_coffee_table_01", "modern_wooden_cabinet"]
+MOD = ["modern_arm_chair_01", "steel_frame_shelves_01", "drawer_cabinet", "cardboard_box_01", "modern_coffee_table_01", "modern_wooden_cabinet"]
 UA = {"User-Agent": "estudio-arte/1.0"}
 def abrir(u):
     for i in range(6):
