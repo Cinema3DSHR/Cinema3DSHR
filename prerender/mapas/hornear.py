@@ -400,6 +400,7 @@ else:                                                                           
     for f in np.nonzero(zona < 0)[0]:
         d = [max(z["rect"][0] - gx[f], 0, gx[f] - z["rect"][2]) + max(z["rect"][1] - gz[f], 0, gz[f] - z["rect"][3]) + 2 * max(z["y0"] - gy[f], 0, gy[f] - z["y1"]) for z in ZONAS]; zona[f] = int(np.argmin(d))
 b_ = bmesh.new(); b_.from_mesh(me); bmesh.ops.delete(b_, geom=[f for f in b_.faces if f.material_index in vid], context="FACES"); BVH = BVHTree.FromBMesh(b_); b_.free()
+GRANDES = {TIDX[k] for k in ("pared", "dintel", "losa", "techo_losa", "piso", "porton") if k in TIDX}
 def vistas(idx):
     """Distancia al punto más cercano que ve cada cara (inf = no se ve nunca)."""
     res = np.full(len(idx), np.inf, np.float32); vc = me.vertices; rnd = np.random.default_rng(3)
@@ -410,6 +411,7 @@ def vistas(idx):
         pol = me.polygons[f]; pts = [Vector(c)]
         if pol.area > 0.05: pts += [Vector(c).lerp(vc[v].co, 0.86) for v in list(pol.vertices)[:6]]
         N = Vector(n) * 0.006; pts = [p + N for p in pts]
+        if len(o) > 70 and int(tg[f]) in GRANDES and pol.area > 0.05: cand = np.concatenate([cand, np.setdiff1d(o, cand)])          # una pared, un piso o un techo que falta es un agujero: antes de darlo por invisible se prueba desde TODOS los puntos
         for k in cand:
             ojo = Vector(OJOS[k]); ok = False
             for p in pts:
