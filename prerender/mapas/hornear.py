@@ -132,6 +132,19 @@ def _tex(t, k, color):
     for b in (os.path.join(REC, "tex"), os.path.join(AQUI, "..", "hacienda", "tex")):
         im = _img(os.path.join(b, t, k + ".jpg"), color)
         if im: return im
+FILTRA = float(S.get("filtrar", 0)) if MODO not in ("cielo", "revisar") and not MODO.startswith("foto") else 0.0      # px por metro del horneado: Cycles lee la textura en un punto por píxel, así que lo más fino que un píxel (juntas de azulejo) sale en rayas
+def _fina(im, esc, color):
+    """La textura promediada (en luz lineal) a la resolución a la que se va a hornear."""
+    n = 2 ** int(round(math.log2(max(16.0, esc * FILTRA * 1.5)))); a0 = im.size[0]
+    if a0 != im.size[1] or a0 % n or n >= a0: return im
+    k = im.name + "|%d" % n
+    if k not in _imgs:
+        a = np.empty(a0 * a0 * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(a0, a0, 4)
+        if color: a = np.where(a > 0.04045, ((a + 0.055) / 1.055) ** 2.4, a / 12.92)
+        f = a0 // n; a = a.reshape(n, f, n, f, 4).mean((1, 3))
+        if color: a = np.where(a > 0.0031308, 1.055 * np.maximum(a, 1e-9) ** (1 / 2.4) - 0.055, a * 12.92)
+        a[..., 3] = 1.0; q = bpy.data.images.new(k, n, n, alpha=False); q.colorspace_settings.name = "sRGB" if color else "Non-Color"; q.pixels.foreach_set(a.astype(np.float32).ravel()); q.update(); q.pack(); _imgs[k] = q
+    return _imgs[k]
 def promedio(im):
     if im.name not in _prom:
         a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(-1, 4)[::37, :3]
@@ -158,10 +171,13 @@ def _mugre(nt, col, k=0.35):
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"]); cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].position = 0.42; cr.color_ramp.elements[1].position = 0.72; cr.color_ramp.elements[1].color = (0.42, 0.37, 0.32, 1)
     nt.links.new(nz.outputs["Fac"], cr.inputs["Fac"]); return _mezcla(nt, "MULTIPLY", col, cr.outputs["Color"], float(k))
 def base_textura(nt, name, bs):
-    tex, tint, esc, rough, metal, con = T[name]; tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); mp.inputs["Scale"].default_value = (1 / esc,) * 3
+    tex, tint, esc, rough, metal, con = T[name]
+    if FILTRA and tex == "long_white_tiles": esc *= 2.0
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); mp.inputs["Scale"].default_value = (1 / esc,) * 3
     def tx(k, color):
         im = _tex(tex, k, color)
         if im is None: return None
+        if FILTRA: im = _fina(im, esc, color)
         n = nt.nodes.new("ShaderNodeTexImage"); n.image = im; n.projection = "BOX"; n.projection_blend = 0.25; nt.links.new(mp.outputs[0], n.inputs["Vector"]); return n
     td, ta, tn = tx("diff", True), tx("arm", False), tx("nor", False); t = lin(tint); col = (*t, 1.0)
     if td:
@@ -465,7 +481,7 @@ def hornear(zid):
         bpy.ops.object.bake(type="DIFFUSE")
         for t, nd in nodos: nd.image = ims[2]
         bpy.ops.object.bake(type="NORMAL"); q = np.empty(k_ * k_ * 4, np.float32); ims[2].pixels.foreach_get(q); q = q.reshape(-1, 4); q[:, :3] = q[:, :3] * 2 - 1; ims[2].pixels.foreach_set(q.ravel()); cy.samples = m0
-        guardar(ims[0], os.path.join(OUT, zid + "_x.png"), (ims[1], ims[2])); print("horneado apagada · %.0f s" % (time.time() - T0))
+        guardar(ims[0], os.path.join(OUT, zid + "_x.png"), (ims[1], ims[2]), float(S.get("expo_apagada", 0.0))); print("horneado apagada · %.0f s" % (time.time() - T0))
     m.calc_loop_triangles(); vs, us = [], []
     alza = {q.index: 0.008 for q in m.polygons if m.attributes["tag"].data[q.index].value == TIDX.get("piso_pintado", -9)}          # lo pintado se separa del piso (sin parpadeo a lo lejos)
     det = {}; nmat = [s_.material.name if s_.material else "" for s_ in jo.material_slots]
@@ -478,9 +494,9 @@ def hornear(zid):
             else: D["v"] += p3; D["uv"] += p2; a_, b_ = [(c.y, c.z), (c.x, c.z), (c.x, c.y)][ax]; D["uv2"] += [round(a_ / esc_t, 4), round(-b_ / esc_t, 4)]
     json.dump({"zona": zid, "ambiente": z["n"], "rect": z["rect"], "y0": z["y0"], "y1": z["y1"], "y": z.get("y", z["y0"]), "esc": bool(z.get("esc")), "movil": bool(z.get("movil")), "atlas": n, "px_m": round(n * dens, 1), "muestras": MUESTRAS, "malla": {"v": vs, "uv": us, "n": len(us) // 6}, "det": list(det.values())}, open(os.path.join(OUT, zid + ".json"), "w"), separators=(",", ":"))
     print("LISTO", zid, n, "px", len(us) // 6 + sum(len(q["uv"]) // 6 for q in det.values()), "triángulos · %.0f s" % (time.time() - T0))
-def guardar(im, ruta, g):
+def guardar(im, ruta, g, mas=0.0):
     n = im.size[0]; ds = bpy.data.scenes.new("den"); ds.render.engine = "CYCLES"; ds.render.resolution_x = ds.render.resolution_y = n; ds.render.resolution_percentage = 100; cam = bpy.data.objects.new("dcam", bpy.data.cameras.new("dcam")); ds.collection.objects.link(cam); ds.camera = cam
-    ds.view_settings.view_transform = sc.view_settings.view_transform; ds.view_settings.look = sc.view_settings.look; ds.view_settings.exposure = sc.view_settings.exposure; ds.render.image_settings.file_format = "PNG"; ds.render.image_settings.color_depth = "8"; ds.render.filepath = ruta
+    ds.view_settings.view_transform = sc.view_settings.view_transform; ds.view_settings.look = sc.view_settings.look; ds.view_settings.exposure = sc.view_settings.exposure + mas; ds.render.image_settings.file_format = "PNG"; ds.render.image_settings.color_depth = "8"; ds.render.filepath = ruta
     ds.use_nodes = True; t = ds.node_tree; [t.nodes.remove(nd) for nd in list(t.nodes)]; ni = t.nodes.new("CompositorNodeImage"); ni.image = im; dn = t.nodes.new("CompositorNodeDenoise"); co = t.nodes.new("CompositorNodeComposite"); t.links.new(ni.outputs["Image"], dn.inputs["Image"]); t.links.new(dn.outputs["Image"], co.inputs["Image"])
     for k, gi in (("Albedo", g[0]), ("Normal", g[1])): q = t.nodes.new("CompositorNodeImage"); q.image = gi; t.links.new(q.outputs["Image"], dn.inputs[k])
     ds.cycles.samples = 1; bpy.ops.render.render(write_still=True, scene="den"); bpy.data.scenes.remove(ds)
