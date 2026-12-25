@@ -75,7 +75,7 @@ class Mod:
         for h in huecos if fondo is not None else ():
             for t, sg in ((h[0], 1), (h[1], -1)): c = [P(t, h[2]), P(t, h[2], fondo), P(t, h[3], fondo), P(t, h[3])]; s.cara(c if (dv == (sg > 0)) == True else c[::-1], marco)
             for y, sg in ((h[3], 1), (h[2], -1)):
-                if y > 0.01: c = [P(h[0], y), P(h[1], y), P(h[1], y, fondo), P(h[0], y, fondo)]; s.cara(c if (dv == (sg > 0)) else c[::-1], marco)
+                if y > 0.01: c = [P(h[0], y), P(h[1], y), P(h[1], y, fondo), P(h[0], y, fondo)]; s.cara(c if (dv != (sg > 0)) else c[::-1], marco)
         if s.n != "fachada":
             for t0, t1 in zip(T, T[1:]):
                 for h0, h1 in zip(Y, Y[1:]):
@@ -248,7 +248,7 @@ def fachada():
         m.caja((a - .035, 0, F_ - .30), (a + .035, 3.5, F_ + .03), "ext_parante", "yYZ")
     m.caja((0, .30, F_ - .05), (W, .37, F_ + .03), "ext_losa", "xXZ"); m.caja((0, 3.26, F_ - .05), (W, 3.32, F_ + .03), "ext_losa", "xXZ"); return m
 def puerta():
-    m = Mod("puerta"); m.caja((.02, .01, -.0225), (.98, 2.085, .0225), "nogal_v", "")
+    m = Mod("puerta"); m.caja((.004, .01, -.0225), (.996, 2.098, .0225), "nogal_v", "")
     for s in (1, -1): z = s * .0225; e = s * .0245; m.caja((.06, .04, min(z, e)), (.94, .26, max(z, e)), "acero", "z" if s > 0 else "Z"); m.caja((.86, .96, min(z, s * .032)), (.92, 1.16, max(z, s * .032)), "acero", "z" if s > 0 else "Z"); m.caja((.76, 1.04, min(s * .055, s * .072)), (.905, 1.062, max(s * .055, s * .072)), "acero"); m.caja((.88, 1.04, min(z, s * .06)), (.902, 1.062, max(z, s * .06)), "acero", "zZ")
     m.cartel((.45, 1.60, .0226), .26, .17, "Z", "p_oficina"); m.des = (0, 0); X = 1.6                                       # al lado, en el mismo atlas: la cortina (1,25 × 2 m)
     m.cara([(X, 0, 0), (X + 1.22, 0, 0), (X + 1.22, 2.0, 0), (X, 2.0, 0)], "cortina"); m.cara([(X + 1.22, 0, -.002), (X, 0, -.002), (X, 2.0, -.002), (X + 1.22, 2.0, -.002)], "cortina"); m.caja((X, -.03, -.012), (X + 1.22, 0, .012), "metal", "Y"); return m

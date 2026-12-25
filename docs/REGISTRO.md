@@ -1,6 +1,7 @@
 # Registro
 
 ## NIGHTFALL LAB: horno de módulos de prueba (25/12/2026)
+- NIGHTFALL LAB, corrección del generador (`modulos.py`): los dinteles y alféizares salían mirando al revés y no se veían; la hoja de la puerta ahora llena el vano. Vale para el próximo horneado (comprobado en Blender con la oficina; no se volvió a hornear).
 - NIGHTFALL LAB, segunda pasada: sólo la oficina (se cambió un sillón que se veía roto al simplificarlo). `pedido.json` hornea los módulos que se le anoten; el pedido de los seis quedó en `pedido_completo.json`.
 Pedido del dueño para la prueba de una planta de oficinas de BLACK VEIL. Carpeta propia `pruebas/nightfall/` y flujo propio `hornear_nightfall.yml` (una máquina por pase; arranca al subir `pruebas/nightfall/pedido.json`). Sólo texturas y muebles CC0; no toca ninguna producción.
 
