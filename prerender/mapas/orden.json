@@ -1,1 +1,66 @@
-{"n": 19, "muestras": 128, "trabajos": {"nf_oficinas": ["fotos:960"], "nf_deptos": ["fotos:960"], "nf_hotel": ["fotos:960"], "nf_datos": ["fotos:960"], "nf_banco": ["fotos:960"], "nf_club": ["fotos:960"], "nf_obra": ["fotos:960"], "nf_deposito": ["fotos:960"], "nf_presidencia": ["fotos:960"], "nf_clinica": ["fotos:960"], "nf_nucleo_a": ["fotos:960"], "nf_nucleo_b": ["fotos:960"], "nf_nucleo_c": ["fotos:960"], "nf_base": ["fotos:960"], "nf_azotea": ["fotos:960"]}, "intento": 3}
+{
+ "n": 20,
+ "muestras": 128,
+ "trabajos": {
+  "nf_base": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_nucleo_a": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_nucleo_b": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_nucleo_c": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_azotea": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_oficinas": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_deptos": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_hotel": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_datos": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_banco": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_club": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_obra": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_deposito": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_presidencia": [
+   "todo",
+   "fotos:960"
+  ],
+  "nf_clinica": [
+   "todo",
+   "fotos:960"
+  ]
+ }
+}

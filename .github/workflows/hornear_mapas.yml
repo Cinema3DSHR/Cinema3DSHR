@@ -47,7 +47,7 @@ jobs:
           cd prerender/mapas && python3 recursos.py $(ls datos/*.json | grep -v _nav)
           "$HOME/blender/blender" -b -P modelos.py -- modelos.json 2>&1 | grep -E "LISTO|Error|DISTINTA" ; ls -la recursos/modelos.blend
       - uses: actions/upload-artifact@v4
-        with: {name: recursos, path: "prerender/mapas/recursos/modelos.blend\nprerender/mapas/recursos/tex\nprerender/mapas/recursos/hdri\nprerender/mapas/recursos/textos", retention-days: 2, compression-level: 1}
+        with: {name: recursos, path: "prerender/mapas/recursos/modelos.blend\nprerender/mapas/recursos/tex\nprerender/mapas/recursos/hdri\nprerender/mapas/recursos/textos\nprerender/mapas/recursos/dibujos", retention-days: 2, compression-level: 1}
 
   trabajo:
     needs: plan

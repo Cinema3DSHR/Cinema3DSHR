@@ -209,6 +209,7 @@ def mat(name):
         c, f = EMI[base]; bs.inputs["Base Color"].default_value = (*lin(c), 1); bs.inputs["Emission Color"].default_value = (*lin(c), 1); bs.inputs["Emission Strength"].default_value = f; return m
     uvn = None
     if extra.startswith("dib_"):                           # dibujo pegado: la imagen manda; las pantallas además brillan (siguen prendidas con la luz cortada)
+        assert os.path.exists(os.path.join(REC, "dibujos", extra[4:] + ".png")), "Error: falta el dibujo " + extra[4:]      # sin la imagen saldría magenta
         em = dib_info(extra[4:])[3]; im = _img(os.path.join(REC, "dibujos", extra[4:] + ".png"), True); uvm = nt.nodes.new("ShaderNodeUVMap"); uvm.uv_map = "UVMap"; tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = im; tn.extension = "EXTEND"
         nt.links.new(uvm.outputs[0], tn.inputs["Vector"]); bs.inputs["Roughness"].default_value = 0.6
         if em: nt.links.new(tn.outputs["Color"], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = em; bs.inputs["Base Color"].default_value = (0.02, 0.02, 0.02, 1)
