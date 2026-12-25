@@ -42,7 +42,7 @@ jobs:
         run: |
           set -e
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
-          pip install -q pillow 2>/dev/null || pip install -q --break-system-packages pillow
+          pip install -q pillow numpy 2>/dev/null || pip install -q --break-system-packages pillow numpy
           bash prerender/mapas/blender.sh
           cd prerender/mapas && python3 recursos.py $(ls datos/*.json | grep -v _nav)
           "$HOME/blender/blender" -b -P modelos.py -- modelos.json 2>&1 | grep -E "LISTO|Error|DISTINTA" ; ls -la recursos/modelos.blend
