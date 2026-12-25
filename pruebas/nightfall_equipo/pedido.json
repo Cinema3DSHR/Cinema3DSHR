@@ -1,0 +1,6 @@
+{
+  "tag": "nightfall-equipo-v1",
+  "muestras": 8,
+  "superpuesto": 2,
+  "piezas": ["ch_basico", "ch_asalto", "ch_sombra", "ch_muralla", "ci_basico", "ci_asalto", "ci_liviano", "ca_basico", "ca_casco", "ca_gorra", "au_casco", "au_gorra", "le_lentes", "no_casco", "pi_centinela", "pi_vibora", "pi_martillo", "ac_pistola"]
+}
