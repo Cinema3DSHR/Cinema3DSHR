@@ -1,5 +1,8 @@
 # Registro
 
+## NIGHTFALL LAB: horno de módulos de prueba (25/12/2026)
+Pedido del dueño para la prueba de una planta de oficinas de BLACK VEIL. Carpeta propia `pruebas/nightfall/` y flujo propio `hornear_nightfall.yml` (una máquina por pase; arranca al subir `pruebas/nightfall/pedido.json`). Sólo texturas y muebles CC0; no toca ninguna producción.
+
 ## BLACK VEIL · secuencias del tráiler (24/12/2026)
 * `pruebas/arte/video.py` + `arte_video.yml` (se dispara al subir `pedido_video.json`): apertura (amanecer en la represa, 3 tomas) y cierre (diez francotiradores
   con el fusil colgado entran a la nave, 3 tomas), 1280×720 a 30 cuadros por segundo, 64 muestras, OpenImageDenoise por cuadro. Ocho cuadros seguidos por máquina.

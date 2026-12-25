@@ -1,0 +1,97 @@
+name: "NIGHTFALL LAB · hornear módulos"
+# pruebas/nightfall: seis módulos de una planta de oficinas de prueba (muebles y texturas de licencia CC0). No toca las producciones ni los otros hornos. Una máquina por pase.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/nightfall/pedido.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/nightfall/pedido.json")); m = [{"m": a, "p": "malla color"} for a in p["pases"]] + [{"m": a, "p": q} for a, L in p["pases"].items() for q in L] + [{"m": "ciudad", "p": h} for h in p["ciudad"]]
+          print("matriz=" + json.dumps(m))
+          PY
+      - uses: actions/cache@v4
+        with:
+          path: rec
+          key: nightfall-rec-${{ hashFiles('pruebas/nightfall/recursos.py', 'pruebas/nightfall/pintar.py') }}
+      - run: |
+          pip install -q pillow || (sleep 20; pip install -q pillow)
+          for i in 1 2 3; do [ -f rec/tam.json ] || python3 pruebas/nightfall/recursos.py rec || sleep 20; done
+          python3 pruebas/nightfall/pintar.py rec && test -f rec/tam.json && du -sh rec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightfall-recursos
+          path: rec
+          compression-level: 1
+          retention-days: 3
+  hornear:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        j: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nightfall-recursos
+          path: rec
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - run: bash pruebas/arte/instalar_blender.sh "$BLENDER_VERSION"
+      - name: ${{ matrix.j.m }} · ${{ matrix.j.p }}
+        run: |
+          export REC="$PWD/rec" MU=$(python3 -c "import json; print(json.load(open('pruebas/nightfall/pedido.json'))['muestras'])") DENS=$(python3 -c "import json; print(json.load(open('pruebas/nightfall/pedido.json'))['densidad'])") ANCHO=$(python3 -c "import json; print(json.load(open('pruebas/nightfall/pedido.json'))['ancho_ciudad'])"); mkdir -p out
+          for p in ${{ matrix.j.p }}; do
+            for i in 1 2 3; do                       # (Blender 4.2 a veces se cae al hornear: se reintenta)
+              if [ "${{ matrix.j.m }}" = ciudad ]; then "$HOME/blender/blender" -b -P pruebas/nightfall/ciudad.py -- $p "$PWD/out/ciudad_$p.exr" > /tmp/b.log 2>&1 || true
+              else "$HOME/blender/blender" -b -P pruebas/nightfall/hornear.py -- "${{ matrix.j.m }}" $p out > /tmp/b.log 2>&1 || true; fi
+              grep -q "LISTO" /tmp/b.log && break; echo "intento $i sin terminar"
+            done
+            grep -E "LISTO|Error|Traceback|atlas|line [0-9]" /tmp/b.log | tail -20; grep -q "LISTO" /tmp/b.log
+          done
+          rm -f out/*.exr; ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightfall-pase-${{ matrix.j.m }}-${{ strategy.job-index }}
+          path: out
+          compression-level: 0
+          retention-days: 14
+  juntar:
+    needs: hornear
+    if: always() && needs.hornear.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nightfall-pase-*
+          merge-multiple: true
+          path: npz
+      - run: |
+          pip install -q numpy pillow || (sleep 20; pip install -q numpy pillow)
+          ls -la npz; python3 pruebas/nightfall/armar.py npz listo && ls -la listo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightfall-listo
+          path: listo
+          compression-level: 1
+          retention-days: 30
