@@ -16,6 +16,8 @@ from dibujos import info as dib_info
 A = sys.argv[sys.argv.index("--") + 1:]
 ENTRADA, MODO = A[0], A[1]; OUT = A[2] if len(A) > 2 else "salida"; MUESTRAS = int(A[3]) if len(A) > 3 else 128
 REC = os.path.join(AQUI, "recursos"); S = json.load(open(ENTRADA)); ZONAS = S["zonas"]; MAXN = int(os.environ.get("MAX_ATLAS", "4096")); T0 = time.time()
+for k_, v_ in json.load(open(os.path.join(AQUI, "orden.json"))).get("env", {}).items(): os.environ.setdefault(k_, str(v_))      # ajustes de la tanda (orden.json «env»)
+LINDO = float(os.environ.get("LINDO", "0"))                              # MERIDIANO LIVIANO: cantos biselados en la luz (radio en metros) y pisos y metales con reflejo
 LINEAS = float(os.environ.get("LINEAS", str(S.get("lineas", 0.5))))
 if MODO == "lista": print("ZONAS " + json.dumps([z["id"] for z in ZONAS])); sys.exit(0)
 os.makedirs(OUT, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
@@ -142,7 +144,7 @@ def _tex(t, k, color):
     for b in (os.path.join(REC, "tex"), os.path.join(AQUI, "..", "hacienda", "tex")):
         im = _img(os.path.join(b, t, k + ".jpg"), color)
         if im: return im
-FILTRA = float(S.get("filtrar", 0)) if MODO not in ("cielo", "revisar") and not MODO.startswith("foto") else 0.0      # px por metro del horneado: Cycles lee la textura en un punto por píxel, así que lo más fino que un píxel (juntas de azulejo) sale en rayas
+FILTRA = float(S.get("filtrar", 0)) * float(os.environ.get("PPM_K", "1")) if MODO not in ("cielo", "revisar") and not MODO.startswith("foto") else 0.0      # px por metro del horneado: Cycles lee la textura en un punto por píxel, así que lo más fino que un píxel (juntas de azulejo) sale en rayas
 def _fina(im, esc, color):
     """La textura promediada (en luz lineal) a la resolución a la que se va a hornear."""
     n = 2 ** int(round(math.log2(max(16.0, esc * FILTRA * 1.5)))); a0 = im.size[0]
@@ -244,6 +246,13 @@ def mat(name):
         nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 9.0; nz.inputs["Detail"].default_value = 6.0; tc = nt.nodes.new("ShaderNodeTexCoord"); nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
         mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 0.34; mr.inputs["From Max"].default_value = 0.5; nt.links.new(nz.outputs["Fac"], mr.inputs["Value"]); mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"
         nt.links.new(mr.outputs[0], mu.inputs[0]); nt.links.new(uvn.outputs["Color"], mu.inputs[1]); col = _mezcla(nt, "MIX", col, (*lin(COL[pint] if extra.startswith("pint") else COL["pintura_blanca"]), 1.0), mu.outputs[0])
+    if LINDO:
+        rg = bs.inputs["Roughness"]
+        if rg.default_value <= 0.7: rg.default_value = max(0.06, rg.default_value * 0.55)
+        if rg.default_value < 0.27: bs.inputs["Coat Weight"].default_value = 0.35; bs.inputs["Coat Roughness"].default_value = 0.06
+        bi = nt.nodes.new("ShaderNodeBevel"); bi.samples = 5; bi.inputs["Radius"].default_value = LINDO; ni_ = bs.inputs["Normal"]
+        if ni_.is_linked: nt.links.new(ni_.links[0].from_socket, bi.inputs["Normal"])
+        nt.links.new(bi.outputs["Normal"], ni_)
     nt.links.new(_lineas(nt, col), bs.inputs["Base Color"]); return m
 
 me = bpy.data.meshes.new("mapa"); me.from_pydata(V, [], F); me.update()
@@ -334,7 +343,7 @@ if SOL and MODO != "cielo":
     ld = bpy.data.lights.new("sol", "SUN"); ld.energy = SOL["e"]; ld.color = tuple(SOL["color"]); ld.angle = math.radians(SOL.get("tam", 1.0)); lo = bpy.data.objects.new("sol", ld); sc.collection.objects.link(lo); lo.rotation_euler = (-dir_sol(SOL["az"], SOL["alt"])).to_track_quat("-Z", "Y").to_euler()
 LK = float(S.get("luz_k", 1.0))
 # relleno: luz ambiente pareja con oclusión (sólo entra donde hay aire alrededor). Nada queda negro: el que está en la sombra se tiene que poder ver.
-RELLENO = float(os.environ.get("RELLENO", str(S.get("relleno", 0.18))))
+RELLENO = float(os.environ.get("RELLENO", str(S.get("relleno", 0.18)))) * float(os.environ.get("RELLENO_K", "1"))
 if RELLENO > 0: sc.cycles.use_fast_gi = True; sc.cycles.fast_gi_method = "ADD"; w.light_settings.ao_factor = RELLENO; w.light_settings.distance = 2.5
 for i, l in enumerate(S["luces"]):
     (x, z), y = l["c"], l["y"]; t = l["tipo"]
@@ -344,7 +353,7 @@ for i, l in enumerate(S["luces"]):
     ld.energy = float(l["e"]) * LK; ld.color = tuple(l["color"]); lo = bpy.data.objects.new(ld.name, ld); sc.collection.objects.link(lo); lo.location = gb(x, y, z)
     if t == "panel": lf = bpy.data.lights.new("r%d" % i, "POINT"); lf.energy = ld.energy * 0.16; lf.color = ld.color; lf.shadow_soft_size = 0.3; lq = bpy.data.objects.new(lf.name, lf); sc.collection.objects.link(lq); lq.location = gb(x, y - 0.55, z)      # el tubo también alumbra para arriba y a los costados
     if l.get("a"): lo.rotation_euler = (gb(*l["a"]) - lo.location).to_track_quat("-Z", "Y").to_euler()
-sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS; cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = 6; cy.diffuse_bounces = 4; cy.glossy_bounces = 2; cy.transmission_bounces = 4; cy.sample_clamp_indirect = 5; cy.seed = 1234; cy.use_light_tree = True
+sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS; cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = 6; cy.diffuse_bounces = 4; cy.glossy_bounces = 4 if LINDO else 2; cy.transmission_bounces = 4; cy.sample_clamp_indirect = 5; cy.seed = 1234; cy.use_light_tree = True
 sc.view_settings.view_transform = "AgX"
 for lk in ("AgX - Medium High Contrast", "Medium High Contrast"):
     try: sc.view_settings.look = lk; break
@@ -429,7 +438,7 @@ def vistas(idx):
                 if h[0] is None: ok = True; break
             if ok: res[t] = L[k]; break
     return res
-FINO = {"baranda": 0.45, "zanca": 0.7, "luminaria": 0.8}
+FINO = {"baranda": 0.45, "zanca": 0.7, "luminaria": 0.8} if not LINDO else {"baranda": 0.6, "techo_losa": 0.55, "piso": 0.8, "pared": 0.85, "dintel": 0.85, "losa": 0.6}
 def densidad(d, tag, m):
     e = np.clip(9.0 / np.maximum(d, 0.1), S.get("dens_min", 0.10), 1.0)
     for k, v in FINO.items():

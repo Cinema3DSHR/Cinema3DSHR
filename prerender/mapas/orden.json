@@ -1,15 +1,22 @@
 {
- "n": 34,
- "muestras": 160,
+ "n": 35,
+ "muestras": 128,
+ "env": {
+  "PPM_K": 2,
+  "LINDO": 0.007,
+  "LINEAS": 0.22,
+  "RELLENO_K": 0.75
+ },
  "trabajos": {
   "nf_restaurante": [
-   "todo",
-   "fotos:1280"
+   "todo"
   ],
-  "nf_penthouse": [
-   "todo",
-   "fotos:1280"
+  "nf_oficinas": [
+   "todo"
+  ],
+  "nf_m_bolera": [
+   "todo"
   ]
  },
- "nota": "MERIDIANO: restaurante y penthouse con módulo propio (ahora con sus caminos)"
+ "nota": "MERIDIANO LIVIANO, prueba: el doble de definición, cantos biselados y reflejos"
 }
