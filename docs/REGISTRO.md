@@ -988,6 +988,12 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
   contenedores de la represa y la plataforma, que quedaba tapada por las puertas abiertas (sólo esas zonas). n=13: colchones en los camarotes de la plataforma y cierre de una
   ranura sobre la sala de tableros de la represa.
 
+## 26/12/2026 — NIGHTFALL amueblada (`prerender/mapas`, Releases `mapas-19` y `mapas-20`)
+- Pedido del dueño para el juego Extracción Vertical: la torre estaba vacía. Los 15 módulos se volvieron a armar con muebles y objetos de vivienda y oficina (los datos salen de allá: `prerender/mapas/datos/nf_*.json`).
+- `dibujos.py` (nuevo): cuadros, pantallas, carteles y papeles dibujados por código, sin imágenes ajenas. Se generan una sola vez en el trabajo que reparte y viajan a las máquinas en el artefacto; esa máquina necesita `numpy` (los dos primeros intentos de la n=19 fallaron por eso y por un material mal escrito en las botellas).
+- Las piezas GRANDES (paredes, pisos, techos) se prueban desde todos los puntos de la zona antes de descartarlas por invisibles, no sólo desde el centro y las esquinas.
+- n=19 (corrida 51862668539): fotos de control. n=20 (corrida 51864200492, 36 min): horneado completo; es la que va al juego.
+
 ## 25/12/2026 — NIGHTFALL: ruedas y trompa de los autos del estacionamiento (`prerender/mapas`, Releases `mapas-17` y `mapas-18`)
 - `hornear.py torno()`: con `eje` z la pieza quedaba con las caras hacia adentro y el descarte de lo que no se ve se la llevaba (autos sin ruedas). Corregido. **Afecta también** a las ambulancias del hospital y a las ruedas del tren: falta hornear esas zonas.
 - `vistas()` prueba sólo el centro y las esquinas de cada cara: una cara con esos puntos tapados por otra pieza se descarta aunque se vea por el medio (trompa del auto, detrás del paragolpes y los faros). Se resolvió en el modelo (`muebles.py auto`, parrilla y puntas propias).
