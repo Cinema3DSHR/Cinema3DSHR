@@ -1,6 +1,20 @@
 {
-  "tag": "nightfall-equipo-v3",
+  "tag": "nightfall-equipo-v4",
   "muestras": 8,
   "superpuesto": 2,
-  "piezas": ["ch_basico"]
+  "piezas": [
+    "in_basico",
+    "in_porte",
+    "in_alas",
+    "in_morral",
+    "ba_cruzada",
+    "ba_invierno",
+    "ba_media",
+    "ch_muralla",
+    "ch_asalto",
+    "ci_basico",
+    "ci_asalto",
+    "ci_liviano",
+    "me_botica"
+  ]
 }
