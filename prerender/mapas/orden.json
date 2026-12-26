@@ -1,51 +1,63 @@
 {
- "n": 29,
+ "n": 30,
  "muestras": 160,
  "trabajos": {
-  "nf_nucleo_s": [
+  "nf_m_super": [
    "todo",
    "fotos:1280"
   ],
-  "nf_nucleo_0": [
+  "nf_m_banco": [
    "todo",
    "fotos:1280"
   ],
-  "nf_nucleo_1": [
+  "nf_m_bolera": [
    "todo",
    "fotos:1280"
   ],
-  "nf_nucleo_2": [
+  "nf_m_pileta": [
    "todo",
    "fotos:1280"
   ],
-  "nf_deposito_b": [
+  "nf_m_cine": [
    "todo",
    "fotos:1280"
   ],
-  "nf_datos_b": [
+  "nf_m_gimnasio": [
    "todo",
    "fotos:1280"
   ],
-  "nf_clinica_b": [
+  "nf_m_laboratorio": [
    "todo",
    "fotos:1280"
   ],
-  "nf_club_b": [
+  "nf_m_electronica": [
    "todo",
    "fotos:1280"
   ],
-  "nf_banco_b": [
+  "nf_m_deposito_super": [
    "todo",
    "fotos:1280"
   ],
-  "nf_oficinas_b": [
+  "nf_m_muelles": [
    "todo",
    "fotos:1280"
   ],
-  "nf_m_galeria_o": [
+  "nf_m_tecnica": [
+   "todo",
+   "fotos:1280"
+  ],
+  "nf_m_armeria": [
+   "todo",
+   "fotos:1280"
+  ],
+  "nf_m_terraza": [
+   "todo",
+   "fotos:1280"
+  ],
+  "nf_tren_pasa": [
    "todo",
    "fotos:1280"
   ]
  },
- "nota": "plantas bajas de la torre (segunda corrida)"
+ "nota": "MERIDIANO: los trece sectores anchos y el tren que pasa"
 }
