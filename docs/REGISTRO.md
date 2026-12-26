@@ -3,6 +3,7 @@
 ## 26/12/2026 — MERIDIANO, el mapa único de Extracción Vertical: foto de presentación (`prerender/mapas`, n=33)
 
 - `nf_portada` pasa a ser MERIDIANO (centro comercial ancho, terraza, torre de 30 pisos, boca del EXPRESO 47, muelles y helicóptero): cuatro fotos a 1920. Material nuevo `neon_ambar`.
+- n=34: restaurante y penthouse con módulo propio (`nf_restaurante`, `nf_penthouse`): hasta ahora esos pisos repetían otros.
 - n=30 y n=31 (los trece sectores anchos y el tren que pasa) siguen corriendo; cada tanda sale en su Release `mapas-<n>`.
 
 ## 26/12/2026 — MERIDIANO: autos para escapar (`prerender/mapas`, Release `mapas-25`)

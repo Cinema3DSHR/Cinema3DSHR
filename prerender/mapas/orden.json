@@ -1,10 +1,15 @@
 {
- "n": 33,
- "muestras": 192,
+ "n": 34,
+ "muestras": 160,
  "trabajos": {
-  "nf_portada": [
-   "fotos:1920"
+  "nf_restaurante": [
+   "todo",
+   "fotos:1280"
+  ],
+  "nf_penthouse": [
+   "todo",
+   "fotos:1280"
   ]
  },
- "nota": "MERIDIANO: foto de presentación (portada, entrada, alta y vertical)"
+ "nota": "MERIDIANO: restaurante y penthouse con módulo propio"
 }
