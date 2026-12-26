@@ -98,6 +98,7 @@ def prisma(p):
 def malla(p):
     vs = [gb(*q) for q in p["v"]]; m = p["m"]; uvs = None
     if p.get("marca"): m += "#marca_" + hashlib.md5((p["marca"] + "%.1f" % p.get("prop", 2.4)).encode()).hexdigest()[:12]; uvs = [[p["uv"][i] for i in f] for f in p["f"]]
+    if p.get("dib"): m = "dib#dib_" + p["dib"]; uvs = [[p["uv"][i] for i in f] for f in p["f"]]          # malla con su propia imagen (autos)
     agrega(vs, p["f"], m, p.get("tag", ""), bool(p.get("suave")), uvs)
 def clave_texto(p): return hashlib.md5("|".join([p["texto"], p.get("sub", "") or "", p["m"], p.get("tinta", ""), "%.2f" % (p["t"][0] / max(p["t"][1], 0.01) if p["s"] != "pintado" else p["t"][0] / p["t"][2])]).encode()).hexdigest()[:12]
 def pintado(p):

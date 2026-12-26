@@ -67,7 +67,7 @@ def textos():
     print("textos nuevos:", n)
 def dibujos():
     import dibujos as D
-    D.todos(os.path.join(R, "dibujos"), sorted({p["dib"] for S in MAPAS for p in S["partes"] if p["s"] == "dib"}))
+    D.todos(os.path.join(R, "dibujos"), sorted({p["dib"] for S in MAPAS for p in S["partes"] if p.get("dib")}))
 if __name__ == "__main__":
     ms = sorted({p["modelo"] for S in MAPAS for p in S["partes"] if p["s"] == "glb"} | {m for S in MAPAS for m in S.get("modelos_extra", [])}); usa = {p.get("m") for S in MAPAS for p in S["partes"]} | {f["m"] for S in MAPAS for f in S["pisos"]}
     falta = sorted(u for u in usa if u and u not in T and u not in COL and u not in CARTEL and u not in __import__("materiales").EMI and u not in __import__("materiales").VIDRIOS and u != "dib")

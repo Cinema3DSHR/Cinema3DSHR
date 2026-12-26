@@ -1,5 +1,10 @@
 # Registro
 
+## 26/12/2026 — MERIDIANO: autos para escapar (`prerender/mapas`, Release `mapas-25`)
+- Pedido del dueño para Extracción Vertical: cinco autos livianos (≈ 7.300 triángulos) hechos de nuevo sobre la forma de sus modelos, sin escudos ni patentes de verdad. Los modelos originales no se suben.
+- `hornear.py malla()`: una malla puede traer su propia imagen (`"dib": "auto_…"` + `uv`); las imágenes están en `prerender/mapas/autos/` y `recursos.py` las copia. No toca ninguna producción de cine.
+- n=25: horneado de los cinco (`nf_auto_*`: carrocería y rueda por separado) y fotos de control de `nf_autos_playa`.
+
 ## 26/12/2026 · MERIDIANO (Extracción Vertical): estación del subte, tanda 24
 - Primer sector del mapa único del juego: `prerender/mapas/datos/nf_m_subte.json` (30 ambientes, 33 zonas a 50 px/m, luz prendida y cortada). Mismo flujo `hornear_mapas.yml`; no toca ninguna producción de cine.
 

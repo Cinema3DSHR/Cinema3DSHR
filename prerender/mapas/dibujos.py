@@ -11,7 +11,7 @@ def dib(nombre, w, h, dens=1.7, n=1, em=0.0):
         for k in range(1, n + 1): DIB["%s_%d" % (nombre, k)] = (w, h, dens, em, f, k)
         return f
     return deco
-def info(n): return DIB[n][:4]
+def info(n): return (1.0, 1.0, 1.0, 0.0) if n.startswith("auto_") else DIB[n][:4]          # auto_…: carrocerías livianas, la imagen ya viene hecha en autos/
 _F = {}
 def fuente(t, reg=False):
     from PIL import ImageFont
@@ -471,6 +471,7 @@ def _(q, r, k):                                                             # pa
 
 def dibujar(nombre, carpeta):
     from PIL import Image
+    if nombre.startswith("auto_"): Image.open(os.path.join(AQUI, "autos", nombre + ".png")).convert("RGB").save(os.path.join(carpeta, nombre + ".png")); return
     w, h, dens, em, f, k = DIB[nombre]; px = PPM * dens * 1.25; q = L(w, h, px * SS, (128, 128, 128)); f(q, random.Random(hash_(nombre)), k); W, H = max(4, round(w * px)), max(4, round(h * px)); q.im.resize((W, H), Image.LANCZOS).save(os.path.join(carpeta, nombre + ".png")); return W, H
 def hash_(s): import hashlib; return int(hashlib.md5(s.encode()).hexdigest()[:8], 16)
 def todos(carpeta, nombres=None):
