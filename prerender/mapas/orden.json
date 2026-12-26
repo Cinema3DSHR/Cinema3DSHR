@@ -1,22 +1,7 @@
 {
- "n": 35,
+ "n": 36,
  "muestras": 128,
- "env": {
-  "PPM_K": 2,
-  "LINDO": 0.007,
-  "LINEAS": 0.22,
-  "RELLENO_K": 0.75
- },
- "trabajos": {
-  "nf_restaurante": [
-   "todo"
-  ],
-  "nf_oficinas": [
-   "todo"
-  ],
-  "nf_m_bolera": [
-   "todo"
-  ]
- },
- "nota": "MERIDIANO LIVIANO, prueba: el doble de definición, cantos biselados y reflejos"
+ "env": {"PPM_K": 2, "LINDO": 0.007, "LINEAS": 0.22, "RELLENO_K": 0.75},
+ "trabajos": {"nf_oficinas": ["z01"], "nf_restaurante": ["z09"]},
+ "nota": "MERIDIANO LIVIANO: prueba de las caras en el mismo plano (separadas 0,3 mm)"
 }

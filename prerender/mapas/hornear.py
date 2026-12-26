@@ -114,6 +114,28 @@ def zona_fija(p): e = p.get("zona_esc") or p.get("esc"); return ZID.get(e, -1) i
 glbs = []
 if MODO.startswith("foto"):                                             # los paños que se rompen los dibuja el juego: en la foto van de vidrio de verdad («vidrios» del mapa)
     S["partes"] += [{"s": "box", "c": q["c"], "y0": q["y0"], "t": [q["t"][0], q["t"][1], 0.02], "rot": q["rot"], "m": "vidrio_pano", "tag": "pano"} for q in S.get("vidrios", [])]
+def despegar(P, paso=0.0003):
+    """Dos caras en el mismo plano y mirando al mismo lado salen negras (cada una le hace sombra a la otra): se separan de a 0,3 mm. Crece la pieza, así no quedan rendijas."""
+    from collections import defaultdict
+    from mathutils import Vector as V3
+    D = defaultdict(list); B = [p for p in P if p["s"] == "box" and not p.get("invis")]; nivel = {}; tocados = 0
+    for i, p in enumerate(B):
+        M = rot3(p); w, h, d = p["t"]; c = gb(p["c"][0], p["y0"] + h / 2, p["c"][1]); e = [M @ V3(q) for q in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]; m = (w / 2, d / 2, h / 2); vs = [c + e[0] * (a * m[0]) + e[1] * (b * m[1]) + e[2] * (k * m[2]) for a in (-1, 1) for b in (-1, 1) for k in (-1, 1)]
+        lo = [min(v[k] for v in vs) for k in range(3)]; hi = [max(v[k] for v in vs) for k in range(3)]; usados = set(); mias = []
+        for k in range(3):
+            for g in (-1, 1):
+                n = e[k] * g; q = n.dot(c) + m[k]; cl = tuple(round(x * 50) for x in n); n0 = round(q * 1000)
+                for j in (n0 - 1, n0, n0 + 1):
+                    for (q2, l2, h2, i2) in D[cl, j]:
+                        if abs(q - q2) < 0.0008 and all(min(hi[x], h2[x]) - max(lo[x], l2[x]) > -0.0005 for x in range(3)) and sum(min(hi[x], h2[x]) - max(lo[x], l2[x]) > 0.002 for x in range(3)) >= 2 - (max(abs(x) for x in n) < 0.999): usados.add(nivel[i2])
+                mias.append((cl, n0, q))
+        nv = next(x for x in range(99) if x not in usados); nivel[i] = nv; tocados += nv > 0
+        for cl, n0, q in mias: D[cl, n0].append((q, lo, hi, i))
+    for i, p in enumerate(B):
+        g = nivel[i] * paso
+        if g: p["t"] = [x + 2 * g for x in p["t"]]; p["y0"] -= g
+    print("despegar: %d de %d cajas, hasta %d niveles" % (tocados, len(B), max(nivel.values(), default=0)), flush=True)
+if LINDO: despegar(S["partes"])
 for p in S["partes"]:
     if p.get("invis"): continue
     s = p["s"]; ESC_ = zona_fija(p)
