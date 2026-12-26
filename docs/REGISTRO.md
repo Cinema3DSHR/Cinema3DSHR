@@ -1,5 +1,12 @@
 # Registro
 
+## 26/12/2026 — MERIDIANO LIVIANO: horneado de prueba al doble de definición (`prerender/mapas`, n=35 y n=36)
+
+- Para Extracción Vertical: el mismo edificio hecho de caras planas toma el color de este horneado. `PPM_K 2` (unos 100 px/m), brillo de luces y pisos (`LINDO`), relleno de luz más bajo (`RELLENO_K`).
+- `hornear.py`, `despegar()`: donde dos cajas tenían una cara en el mismo plano, Cycles la dejaba negra; ahora se separan de a 0,3 mm (sólo con `LINDO`; los demás horneados salen igual que siempre).
+- n=36 fue sólo la prueba de ese arreglo: dos zonas (`nf_oficinas` z01 y `nf_restaurante` z09). El costado del sillón y la pared salen limpios.
+- El edificio completo **no** está horneado así: el dueño pidió ver primero la prueba. Tiempo medido: unos 18 minutos por zona (hasta 26).
+
 ## 26/12/2026 — MERIDIANO, el mapa único de Extracción Vertical: foto de presentación (`prerender/mapas`, n=33)
 
 - `nf_portada` pasa a ser MERIDIANO (centro comercial ancho, terraza, torre de 30 pisos, boca del EXPRESO 47, muelles y helicóptero): cuatro fotos a 1920. Material nuevo `neon_ambar`.
