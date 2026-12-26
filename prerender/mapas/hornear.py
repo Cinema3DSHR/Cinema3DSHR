@@ -109,6 +109,8 @@ def piso_debajo(x, z, y):
 ZID = {z["id"]: k for k, z in enumerate(ZONAS)}; ESC_ = -1
 def zona_fija(p): e = p.get("zona_esc") or p.get("esc"); return ZID.get(e, -1) if isinstance(e, str) else -1       # piezas que van a una zona por nombre
 glbs = []
+if MODO.startswith("foto"):                                             # los paños que se rompen los dibuja el juego: en la foto van de vidrio de verdad («vidrios» del mapa)
+    S["partes"] += [{"s": "box", "c": q["c"], "y0": q["y0"], "t": [q["t"][0], q["t"][1], 0.02], "rot": q["rot"], "m": "vidrio_pano", "tag": "pano"} for q in S.get("vidrios", [])]
 for p in S["partes"]:
     if p.get("invis"): continue
     s = p["s"]; ESC_ = zona_fija(p)
@@ -201,6 +203,9 @@ def mat(name):
     if base == "agua":
         bs.inputs["Base Color"].default_value = (*lin(S.get("agua_color", [0.05, 0.16, 0.19])), 1); bs.inputs["Roughness"].default_value = 0.12; nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.9; bu = nt.nodes.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = 0.35
         tc = nt.nodes.new("ShaderNodeTexCoord"); nt.links.new(tc.outputs["Object"], nz.inputs["Vector"]); nt.links.new(nz.outputs["Fac"], bu.inputs["Height"]); nt.links.new(bu.outputs["Normal"], bs.inputs["Normal"]); return m
+    if base == "vidrio_pano":
+        nt.nodes.remove(bs); tr = nt.nodes.new("ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.66, 0.86, 0.84, 1); gl = nt.nodes.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.04; gl.inputs["Color"].default_value = (0.85, 0.95, 0.95, 1); fr = nt.nodes.new("ShaderNodeFresnel"); fr.inputs[0].default_value = 1.5; mx = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(fr.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(gl.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs["Surface"]); return m
     if base in VIDRIOS:
         bs.inputs["Base Color"].default_value = (0.85, 0.95, 1.0, 1); bs.inputs["Roughness"].default_value = 0.05; bs.inputs["Transmission Weight"].default_value = 1.0; bs.inputs["IOR"].default_value = 1.05
         lp = nt.nodes.new("ShaderNodeLightPath"); tr = nt.nodes.new("ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.86, 0.92, 0.94, 1); mx = nt.nodes.new("ShaderNodeMixShader"); su = nt.nodes.new("ShaderNodeMath"); su.operation = "MAXIMUM"      # el sol y los rebotes atraviesan el vidrio

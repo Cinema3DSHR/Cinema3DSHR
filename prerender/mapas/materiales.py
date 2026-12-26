@@ -50,7 +50,13 @@ T.update({
     "mimbre": ("rough_linen", (0.55, 0.40, 0.24), 0.2, 0.95, 0, 1.2), "tela_mostaza": ("rough_linen", (0.62, 0.42, 0.13), 0.5, 0.95, 0, 0.8), "tela_crema": ("rough_linen", (0.68, 0.62, 0.52), 0.5, 0.95, 0, 0.8), "tela_oliva": ("rough_linen", (0.30, 0.33, 0.20), 0.5, 0.95, 0, 0.8), "tela_terracota": ("rough_linen", (0.55, 0.26, 0.16), 0.5, 0.95, 0, 0.8),
     "pared_acento_azul": ("plastered_wall_02", (0.14, 0.24, 0.38), 2.0, 0.75, 0, 0.8), "pared_acento_verde": ("plastered_wall_02", (0.16, 0.28, 0.23), 2.0, 0.75, 0, 0.8), "pared_acento_ocre": ("plastered_wall_02", (0.58, 0.38, 0.16), 2.0, 0.75, 0, 0.8), "pared_acento_terracota": ("plastered_wall_02", (0.50, 0.26, 0.18), 2.0, 0.75, 0, 0.8),
 })
+T.update({   # fábrica de vidrio blindado
+    "chapa_nave": ("container_side", (0.235, 0.25, 0.265), 3.2, 0.6, 0.15, 0.75), "chapa_techo": ("corrugated_iron_02", (0.20, 0.215, 0.23), 2.4, 0.65, 0.25, 0.8), "piso_fabrica": ("garage_floor", (0.40, 0.41, 0.42), 3.4, 0.42, 0, 1.15),
+    "amarillo_maquina": ("rusty_painted_metal", (0.80, 0.53, 0.06), 1.8, 0.45, 0.1, 0.5), "azul_bastidor": ("rusty_painted_metal", (0.13, 0.27, 0.46), 1.4, 0.5, 0.15, 0.5), "gris_embalaje": ("rough_linen", (0.44, 0.45, 0.44), 0.9, 0.9, 0, 0.6),
+    "acero_nave": ("rusty_metal_02", (0.20, 0.22, 0.245), 1.4, 0.6, 0.3, 0.5),
+})
 COL = {   # planos: color sRGB
+    "vidrio_pila": (0.20, 0.33, 0.33), "vidrio_canto": (0.40, 0.66, 0.58), "auto_plastico": (0.12, 0.125, 0.13), "locker_azul": (0.13, 0.27, 0.47), "locker_rojo": (0.46, 0.13, 0.11), "pintura_azul": (0.12, 0.30, 0.58),
     "zocalo": (0.22, 0.24, 0.26), "franja_peligro": (0.86, 0.64, 0.08), "pintura_blanca": (0.82, 0.82, 0.78), "pintura_amarilla": (0.84, 0.62, 0.10), "pintura_roja": (0.62, 0.10, 0.08), "nariz_amarilla": (0.86, 0.64, 0.08),
     "baranda": (0.82, 0.60, 0.07), "baranda_blanca": (0.80, 0.81, 0.79), "baranda_gris": (0.45, 0.48, 0.50), "amarillo_grua": (0.84, 0.55, 0.06), "acero_brillo": (0.70, 0.72, 0.74), "metal_negro": (0.09, 0.09, 0.10), "metal_pintado": (0.36, 0.41, 0.44),
     "zuncho": (0.10, 0.10, 0.11), "caño_azul": (0.12, 0.30, 0.50), "caño_gris": (0.52, 0.54, 0.55), "caño_rojo": (0.62, 0.09, 0.07), "caño_verde": (0.14, 0.38, 0.26), "caño_amarillo": (0.80, 0.58, 0.08), "caño_blanco": (0.78, 0.79, 0.77),
@@ -73,4 +79,4 @@ EMI = {   # brillan: color sRGB, fuerza
 CARTEL = {"cartel": ((0.86, 0.86, 0.83), (0.07, 0.07, 0.09)), "cartel_amarillo": ((0.92, 0.70, 0.08), (0.05, 0.05, 0.05)), "cartel_rojo": ((0.64, 0.07, 0.06), (0.95, 0.95, 0.95)), "cartel_verde": ((0.04, 0.42, 0.22), (0.95, 1, 0.95)),
           "cartel_azul": ((0.07, 0.24, 0.50), (0.95, 0.95, 0.98)), "cartel_negro": ((0.07, 0.08, 0.09), (0.92, 0.93, 0.93)), "cartel_ambar": ((0.07, 0.07, 0.07), (1.0, 0.66, 0.12))}
 EMI_CARTEL = {"cartel_verde": 1.3, "cartel_ambar": 1.6}
-VIDRIOS = {"vidrio_ext", "vidrio_lab", "agua"}       # no se hornean: los dibuja el juego
+VIDRIOS = {"vidrio_ext", "vidrio_lab", "agua", "vidrio_pano"}       # no se hornean: los dibuja el juego

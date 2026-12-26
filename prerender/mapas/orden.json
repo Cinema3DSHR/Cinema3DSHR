@@ -1,65 +1,8 @@
 {
- "n": 20,
+ "n": 21,
  "muestras": 128,
  "trabajos": {
-  "nf_base": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_nucleo_a": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_nucleo_b": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_nucleo_c": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_azotea": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_oficinas": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_deptos": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_hotel": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_datos": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_banco": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_club": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_obra": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_deposito": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_presidencia": [
-   "todo",
-   "fotos:960"
-  ],
-  "nf_clinica": [
-   "todo",
+  "fabrica": [
    "fotos:960"
   ]
  }

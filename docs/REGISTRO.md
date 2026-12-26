@@ -988,6 +988,12 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
   contenedores de la represa y la plataforma, que quedaba tapada por las puertas abiertas (sólo esas zonas). n=13: colchones en los camarotes de la plataforma y cierre de una
   ranura sobre la sala de tableros de la represa.
 
+## 26/12/2026 — FÁBRICA DE VIDRIO BLINDADO (`prerender/mapas/datos/fabrica.json`, Releases `mapas-21` y siguientes)
+- Mapa nuevo de partidas rápidas del juego Extracción Vertical, según una lámina del dueño. No toca ninguna producción de cine: mismo flujo `hornear_mapas.yml`.
+- `materiales.py`: chapa y piso de nave, amarillo de máquina, azul de bastidor, embalaje. `dibujos.py`: marca inventada VBT, cartel V-01, caras y cantos de pilas de vidrio, rótulos, pantallas de la línea.
+- `hornear.py`: los paños que se rompen (lista «vidrios» del mapa) NO se hornean, los dibuja el juego; en las fotos (`foto:`) van con vidrio de verdad (`vidrio_pano`).
+- n=21: fotos de control.
+
 ## 26/12/2026 — NIGHTFALL amueblada (`prerender/mapas`, Releases `mapas-19` y `mapas-20`)
 - Pedido del dueño para el juego Extracción Vertical: la torre estaba vacía. Los 15 módulos se volvieron a armar con muebles y objetos de vivienda y oficina (los datos salen de allá: `prerender/mapas/datos/nf_*.json`).
 - `dibujos.py` (nuevo): cuadros, pantallas, carteles y papeles dibujados por código, sin imágenes ajenas. Se generan una sola vez en el trabajo que reparte y viajan a las máquinas en el artefacto; esa máquina necesita `numpy` (los dos primeros intentos de la n=19 fallaron por eso y por un material mal escrito en las botellas).
