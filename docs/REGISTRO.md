@@ -6,6 +6,7 @@
 - n=25: horneado de los cinco (`nf_auto_*`: carrocería y rueda por separado) y fotos de control de `nf_autos_playa`.
 - n=26: estacionamiento de MERIDIANO, dos mitades de 30 × 26 m (`nf_m_cochera_o`, `nf_m_cochera_e`), horneado completo y fotos de control.
 - n=27: MERIDIANO, galería central de dos pisos (`nf_m_galeria_o`, `nf_m_galeria_e`): 13 locales, patio con fuente, patio de comidas, pelotero, seguridad y entrada a la calle. Dibujos nuevos en `dibujos.py` (zapatos, relojes, joyas, celulares, cosmética, discos, juegos, arcade, menús, promos, directorio, pelotas).
+- n=28: los cinco autos otra vez (reemplaza a n=25): imagen de 2048 × 1088 con bordes suaves, vidrios oscuros, ranuras y relieve de la chapa, trompas y colas lisas, parrilla propia en la camioneta y ninguna letra de marca.
 
 ## 26/12/2026 · MERIDIANO (Extracción Vertical): estación del subte, tanda 24
 - Primer sector del mapa único del juego: `prerender/mapas/datos/nf_m_subte.json` (30 ambientes, 33 zonas a 50 px/m, luz prendida y cortada). Mismo flujo `hornear_mapas.yml`; no toca ninguna producción de cine.

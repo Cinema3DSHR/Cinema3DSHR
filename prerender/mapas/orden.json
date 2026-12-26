@@ -1,13 +1,23 @@
 {
- "n": 27,
+ "n": 28,
  "muestras": 160,
  "trabajos": {
-  "nf_m_galeria_o": [
-   "todo",
-   "fotos:1280"
+  "nf_auto_kaze": [
+   "todo"
   ],
-  "nf_m_galeria_e": [
-   "todo",
+  "nf_auto_rugido": [
+   "todo"
+  ],
+  "nf_auto_patagon": [
+   "todo"
+  ],
+  "nf_auto_pampero": [
+   "todo"
+  ],
+  "nf_auto_lucero": [
+   "todo"
+  ],
+  "nf_autos_playa": [
    "fotos:1280"
   ]
  }
