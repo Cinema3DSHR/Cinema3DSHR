@@ -1,39 +1,31 @@
 {
- "n": 30,
+ "n": 31,
  "muestras": 160,
  "trabajos": {
-  "nf_m_super": [
+  "nf_m_deposito_super": [
    "todo",
    "fotos:1280"
   ],
-  "nf_m_banco": [
+  "nf_m_muelles": [
    "todo",
    "fotos:1280"
   ],
-  "nf_m_bolera": [
+  "nf_m_tecnica": [
    "todo",
    "fotos:1280"
   ],
-  "nf_m_pileta": [
+  "nf_m_armeria": [
    "todo",
    "fotos:1280"
   ],
-  "nf_m_cine": [
+  "nf_m_terraza": [
    "todo",
    "fotos:1280"
   ],
-  "nf_m_gimnasio": [
-   "todo",
-   "fotos:1280"
-  ],
-  "nf_m_laboratorio": [
-   "todo",
-   "fotos:1280"
-  ],
-  "nf_m_electronica": [
+  "nf_tren_pasa": [
    "todo",
    "fotos:1280"
   ]
  },
- "nota": "MERIDIANO: primera mitad de los sectores anchos"
+ "nota": "MERIDIANO: segunda mitad de los sectores anchos y el tren que pasa"
 }
