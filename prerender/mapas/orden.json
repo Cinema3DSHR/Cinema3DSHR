@@ -1,12 +1,12 @@
 {
- "n": 26,
+ "n": 27,
  "muestras": 160,
  "trabajos": {
-  "nf_m_cochera_o": [
+  "nf_m_galeria_o": [
    "todo",
    "fotos:1280"
   ],
-  "nf_m_cochera_e": [
+  "nf_m_galeria_e": [
    "todo",
    "fotos:1280"
   ]
