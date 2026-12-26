@@ -1,5 +1,8 @@
 # Registro
 
+## 26/12/2026 · MERIDIANO (Extracción Vertical): estación del subte, tanda 24
+- Primer sector del mapa único del juego: `prerender/mapas/datos/nf_m_subte.json` (30 ambientes, 33 zonas a 50 px/m, luz prendida y cortada). Mismo flujo `hornear_mapas.yml`; no toca ninguna producción de cine.
+
 ## 19/12/2026 · Armas: M4 v2 integrado en el juego y las 71 armas preparadas (sin lanzar)
 - `armas-texturas-v2` (M4A1, 8×8 mosaicos = 64 máquinas, mosaico más lento ~13 min) quedó integrado en Extracción Vertical 0.83.
 - `texturizar_arma.py` generalizado para TODAS las armas: cada material original se clasifica por nombre/color/metallic en
