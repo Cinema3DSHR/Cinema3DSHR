@@ -3,6 +3,7 @@
 ## NIGHTFALL LAB: horneado del equipo del operador (25/12/2026)
 Pedido del dueño: texturas reales y versión liviana de chalecos, cinturones, cascos, tres sombreros (selva, patrulla, monte), auriculares, lentes, visión nocturna y pistolas propias (20 piezas; segunda pasada el 25/12: espalda de los chalecos corregida y lo que se saca —cargadores— horneado aparte). Carpeta propia `pruebas/nightfall_equipo/` y flujo propio `hornear_equipo.yml`
 (una máquina por pieza; arranca al subir `pruebas/nightfall_equipo/pedido.json`; sale en la Release `nightfall-equipo-v1`). Cada pieza va de su versión en alta (hasta 257 mil caras) a la de juego (219 a 4.776 triángulos) en un mapa de relieve y uno de dibujo.
+Tercera pasada (26/12): portacargadores a la medida del cargador real en los cuatro chalecos, dos cinturones con lugar atrás a la izquierda y cinco bolsas recolectoras nuevas (`bo_*`), 11 piezas → Release `nightfall-equipo-v2`.
 Modelos propios hechos por programa y texturas de ambientCG (CC0). El operador y los fusiles no están acá. No toca ninguna producción.
 
 ## NIGHTFALL LAB: horno de módulos de prueba (25/12/2026)

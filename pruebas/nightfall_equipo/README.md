@@ -1,4 +1,4 @@
-# NIGHTFALL LAB · horneado del equipo (chalecos, cinturones, cascos, pistolas)
+# NIGHTFALL LAB · horneado del equipo (chalecos, cinturones, cascos, pistolas, bolsas recolectoras)
 
 Pedido del dueño (25/12/2026): texturas reales, horneado y versión liviana del equipo nuevo del operador.
 
