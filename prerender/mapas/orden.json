@@ -1,23 +1,13 @@
 {
- "n": 25,
+ "n": 26,
  "muestras": 160,
  "trabajos": {
-  "nf_auto_kaze": [
-   "todo"
+  "nf_m_cochera_o": [
+   "todo",
+   "fotos:1280"
   ],
-  "nf_auto_rugido": [
-   "todo"
-  ],
-  "nf_auto_patagon": [
-   "todo"
-  ],
-  "nf_auto_pampero": [
-   "todo"
-  ],
-  "nf_auto_lucero": [
-   "todo"
-  ],
-  "nf_autos_playa": [
+  "nf_m_cochera_e": [
+   "todo",
    "fotos:1280"
   ]
  }
