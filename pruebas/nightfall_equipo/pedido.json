@@ -1,10 +1,10 @@
 {
-  "tag": "nightfall-equipo-v5",
+  "tag": "nightfall-equipo-v6",
   "muestras": 8,
   "superpuesto": 2,
   "piezas": [
-    "ch_asalto",
-    "ch_muralla",
-    "ci_asalto"
+    "mo_mini",
+    "mo_sanitaria",
+    "cu_puesto"
   ]
 }
