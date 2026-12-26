@@ -1,5 +1,8 @@
 # Registro
 
+## 26/12/2026 — Mochilas de Extracción Vertical (`prerender/mochilas`, n=1)
+- Flujo nuevo `hornear_mochilas.yml` (no toca producciones): hornea la Mochila de Asalto y la Travesía, dos máquinas, y las deja en la Release `mochilas-ev-v1`. Van sólo las piezas, sin operador ni fusiles.
+
 ## 26/12/2026 — MERIDIANO LIVIANO: horneado de prueba al doble de definición (`prerender/mapas`, n=35 y n=36)
 
 - Para Extracción Vertical: el mismo edificio hecho de caras planas toma el color de este horneado. `PPM_K 2` (unos 100 px/m), brillo de luces y pisos (`LINDO`), relleno de luz más bajo (`RELLENO_K`).

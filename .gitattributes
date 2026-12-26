@@ -2,3 +2,4 @@
 producciones/*/blend/*.blend filter=lfs diff=lfs merge=lfs -text
 # Personajes de Extracción Vertical rehechos (rehacer_personaje.py): .blend de geometría + guante para hornear en Actions
 prerender/personajes/geo/*.blend filter=lfs diff=lfs merge=lfs -text
+prerender/mochilas/geo/*.blend filter=lfs diff=lfs merge=lfs -text
