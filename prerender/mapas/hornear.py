@@ -101,7 +101,7 @@ def malla(p):
     agrega(vs, p["f"], m, p.get("tag", ""), bool(p.get("suave")), uvs)
 def clave_texto(p): return hashlib.md5("|".join([p["texto"], p.get("sub", "") or "", p["m"], p.get("tinta", ""), "%.2f" % (p["t"][0] / max(p["t"][1], 0.01) if p["s"] != "pintado" else p["t"][0] / p["t"][2])]).encode()).hexdigest()[:12]
 def pintado(p):
-    (x, z), (w, _, d) = p["c"], p["t"]; M = rot3(p); c = gb(x, p["y0"], z)
+    (x, z), (w, _, d) = p["c"], p["t"]; M = rot3(p); c = gb(x, p["y0"] - (0.0033 if MODO.startswith("foto") else 0.0), z)      # en las fotos va casi al ras: a 4 mm se le veía la sombra del borde
     agrega([M @ Vector((sx * w / 2, sy * d / 2, 0)) + c for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [[0, 1, 2, 3]], p["m"] + "#pint_" + clave_texto(p) + "@" + piso_debajo(x, z, p["y0"]), "piso_pintado", False, [[(0, 0), (1, 0), (1, 1), (0, 1)]])
 def piso_debajo(x, z, y):
     b = [f for f in S["pisos"] if f["x"] <= x <= f["x"] + f["w"] and f["z"] <= z <= f["z"] + f["d"] and abs(f["y"] - y) < 0.3]
@@ -205,7 +205,8 @@ def mat(name):
         tc = nt.nodes.new("ShaderNodeTexCoord"); nt.links.new(tc.outputs["Object"], nz.inputs["Vector"]); nt.links.new(nz.outputs["Fac"], bu.inputs["Height"]); nt.links.new(bu.outputs["Normal"], bs.inputs["Normal"]); return m
     if base == "vidrio_pano":
         nt.nodes.remove(bs); tr = nt.nodes.new("ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.66, 0.86, 0.84, 1); gl = nt.nodes.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.04; gl.inputs["Color"].default_value = (0.85, 0.95, 0.95, 1); fr = nt.nodes.new("ShaderNodeFresnel"); fr.inputs[0].default_value = 1.5; mx = nt.nodes.new("ShaderNodeMixShader")
-        nt.links.new(fr.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(gl.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs["Surface"]); return m
+        ge = nt.nodes.new("ShaderNodeNewGeometry"); re_ = nt.nodes.new("ShaderNodeMath"); re_.operation = "MULTIPLY"; af = nt.nodes.new("ShaderNodeMath"); af.operation = "SUBTRACT"; af.inputs[0].default_value = 1.0      # refleja sólo la cara de entrada: de adentro el rayo quedaba encerrado (paños negros)
+        nt.links.new(ge.outputs["Backfacing"], af.inputs[1]); nt.links.new(fr.outputs[0], re_.inputs[0]); nt.links.new(af.outputs[0], re_.inputs[1]); nt.links.new(re_.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(gl.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs["Surface"]); return m
     if base in VIDRIOS:
         bs.inputs["Base Color"].default_value = (0.85, 0.95, 1.0, 1); bs.inputs["Roughness"].default_value = 0.05; bs.inputs["Transmission Weight"].default_value = 1.0; bs.inputs["IOR"].default_value = 1.05
         lp = nt.nodes.new("ShaderNodeLightPath"); tr = nt.nodes.new("ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (0.86, 0.92, 0.94, 1); mx = nt.nodes.new("ShaderNodeMixShader"); su = nt.nodes.new("ShaderNodeMath"); su.operation = "MAXIMUM"      # el sol y los rebotes atraviesan el vidrio

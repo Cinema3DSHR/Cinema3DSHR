@@ -51,9 +51,9 @@ T.update({
     "pared_acento_azul": ("plastered_wall_02", (0.14, 0.24, 0.38), 2.0, 0.75, 0, 0.8), "pared_acento_verde": ("plastered_wall_02", (0.16, 0.28, 0.23), 2.0, 0.75, 0, 0.8), "pared_acento_ocre": ("plastered_wall_02", (0.58, 0.38, 0.16), 2.0, 0.75, 0, 0.8), "pared_acento_terracota": ("plastered_wall_02", (0.50, 0.26, 0.18), 2.0, 0.75, 0, 0.8),
 })
 T.update({   # fábrica de vidrio blindado
-    "chapa_nave": ("container_side", (0.235, 0.25, 0.265), 3.2, 0.6, 0.15, 0.75), "chapa_techo": ("corrugated_iron_02", (0.20, 0.215, 0.23), 2.4, 0.65, 0.25, 0.8), "piso_fabrica": ("garage_floor", (0.40, 0.41, 0.42), 3.4, 0.42, 0, 1.15),
-    "amarillo_maquina": ("rusty_painted_metal", (0.80, 0.53, 0.06), 1.8, 0.45, 0.1, 0.5), "azul_bastidor": ("rusty_painted_metal", (0.13, 0.27, 0.46), 1.4, 0.5, 0.15, 0.5), "gris_embalaje": ("rough_linen", (0.44, 0.45, 0.44), 0.9, 0.9, 0, 0.6),
-    "acero_nave": ("rusty_metal_02", (0.20, 0.22, 0.245), 1.4, 0.6, 0.3, 0.5),
+    "chapa_nave": ("container_side", (0.50, 0.54, 0.57), 3.2, 0.6, 0.15, 0.75), "chapa_techo": ("corrugated_iron_02", (0.46, 0.50, 0.54), 2.4, 0.65, 0.25, 0.8), "piso_fabrica": ("garage_floor", (0.49, 0.50, 0.51), 3.4, 0.42, 0, 1.15),
+    "amarillo_maquina": ("rusty_painted_metal", (0.90, 0.67, 0.07), 1.8, 0.45, 0.1, 0.35), "azul_bastidor": ("rusty_painted_metal", (0.15, 0.33, 0.58), 1.4, 0.5, 0.15, 0.5), "gris_embalaje": ("rough_linen", (0.60, 0.61, 0.60), 0.9, 0.9, 0, 0.6),
+    "acero_nave": ("rusty_metal_02", (0.36, 0.41, 0.46), 1.4, 0.6, 0.2, 0.4), "terciada": ("oak_veneer_01", (0.66, 0.53, 0.36), 1.2, 0.85, 0, 0.8), "panel_cuarto": ("rusty_painted_metal", (0.66, 0.69, 0.70), 2.0, 0.6, 0.1, 0.3),
 })
 COL = {   # planos: color sRGB
     "vidrio_pila": (0.20, 0.33, 0.33), "vidrio_canto": (0.40, 0.66, 0.58), "auto_plastico": (0.12, 0.125, 0.13), "locker_azul": (0.13, 0.27, 0.47), "locker_rojo": (0.46, 0.13, 0.11), "pintura_azul": (0.12, 0.30, 0.58),

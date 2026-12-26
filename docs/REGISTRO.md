@@ -992,7 +992,7 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 - Mapa nuevo de partidas rápidas del juego Extracción Vertical, según una lámina del dueño. No toca ninguna producción de cine: mismo flujo `hornear_mapas.yml`.
 - `materiales.py`: chapa y piso de nave, amarillo de máquina, azul de bastidor, embalaje. `dibujos.py`: marca inventada VBT, cartel V-01, caras y cantos de pilas de vidrio, rótulos, pantallas de la línea.
 - `hornear.py`: los paños que se rompen (lista «vidrios» del mapa) NO se hornean, los dibuja el juego; en las fotos (`foto:`) van con vidrio de verdad (`vidrio_pano`).
-- n=21: fotos de control.
+- n=21 y n=22: fotos de control (la 22, con la nave más clara, cielo celeste y vidrio sin zonas negras).
 
 ## 26/12/2026 — NIGHTFALL amueblada (`prerender/mapas`, Releases `mapas-19` y `mapas-20`)
 - Pedido del dueño para el juego Extracción Vertical: la torre estaba vacía. Los 15 módulos se volvieron a armar con muebles y objetos de vivienda y oficina (los datos salen de allá: `prerender/mapas/datos/nf_*.json`).
