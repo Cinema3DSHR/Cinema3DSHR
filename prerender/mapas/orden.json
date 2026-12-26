@@ -1,9 +1,10 @@
 {
- "n": 22,
+ "n": 23,
  "muestras": 128,
  "trabajos": {
   "fabrica": [
-   "fotos:960"
+   "todo",
+   "fotos:1280"
   ]
  }
 }
