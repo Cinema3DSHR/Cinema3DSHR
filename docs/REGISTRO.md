@@ -1,5 +1,10 @@
 # Registro
 
+## 26/12/2026 — MERIDIANO, el mapa único de Extracción Vertical: foto de presentación (`prerender/mapas`, n=32)
+
+- `nf_portada` pasa a ser MERIDIANO (centro comercial ancho, terraza, torre de 30 pisos, boca del EXPRESO 47, muelles y helicóptero): cuatro fotos a 1920. Material nuevo `neon_ambar`.
+- n=30 y n=31 (los trece sectores anchos y el tren que pasa) siguen corriendo; cada tanda sale en su Release `mapas-<n>`.
+
 ## 26/12/2026 — MERIDIANO: autos para escapar (`prerender/mapas`, Release `mapas-25`)
 - Pedido del dueño para Extracción Vertical: cinco autos livianos (≈ 7.300 triángulos) hechos de nuevo sobre la forma de sus modelos, sin escudos ni patentes de verdad. Los modelos originales no se suben.
 - `hornear.py malla()`: una malla puede traer su propia imagen (`"dib": "auto_…"` + `uv`); las imágenes están en `prerender/mapas/autos/` y `recursos.py` las copia. No toca ninguna producción de cine.
