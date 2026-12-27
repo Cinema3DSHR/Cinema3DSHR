@@ -3,6 +3,7 @@
 ## 26/12/2026 — Mochilas de Extracción Vertical (`prerender/mochilas`, n=1)
 - Flujo nuevo `hornear_mochilas.yml` (no toca producciones): hornea la Mochila de Asalto y la Travesía, dos máquinas, y las deja en la Release `mochilas-ev-v1`. Van sólo las piezas, sin operador ni fusiles.
 - n=2 (Release `mochilas-ev-v2`, la que se usa): parche de la de Asalto completo y colchoneta de la Travesía en goma.
+- 27/12/2026, n=3 (Release `equipo-ev-v1`): Travesía sin colchoneta, tres mochilas nuevas, cuatro cascos y el protector de cuello. Nueve máquinas, sólo piezas sueltas.
 
 ## 26/12/2026 — MERIDIANO LIVIANO: horneado de prueba al doble de definición (`prerender/mapas`, n=35 y n=36)
 

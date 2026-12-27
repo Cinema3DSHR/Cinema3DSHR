@@ -1,6 +1,6 @@
 name: Mochilas EV — horneado (una máquina por pieza) → Release
 
-# Extracción Vertical (26/12/2026): las dos mochilas grandes de Oliver. Van sólo estas piezas: nunca el operador ni los fusiles.
+# Extracción Vertical (26/12/2026): mochilas, cascos y protector de cuello de Oliver. Van sólo estas piezas: nunca el operador ni los fusiles.
 # Sale por pieza: dibujo (desgaste, sombra y trama, pintura), relieve y la malla liviana (.npz).
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        p: [mo_asalto, mo_travesia]
+        p: [mo_travesia, mo_recta, mo_portafusil, mo_carguera, ca_vigia, ca_mandibula, ca_fortaleza, ca_obsidiana, cu_cuello]
     steps:
       - uses: actions/checkout@v4
       - run: git lfs install --local && git lfs pull --include "prerender/mochilas/geo/*"
@@ -48,7 +48,7 @@ jobs:
             mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
           fi
       - name: Hornear ${{ matrix.p }}
-        env: {JAULA: "${{ matrix.p == 'mo_asalto' && '0.021' || '0.016' }}"}
+        env: {JAULA: "${{ startsWith(matrix.p, 'mo_') && '0.016' || '0.0115' }}"}
         run: |
           pip install -q numpy pillow
           python3 prerender/mochilas/tejidos.py "$PWD/tejidos"
@@ -58,5 +58,5 @@ jobs:
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           TAG=$(python3 -c "import json;print(json.load(open('prerender/mochilas/orden_mochilas.json'))['tag'])")
-          gh release create "$TAG" --prerelease --title "$TAG" --notes "Mochilas de Extracción Vertical (piezas sueltas)" 2>/dev/null || true
+          gh release create "$TAG" --prerelease --title "$TAG" --notes "Equipo de Extracción Vertical (piezas sueltas)" 2>/dev/null || true
           sleep 3; gh release upload "$TAG" salida/* --clobber

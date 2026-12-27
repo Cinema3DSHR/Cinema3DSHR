@@ -1,1 +1,1 @@
-{"piezas": ["mo_asalto", "mo_travesia"], "tag": "mochilas-ev-v2", "res": 1024, "muestras": 32, "n": 2}
+{"piezas": ["mo_travesia", "mo_recta", "mo_portafusil", "mo_carguera", "ca_vigia", "ca_mandibula", "ca_fortaleza", "ca_obsidiana", "cu_cuello"], "tag": "equipo-ev-v1", "res": 1024, "muestras": 32, "n": 3}
