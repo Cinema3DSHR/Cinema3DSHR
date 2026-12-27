@@ -48,7 +48,7 @@ jobs:
             mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
           fi
       - name: Hornear ${{ matrix.p }}
-        env: {JAULA: "0.016"}
+        env: {JAULA: "${{ matrix.p == 'mo_asalto' && '0.021' || '0.016' }}"}
         run: |
           pip install -q numpy pillow
           python3 prerender/mochilas/tejidos.py "$PWD/tejidos"
