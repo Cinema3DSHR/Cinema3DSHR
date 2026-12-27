@@ -1,5 +1,8 @@
 # Registro
 
+## 27/12/2026 — Extracción Vertical: retoque de las texturas de las 71 armas (sin horneado nuevo)
+- Parte de la Release `armas-texturas-v3` de este repositorio, que queda intacta: contornos, ranuras y grabados se agregaron en el repositorio del juego (`tools/objetos/retoque_armas.py`). No se lanzó ningún render ni se tocaron producciones.
+
 ## 26/12/2026 — Mochilas de Extracción Vertical (`prerender/mochilas`, n=1)
 - Flujo nuevo `hornear_mochilas.yml` (no toca producciones): hornea la Mochila de Asalto y la Travesía, dos máquinas, y las deja en la Release `mochilas-ev-v1`. Van sólo las piezas, sin operador ni fusiles.
 - n=2 (Release `mochilas-ev-v2`, la que se usa): parche de la de Asalto completo y colchoneta de la Travesía en goma.
