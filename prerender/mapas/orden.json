@@ -1,5 +1,5 @@
 {
- "n": 39,
+ "n": 40,
  "muestras": 128,
  "env": {
   "PPM_K": 2,
@@ -8,60 +8,9 @@
   "RELLENO_K": 0.75
  },
  "trabajos": {
-  "nf_m_subte": [
-   "todo"
-  ],
-  "nf_deptos": [
-   "todo"
-  ],
-  "nf_hotel": [
-   "todo"
-  ],
-  "nf_datos": [
-   "todo"
-  ],
-  "nf_banco": [
-   "todo"
-  ],
-  "nf_club": [
-   "todo"
-  ],
-  "nf_penthouse": [
-   "todo"
-  ],
-  "nf_obra": [
-   "todo"
-  ],
-  "nf_deposito": [
-   "todo"
-  ],
-  "nf_presidencia": [
-   "todo"
-  ],
-  "nf_clinica": [
-   "todo"
-  ],
-  "nf_azotea": [
-   "todo"
-  ],
-  "nf_banco_b": [
-   "todo"
-  ],
-  "nf_clinica_b": [
-   "todo"
-  ],
-  "nf_club_b": [
-   "todo"
-  ],
-  "nf_datos_b": [
-   "todo"
-  ],
-  "nf_deposito_b": [
-   "todo"
-  ],
   "nf_oficinas_b": [
-   "todo"
+   "z07"
   ]
  },
- "nota": "MERIDIANO LIVIANO: toda la torre"
+ "nota": "MERIDIANO LIVIANO: el archivo de oficinas_b, que en la tanda 39 quedó trabado"
 }
