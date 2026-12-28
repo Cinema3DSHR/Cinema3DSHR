@@ -1,16 +1,19 @@
 {
- "n": "39a",
+ "n": "39b",
  "corridas": [
   52248803488,
   52248820809,
   52248837310
  ],
  "mapas": [
-  "nf_azotea",
-  "nf_banco",
-  "nf_club",
-  "nf_datos",
-  "nf_deposito",
-  "nf_obra"
+  "nf_banco_b",
+  "nf_clinica",
+  "nf_clinica_b",
+  "nf_club_b",
+  "nf_datos_b",
+  "nf_deposito_b",
+  "nf_m_subte",
+  "nf_penthouse",
+  "nf_presidencia"
  ]
 }
