@@ -1,5 +1,5 @@
 {
- "n": 38,
+ "n": 39,
  "muestras": 128,
  "env": {
   "PPM_K": 2,
@@ -8,43 +8,58 @@
   "RELLENO_K": 0.75
  },
  "trabajos": {
-  "nf_base": [
+  "nf_m_subte": [
    "todo"
   ],
-  "nf_nucleo_a": [
+  "nf_deptos": [
    "todo"
   ],
-  "nf_nucleo_b": [
+  "nf_hotel": [
    "todo"
   ],
-  "nf_nucleo_c": [
+  "nf_datos": [
    "todo"
   ],
-  "nf_nucleo_0": [
+  "nf_banco": [
    "todo"
   ],
-  "nf_nucleo_1": [
+  "nf_club": [
    "todo"
   ],
-  "nf_nucleo_2": [
+  "nf_penthouse": [
    "todo"
   ],
-  "nf_nucleo_s": [
+  "nf_obra": [
    "todo"
   ],
-  "nf_m_muelles": [
+  "nf_deposito": [
    "todo"
   ],
-  "nf_m_pileta": [
+  "nf_presidencia": [
    "todo"
   ],
-  "nf_m_super": [
+  "nf_clinica": [
    "todo"
   ],
-  "nf_m_tecnica": [
+  "nf_azotea": [
    "todo"
   ],
-  "nf_m_terraza": [
+  "nf_banco_b": [
+   "todo"
+  ],
+  "nf_clinica_b": [
+   "todo"
+  ],
+  "nf_club_b": [
+   "todo"
+  ],
+  "nf_datos_b": [
+   "todo"
+  ],
+  "nf_deposito_b": [
+   "todo"
+  ],
+  "nf_oficinas_b": [
    "todo"
   ]
  },
