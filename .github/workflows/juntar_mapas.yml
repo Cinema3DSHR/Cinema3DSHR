@@ -1,0 +1,29 @@
+name: Mapas de Extracción Vertical — juntar lo ya horneado → Release
+
+# Junta en una Release los sectores que ya terminaron de una o más corridas de «hornear_mapas.yml», aunque falten otros: sirve para ir convirtiendo los módulos
+# completos sin esperar al resto. Se dispara al subir prerender/mapas/juntar.json: {"n": "37a", "corridas": [123, 456], "mapas": ["nf_base"]}.
+on:
+  push:
+    branches: ['ccr-32edc66f-ej3spe']
+    paths: ["prerender/mapas/juntar.json"]
+
+permissions: {contents: write, actions: read}
+
+jobs:
+  juntar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: prerender/mapas/juntar.json, sparse-checkout-cone-mode: false}
+      - run: |
+          J=prerender/mapas/juntar.json; N=$(jq -r .n $J); mkdir -p z r
+          for c in $(jq -r '.corridas[]' $J); do for p in 1 2 3; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$c/artifacts?per_page=100&page=$p" --jq '.artifacts[]|select(.name|startswith("s-"))|[.id,.name]|@tsv'; done; done > lista.tsv
+          for m in $(jq -r '.mapas[]' $J); do
+            mkdir -p "t/$m"; grep -P "\ts-$m-" lista.tsv | xargs -P 8 -L 1 sh -c 'gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "z/$2.zip"' sh
+            for f in z/*.zip; do unzip -qo "$f" -d s; rm "$f"; done
+            for f in s/*; do b=$(basename "$f"); mv "$f" "t/$m/${b#*__}"; done; tar -cf "r/$m.tar" -C "t/$m" .; done
+          ls -la r
+          gh release create "mapas-$N" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Mapas de Extracción Vertical · parte $N" --notes "Sectores ya horneados. Recursos: Poly Haven (CC0)." r/*

@@ -1,0 +1,24 @@
+{
+ "n": "37a",
+ "corridas": [
+  52248803488,
+  52248820809,
+  52248837310
+ ],
+ "mapas": [
+  "nf_base",
+  "nf_deptos",
+  "nf_hotel",
+  "nf_m_banco",
+  "nf_m_cine",
+  "nf_m_cochera_e",
+  "nf_m_cochera_o",
+  "nf_m_deposito_super",
+  "nf_m_electronica",
+  "nf_nucleo_0",
+  "nf_nucleo_1",
+  "nf_nucleo_a",
+  "nf_nucleo_b",
+  "nf_nucleo_c"
+ ]
+}

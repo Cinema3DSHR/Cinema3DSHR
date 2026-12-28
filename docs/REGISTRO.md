@@ -11,7 +11,8 @@
 ## 28/12/2026 — MERIDIANO LIVIANO: toda la torre al doble de definición (`prerender/mapas`, n=37, n=38 y n=39)
 
 - El dueño probó en el teléfono los cuatro sectores convertidos, los notó bien y pidió el mapa completo. Mismos ajustes que n=35 (`PPM_K 2`, `LINDO`, `RELLENO_K 0,75`), para que todos los sectores tengan la misma luz.
-- Van los 39 sectores que faltaban, en tres tandas (máximo 256 trabajos cada una). No van los autos, el helicóptero, el tren que pasa ni las hojas de las puertas: siguen siendo modelos.
+- Van los 42 sectores que faltaban, en tres tandas (máximo 256 trabajos cada una). No van los autos, el helicóptero, el tren que pasa ni las hojas de las puertas: siguen siendo modelos.
+- `juntar_mapas.yml` (nuevo, propio): junta en una Release los sectores que ya terminaron, para ir convirtiéndolos sin esperar a que termine toda la tanda. La tanda 39 se cortó un rato para darle lugar a otra prueba y se retoma con «volver a correr lo que falta».
 
 ## 26/12/2026 — MERIDIANO LIVIANO: horneado de prueba al doble de definición (`prerender/mapas`, n=35 y n=36)
 
