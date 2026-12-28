@@ -32,6 +32,7 @@ Pedido del dueño para la prueba de una planta de oficinas de BLACK VEIL. Carpet
   con cielo, niebla y picos, en 16 franjas. Lo de lejos se junta en la sesión con `horno_fondo_juntar.py`. Nieve, roca, piedra y tablas: `cumbre_nieve.py`.
 * `entrada/cumbre_0.tar.xz` tiene sólo el mapa (se arma con `tools/arte/solo_mapa.py` de Nexus): ni operador, ni ropa, ni fusiles. No toca ninguna producción.
 * `horno_preparar.py`: acepta `"tapas"` (roca que tapa: lo que queda atrás no se hornea). `horno_juntar.py`: usa `revelado.sat`. Los mapas anteriores no cambian.
+- Portada del menú: toma `cumbre` de `pruebas/arte/arte.json` (`arte_menu.yml`, 4 semillas × 72 muestras, 1920 × 864): la estación con el teleférico adelante, sin personajes.
 
 ## BLACK VEIL · horno de mapas (24/12/2026)
 * `pruebas/arte/horno_*.py` + `horno_mapas.yml`: hornea La Represa y El Tren del Oro (autorizado por el dueño) desde la escena fina sobre el modelo liviano del juego.

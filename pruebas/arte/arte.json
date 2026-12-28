@@ -3350,5 +3350,102 @@
    "vineta": 0.0,
    "resplandor": -1.0
   }
+ },
+ "cumbre": {
+  "paquetes": [
+   {
+    "p": "cumbre_0",
+    "solo": "mapa"
+   }
+  ],
+  "cam": {
+   "ojo": [
+    13.0,
+    2.6,
+    129
+   ],
+   "mira": [
+    -0.5,
+    4.0,
+    60
+   ],
+   "lente": 30
+  },
+  "cielo": {
+   "hdri": "kloofendal_48d_partly_cloudy_puresky",
+   "sol": [
+    0.82,
+    0.46,
+    0.25
+   ],
+   "fuerza": 0.9
+  },
+  "sol": {
+   "w": 4.2,
+   "color": [
+    1.0,
+    0.93,
+    0.82
+   ],
+   "ang": 0.6,
+   "alto": 34
+  },
+  "niebla": {
+   "inicio": 70,
+   "fondo": 2000,
+   "color": [
+    0.78,
+    0.86,
+    0.95
+   ],
+   "fuerza": 0.55
+  },
+  "revelado": {
+   "exposicion": -0.1,
+   "sat": 1.08,
+   "vineta": 0.3
+  },
+  "relieve": {
+   "Pico0": [
+    3,
+    0.9,
+    5.0
+   ],
+   "Pico1": [
+    3,
+    0.9,
+    5.0
+   ],
+   "Agujas": [
+    3,
+    4.0,
+    18.0
+   ]
+  },
+  "sin": [
+   "Copos",
+   "Cables_"
+  ],
+  "luz_mapa": {
+   "fuerza": 9.0,
+   "color": [
+    1.0,
+    0.86,
+    0.66
+   ]
+  },
+  "mar_de_nubes": [
+   -34.0,
+   100.0
+  ],
+  "horizonte": [
+   [
+    0.72,
+    0.8,
+    0.9
+   ],
+   0.2
+  ],
+  "extra": "cumbre_nieve.py"
  }
 }
