@@ -1,17 +1,16 @@
 {
- "n": "37b",
+ "n": "39a",
  "corridas": [
   52248803488,
   52248820809,
   52248837310
  ],
  "mapas": [
-  "nf_m_galeria_e",
-  "nf_m_gimnasio",
-  "nf_m_muelles",
-  "nf_m_pileta",
-  "nf_m_super",
-  "nf_nucleo_2",
-  "nf_nucleo_s"
+  "nf_azotea",
+  "nf_banco",
+  "nf_club",
+  "nf_datos",
+  "nf_deposito",
+  "nf_obra"
  ]
 }
