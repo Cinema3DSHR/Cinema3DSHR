@@ -26,6 +26,13 @@ Pedido del dueño para la prueba de una planta de oficinas de BLACK VEIL. Carpet
 
 
 
+## BLACK VEIL · horno de LA CUMBRE (28/12/2026)
+* Mapa nuevo (dos estaciones de teleférico en la montaña), vista previa y render final aprobados por el dueño. Mismo horno (`horno_mapas.yml`): 62 teselas de la estación
+  (`horno/cumbre.npz`, 23,7 megapíxeles) + 17 trabajos de `horno_fondo.py` (toma `h_cumbre_fondo`): la montaña en UNA imagen de 2048 y la foto panorámica de media vuelta
+  con cielo, niebla y picos, en 16 franjas. Lo de lejos se junta en la sesión con `horno_fondo_juntar.py`. Nieve, roca, piedra y tablas: `cumbre_nieve.py`.
+* `entrada/cumbre_0.tar.xz` tiene sólo el mapa (se arma con `tools/arte/solo_mapa.py` de Nexus): ni operador, ni ropa, ni fusiles. No toca ninguna producción.
+* `horno_preparar.py`: acepta `"tapas"` (roca que tapa: lo que queda atrás no se hornea). `horno_juntar.py`: usa `revelado.sat`. Los mapas anteriores no cambian.
+
 ## BLACK VEIL · horno de mapas (24/12/2026)
 * `pruebas/arte/horno_*.py` + `horno_mapas.yml`: hornea La Represa y El Tren del Oro (autorizado por el dueño) desde la escena fina sobre el modelo liviano del juego.
   Paso 1 en la sesión (`horno_preparar.py` → `horno/<mapa>.npz`), paso 2 una máquina por tesela (121), paso 3 `horno_juntar.py` (páginas de 4096 + malla). Quedan

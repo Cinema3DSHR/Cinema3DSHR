@@ -3131,5 +3131,224 @@
     }
    ]
   }
+ },
+ "h_cumbre": {
+  "horno": "cumbre",
+  "minimo": 0.12,
+  "piso_color": 0.3,
+  "paquetes": [
+   {
+    "p": "cumbre_0",
+    "solo": "mapa"
+   }
+  ],
+  "cam": {
+   "ojo": [
+    0,
+    5,
+    203
+   ],
+   "mira": [
+    0,
+    5,
+    0
+   ]
+  },
+  "cielo": {
+   "hdri": "kloofendal_48d_partly_cloudy_puresky",
+   "sol": [
+    0.82,
+    0.46,
+    0.0
+   ],
+   "fuerza": 0.9
+  },
+  "sol": {
+   "w": 4.2,
+   "color": [
+    1.0,
+    0.93,
+    0.82
+   ],
+   "ang": 0.6,
+   "alto": 34
+  },
+  "extra": "cumbre_nieve.py",
+  "luz_mapa": {
+   "fuerza": 9.0,
+   "color": [
+    1.0,
+    0.86,
+    0.66
+   ]
+  },
+  "horizonte": [
+   [
+    0.72,
+    0.8,
+    0.9
+   ],
+   0.2
+  ],
+  "sin_lado": [
+   "tu"
+  ],
+  "sin": [
+   "Copos",
+   "Cables",
+   "Pico1",
+   "Agujas",
+   "Meteo",
+   "Copas",
+   "Veleta",
+   "pano"
+  ],
+  "relieve": {
+   "Pico0": [
+    2,
+    0.9,
+    5.0
+   ]
+  },
+  "cabina_suelta": [
+   60,
+   4,
+   40
+  ],
+  "revelado": {
+   "exposicion": -0.1,
+   "sat": 1.08
+  }
+ },
+ "h_cumbre_fondo": {
+  "horno_py": "horno_fondo.py",
+  "trabajos": [
+   "pico",
+   "c0",
+   "c1",
+   "c2",
+   "c3",
+   "c4",
+   "c5",
+   "c6",
+   "c7",
+   "c8",
+   "c9",
+   "c10",
+   "c11",
+   "c12",
+   "c13",
+   "c14",
+   "c15"
+  ],
+  "fondo": {
+   "pico": 2048,
+   "ancho": 4096,
+   "franjas": 16,
+   "ojo": [
+    0,
+    5.2,
+    203.0
+   ]
+  },
+  "paquetes": [
+   {
+    "p": "cumbre_0",
+    "solo": "mapa"
+   }
+  ],
+  "cam": {
+   "ojo": [
+    0,
+    5,
+    203
+   ],
+   "mira": [
+    0,
+    5,
+    0
+   ]
+  },
+  "cielo": {
+   "hdri": "kloofendal_48d_partly_cloudy_puresky",
+   "sol": [
+    0.82,
+    0.46,
+    0.0
+   ],
+   "fuerza": 0.9
+  },
+  "sol": {
+   "w": 4.2,
+   "color": [
+    1.0,
+    0.93,
+    0.82
+   ],
+   "ang": 0.6,
+   "alto": 34
+  },
+  "extra": "cumbre_nieve.py",
+  "luz_mapa": {
+   "fuerza": 9.0,
+   "color": [
+    1.0,
+    0.86,
+    0.66
+   ]
+  },
+  "horizonte": [
+   [
+    0.72,
+    0.8,
+    0.9
+   ],
+   0.2
+  ],
+  "sin": [
+   "Copos",
+   "Cables",
+   "Pico1",
+   "Meteo",
+   "Copas",
+   "Veleta",
+   "pano",
+   "z_piezas_tele"
+  ],
+  "sin_lado": [
+   "tu"
+  ],
+  "relieve": {
+   "Pico0": [
+    4,
+    0.9,
+    5.0
+   ],
+   "Agujas": [
+    3,
+    4.0,
+    18.0
+   ]
+  },
+  "mar_de_nubes": [
+   -34.0,
+   100.0
+  ],
+  "niebla": {
+   "inicio": 70,
+   "fondo": 2000,
+   "color": [
+    0.78,
+    0.86,
+    0.95
+   ],
+   "fuerza": 0.88
+  },
+  "revelado": {
+   "exposicion": -0.1,
+   "sat": 1.08,
+   "vineta": 0.0,
+   "resplandor": -1.0
+  }
  }
 }

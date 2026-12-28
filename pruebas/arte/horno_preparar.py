@@ -115,6 +115,7 @@ for im, k in enumerate(nombres):
 bm.normal_update(); bm.faces.ensure_lookup_table()
 tapa = bmesh.new(); me = bpy.data.meshes.new("t"); bm.to_mesh(me); tapa.from_mesh(me)
 for _t, q, _a, _b, _c in rects: tapa.faces.new([tapa.verts.new(p) for p in gb(q)])
+for q in D.get("tapas", []): tapa.faces.new([tapa.verts.new(p) for p in gb(q)])               # la roca de atrás (La Cumbre): lo que queda adentro o detrás no se ve
 tapa.normal_update(); bvh = BVHTree.FromBMesh(tapa, epsilon=0.0)
 DIRS = []
 for i in range(48): z_ = math.sqrt(1 - (i + 0.5) / 48); r_ = math.sqrt(1 - z_ * z_); a_ = i * 2.399963; DIRS.append(Vector((math.cos(a_) * r_, math.sin(a_) * r_, z_)))
@@ -151,6 +152,7 @@ print("piecitas pintadas", SAC[0], "triángulos"); print("caras", len(bm.faces),
 def dens(k, n, c):
     gy, gz = c.z, -c.y
     if FONDO and k.startswith("x_"): return 16.0
+    if D.get("mapa") == "cumbre" and k.startswith("x_"): return PPM * 0.5              # canto y contrafuertes: abajo del piso, nunca de cerca
     if ZONAS:                                                                    # todo se mira desde +z y desde abajo; de atrás, sólo en la cámara de muerte
         z = celda(0, gz); return (26.0 if n.z > 0.5 else 34.0 if gy > 9.0 or n.y > 0.5 else 48.0) if z in (1, 3) or gy > 6.0 else PPM * (0.45 if n.y > 0.5 or n.z < -0.5 else 1.0)
     if n.z < -0.5: return PPM * 0.4

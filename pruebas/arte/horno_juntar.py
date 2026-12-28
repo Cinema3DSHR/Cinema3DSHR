@@ -25,7 +25,7 @@ for k, P in enumerate(pags):
     W, H = LADO, -(-int(P.max()) // 256) * 256; tam.append((W, H)); pg = np.zeros((H, W, 4), np.float32); pg[:, :, :3] = 0.12; pg[:, :, 3] = 1
     for t, (q, x, y) in lugar.items():
         if q == k: w, h = [int(v) for v in dim[t]]; b = os.path.join(SRC, nom[t]); L = leer(b + ".exr"); pg[y:y + h, x:x + w, :3] = L + np.maximum(leer(b + "_color.exr"), PISO) * MIN
-    im = bpy.data.images.new("p", W, H, alpha=False, float_buffer=True); im.colorspace_settings.name = "Linear Rec.709"; im.pixels.foreach_set(pg.ravel()); im.save_render(os.path.join(DST, f"{MAPA}_pag{k}.png"), scene=sc); info.append([W, H]); print("página", k, W, H, flush=True)
+    gr = (pg[:, :, :3] @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]; pg[:, :, :3] = np.maximum(gr + (pg[:, :, :3] - gr) * R.get("sat", 1.0), 0); im = bpy.data.images.new("p", W, H, alpha=False, float_buffer=True); im.colorspace_settings.name = "Linear Rec.709"; im.pixels.foreach_set(pg.ravel()); im.save_render(os.path.join(DST, f"{MAPA}_pag{k}.png"), scene=sc); info.append([W, H]); print("página", k, W, H, flush=True)
 # malla: grupos (página, celda, clase): clase 0 = sólido, 1 = tornillos
 G = {}
 for t, (k, x, y) in lugar.items():
