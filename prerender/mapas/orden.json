@@ -1,5 +1,5 @@
 {
- "n": 37,
+ "n": 38,
  "muestras": 128,
  "env": {
   "PPM_K": 2,
@@ -8,37 +8,43 @@
   "RELLENO_K": 0.75
  },
  "trabajos": {
-  "nf_m_banco": [
+  "nf_base": [
    "todo"
   ],
-  "nf_m_cine": [
+  "nf_nucleo_a": [
    "todo"
   ],
-  "nf_m_cochera_e": [
+  "nf_nucleo_b": [
    "todo"
   ],
-  "nf_m_cochera_o": [
+  "nf_nucleo_c": [
    "todo"
   ],
-  "nf_m_deposito_super": [
+  "nf_nucleo_0": [
    "todo"
   ],
-  "nf_m_electronica": [
+  "nf_nucleo_1": [
    "todo"
   ],
-  "nf_m_galeria_e": [
+  "nf_nucleo_2": [
    "todo"
   ],
-  "nf_m_galeria_o": [
+  "nf_nucleo_s": [
    "todo"
   ],
-  "nf_m_gimnasio": [
+  "nf_m_muelles": [
    "todo"
   ],
-  "nf_m_laboratorio": [
+  "nf_m_pileta": [
    "todo"
   ],
-  "nf_m_armeria": [
+  "nf_m_super": [
+   "todo"
+  ],
+  "nf_m_tecnica": [
+   "todo"
+  ],
+  "nf_m_terraza": [
    "todo"
   ]
  },
