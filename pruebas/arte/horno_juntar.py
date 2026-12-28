@@ -11,6 +11,10 @@ falta = [n for n in nom if not os.path.exists(os.path.join(SRC, n + ".exr"))]
 if falta: raise SystemExit("faltan teselas: " + " ".join(falta))
 def leer(r):
     i = bpy.data.images.load(r); w, h = i.size; q = np.empty(w * h * 4, dtype=np.float32); i.pixels.foreach_get(q); bpy.data.images.remove(i); return q.reshape(h, w, 4)[:, :, :3]
+RIN = T.get("rincones")                   # [luz de más, hasta qué luz]: levanta SÓLO los rincones oscuros (adentro de una casa) con el color del material; lo iluminado no pierde contraste
+def rincon(L, C):
+    if not RIN: return 0.0
+    k = np.array([0.2126, 0.7152, 0.0722], np.float32); C = np.maximum(C, 0.10); return C * (RIN[0] * np.clip(1 - (L @ k) / (C @ k) / RIN[1], 0, 1))[..., None]
 # reparto en páginas (contorno, de abajo para arriba)
 pags = []; lugar = {}
 for t in sorted(range(len(nom)), key=lambda t: (-dim[t][1], -dim[t][0])):
@@ -24,7 +28,7 @@ tam = []; info = []
 for k, P in enumerate(pags):
     W, H = LADO, -(-int(P.max()) // 256) * 256; tam.append((W, H)); pg = np.zeros((H, W, 4), np.float32); pg[:, :, :3] = 0.12; pg[:, :, 3] = 1
     for t, (q, x, y) in lugar.items():
-        if q == k: w, h = [int(v) for v in dim[t]]; b = os.path.join(SRC, nom[t]); L = leer(b + ".exr"); pg[y:y + h, x:x + w, :3] = L + np.maximum(leer(b + "_color.exr"), PISO) * MIN
+        if q == k: w, h = [int(v) for v in dim[t]]; b = os.path.join(SRC, nom[t]); L = leer(b + ".exr"); C = leer(b + "_color.exr"); pg[y:y + h, x:x + w, :3] = L + np.maximum(C, PISO) * MIN + rincon(L, C)
     gr = (pg[:, :, :3] @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]; pg[:, :, :3] = np.maximum(gr + (pg[:, :, :3] - gr) * R.get("sat", 1.0), 0); im = bpy.data.images.new("p", W, H, alpha=False, float_buffer=True); im.colorspace_settings.name = "Linear Rec.709"; im.pixels.foreach_set(pg.ravel()); im.save_render(os.path.join(DST, f"{MAPA}_pag{k}.png"), scene=sc); info.append([W, H]); print("página", k, W, H, flush=True)
 # malla: grupos (página, celda, clase): clase 0 = sólido, 1 = tornillos
 G = {}

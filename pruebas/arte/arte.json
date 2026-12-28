@@ -3135,6 +3135,7 @@
  "h_cumbre": {
   "horno": "cumbre",
   "minimo": 0.12,
+  "rincones": [0.36, 0.4],
   "piso_color": 0.3,
   "paquetes": [
    {

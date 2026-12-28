@@ -34,6 +34,8 @@ Pedido del dueño para la prueba de una planta de oficinas de BLACK VEIL. Carpet
 * `horno_preparar.py`: acepta `"tapas"` (roca que tapa: lo que queda atrás no se hornea). `horno_juntar.py`: usa `revelado.sat`. Los mapas anteriores no cambian.
 - Pedido 6: se canceló el 5 antes de que arrancara (seguía en la cola): la pala del pisanieves tenía espesor cero y el tubo del cañón de nieve estaba abierto atrás. Modelo corregido.
 - Portada del menú: toma `cumbre` de `pruebas/arte/arte.json` (`arte_menu.yml`, 4 semillas × 72 muestras, 1920 × 864): la estación con el teleférico adelante, sin personajes.
+- **Terminado:** corridas 52256343201 (81 trabajos, todos bien; la montaña en una imagen tardó cerca de una hora en su máquina) y 52254012470 (portada). Instalado en el juego.
+- `horno_juntar.py` acepta `"rincones": [luz de más, hasta qué luz]` en `arte.json` (sólo lo usa `h_cumbre`): levanta lo que quedó casi negro sin tocar lo iluminado. Los otros mapas salen igual que antes.
 
 ## BLACK VEIL · horno de mapas (24/12/2026)
 * `pruebas/arte/horno_*.py` + `horno_mapas.yml`: hornea La Represa y El Tren del Oro (autorizado por el dueño) desde la escena fina sobre el modelo liviano del juego.
