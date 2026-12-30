@@ -377,7 +377,7 @@ for i, l in enumerate(S["luces"]):
     if l.get("a"): lo.rotation_euler = (gb(*l["a"]) - lo.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS; cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = int(S.get("rebotes", 6)); cy.diffuse_bounces = int(S.get("rebotes", 4)); cy.glossy_bounces = 4 if LINDO else 2; cy.transmission_bounces = 4; cy.sample_clamp_indirect = 5; cy.seed = 1234; cy.use_light_tree = True
 sc.view_settings.view_transform = "AgX"
-for lk in ("AgX - Medium High Contrast", "Medium High Contrast"):
+for lk in ([S["look"]] if S.get("look") else []) + ["AgX - Medium High Contrast", "Medium High Contrast"]:
     try: sc.view_settings.look = lk; break
     except Exception: pass
 sc.view_settings.exposure = exposicion(); sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "8"

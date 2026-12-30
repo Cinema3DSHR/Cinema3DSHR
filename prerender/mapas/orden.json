@@ -1,8 +1,8 @@
 {
- "n": 41,
- "muestras": 40,
+ "n": 42,
+ "muestras": 192,
  "env": {
-  "PPM_K": 0.45,
+  "PPM_K": 1.5,
   "LINDO": 0.007,
   "LINEAS": 0.22,
   "RELLENO_K": 1.0
@@ -13,5 +13,5 @@
    "todo"
   ]
  },
- "nota": "AVIÓN DE CARGA: borrador en baja (34 px/m, 40 muestras) para que el dueño lo vea en 3D antes del horneado final"
+ "nota": "AVIÓN DE CARGA, horneado final aprobado por el dueño (30/12/2026): 54 zonas a 150 px/m, 8 rebotes, y 6 fotos = 60 máquinas"
 }
