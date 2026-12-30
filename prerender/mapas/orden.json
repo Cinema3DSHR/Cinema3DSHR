@@ -1,22 +1,17 @@
 {
- "n": 43,
- "muestras": 96,
+ "n": 44,
+ "muestras": 192,
  "env": {
-  "PPM_K": 1.5,
+  "PPM_K": 1.0,
   "LINDO": 0.007,
   "LINEAS": 0.22,
   "RELLENO_K": 1.0
  },
  "trabajos": {
-  "avion_pa": [
-   "fotos:800"
-  ],
-  "avion_pb": [
-   "fotos:800"
-  ],
-  "avion_pc": [
-   "fotos:800"
+  "avion": [
+   "fotos:1280",
+   "todo"
   ]
  },
- "nota": "AVIÓN: prueba de tres iluminaciones con fotos chicas (el horneado n=42 salió demasiado oscuro)"
+ "nota": "AVIÓN DE CARGA, horneado corregido: más luz (la tanda 42 salió casi negra), 86 zonas parejas a 100 px/m, 8 rebotes, y 6 fotos"
 }
