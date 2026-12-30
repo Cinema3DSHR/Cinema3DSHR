@@ -79,4 +79,14 @@ EMI = {   # brillan: color sRGB, fuerza
 CARTEL = {"cartel": ((0.86, 0.86, 0.83), (0.07, 0.07, 0.09)), "cartel_amarillo": ((0.92, 0.70, 0.08), (0.05, 0.05, 0.05)), "cartel_rojo": ((0.64, 0.07, 0.06), (0.95, 0.95, 0.95)), "cartel_verde": ((0.04, 0.42, 0.22), (0.95, 1, 0.95)),
           "cartel_azul": ((0.07, 0.24, 0.50), (0.95, 0.95, 0.98)), "cartel_negro": ((0.07, 0.08, 0.09), (0.92, 0.93, 0.93)), "cartel_ambar": ((0.07, 0.07, 0.07), (1.0, 0.66, 0.12))}
 EMI_CARTEL = {"cartel_verde": 1.3, "cartel_ambar": 1.6}
+T.update({   # avión de carga
+    "avion_piso": ("metal_plate_02", (0.25, 0.26, 0.275), 1.9, 0.42, 0.35, 1.15), "goma_piso": ("garage_floor", (0.105, 0.11, 0.115), 1.6, 0.75, 0, 1.0), "alu_claro": ("metal_plate_02", (0.44, 0.45, 0.46), 1.2, 0.34, 0.65, 1.0), "alu_bandeja": ("metal_plate", (0.52, 0.53, 0.54), 0.8, 0.38, 0.6, 1.0),
+    "avion_casco": ("rusty_painted_metal", (0.285, 0.31, 0.315), 2.2, 0.55, 0.2, 0.9), "avion_panel": ("rusty_painted_metal", (0.36, 0.385, 0.385), 1.4, 0.5, 0.2, 0.9), "avion_costilla": ("rusty_metal_02", (0.33, 0.35, 0.355), 1.3, 0.46, 0.35, 0.5), "avion_mamparo": ("rusty_painted_metal", (0.31, 0.345, 0.35), 2.4, 0.5, 0.2, 0.85),
+    "manta_gris": ("rough_linen", (0.27, 0.285, 0.27), 0.7, 0.95, 0, 1.0), "manta_oscura": ("rough_linen", (0.185, 0.195, 0.19), 0.7, 0.95, 0, 1.0), "lona_oliva": ("rough_linen", (0.275, 0.29, 0.20), 0.6, 0.9, 0, 1.05), "lona_arena": ("rough_linen", (0.47, 0.41, 0.31), 0.6, 0.9, 0, 1.05),
+    "caja_verde": ("rusty_painted_metal", (0.215, 0.275, 0.185), 1.1, 0.5, 0.05, 0.95), "caja_gris": ("rusty_painted_metal", (0.365, 0.37, 0.375), 1.1, 0.5, 0.05, 0.95), "caja_azul": ("rusty_painted_metal", (0.13, 0.205, 0.31), 1.1, 0.5, 0.05, 0.95), "caja_arena": ("rusty_painted_metal", (0.53, 0.46, 0.335), 1.1, 0.5, 0.05, 0.95), "caja_medica": ("rusty_painted_metal", (0.74, 0.74, 0.71), 1.1, 0.45, 0.05, 0.5),
+    "correa_amarilla": ("rough_linen", (0.84, 0.58, 0.07), 0.16, 0.85, 0, 0.8), "correa_arena": ("rough_linen", (0.60, 0.51, 0.36), 0.16, 0.85, 0, 0.8), "madera_cajon_b": ("rough_wood", (0.52, 0.375, 0.225), 0.9, 0.95, 0, 1.0), "rojo_avion": ("rusty_painted_metal", (0.62, 0.06, 0.045), 1.2, 0.4, 0.1, 0.6), "naranja_avion": ("rusty_painted_metal", (0.74, 0.31, 0.06), 1.0, 0.5, 0.05, 0.7),
+})
+COL.update({"costura": (0.12, 0.125, 0.12), "franja_avion": (0.84, 0.61, 0.07)})
+EMI.update({"baliza_roja": ((1.0, 0.07, 0.04), 13.0), "lampara_calida": ((1.0, 0.80, 0.54), 10.0)})
+CARTEL.update({"estencil": ((0.78, 0.74, 0.62), (0.10, 0.09, 0.08)), "estencil_caja": ((0.085, 0.10, 0.075), (0.88, 0.76, 0.34)), "cartel_ambar_v": ((0.93, 0.64, 0.06), (0.05, 0.05, 0.05))})
 VIDRIOS = {"vidrio_ext", "vidrio_lab", "agua", "vidrio_pano"}       # no se hornean: los dibuja el juego

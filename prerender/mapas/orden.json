@@ -1,16 +1,17 @@
 {
- "n": 40,
- "muestras": 128,
+ "n": 41,
+ "muestras": 40,
  "env": {
-  "PPM_K": 2,
+  "PPM_K": 0.45,
   "LINDO": 0.007,
   "LINEAS": 0.22,
-  "RELLENO_K": 0.75
+  "RELLENO_K": 1.0
  },
  "trabajos": {
-  "nf_oficinas_b": [
-   "z07"
+  "avion": [
+   "fotos:1280",
+   "todo"
   ]
  },
- "nota": "MERIDIANO LIVIANO: el archivo de oficinas_b, que en la tanda 39 quedó trabado"
+ "nota": "AVIÓN DE CARGA: borrador en baja (34 px/m, 40 muestras) para que el dueño lo vea en 3D antes del horneado final"
 }

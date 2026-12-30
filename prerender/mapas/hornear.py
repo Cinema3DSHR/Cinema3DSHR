@@ -375,7 +375,7 @@ for i, l in enumerate(S["luces"]):
     ld.energy = float(l["e"]) * LK; ld.color = tuple(l["color"]); lo = bpy.data.objects.new(ld.name, ld); sc.collection.objects.link(lo); lo.location = gb(x, y, z)
     if t == "panel": lf = bpy.data.lights.new("r%d" % i, "POINT"); lf.energy = ld.energy * 0.16; lf.color = ld.color; lf.shadow_soft_size = 0.3; lq = bpy.data.objects.new(lf.name, lf); sc.collection.objects.link(lq); lq.location = gb(x, y - 0.55, z)      # el tubo también alumbra para arriba y a los costados
     if l.get("a"): lo.rotation_euler = (gb(*l["a"]) - lo.location).to_track_quat("-Z", "Y").to_euler()
-sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS; cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = 6; cy.diffuse_bounces = 4; cy.glossy_bounces = 4 if LINDO else 2; cy.transmission_bounces = 4; cy.sample_clamp_indirect = 5; cy.seed = 1234; cy.use_light_tree = True
+sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUESTRAS; cy.use_adaptive_sampling = False; cy.use_denoising = False; cy.max_bounces = int(S.get("rebotes", 6)); cy.diffuse_bounces = int(S.get("rebotes", 4)); cy.glossy_bounces = 4 if LINDO else 2; cy.transmission_bounces = 4; cy.sample_clamp_indirect = 5; cy.seed = 1234; cy.use_light_tree = True
 sc.view_settings.view_transform = "AgX"
 for lk in ("AgX - Medium High Contrast", "Medium High Contrast"):
     try: sc.view_settings.look = lk; break
@@ -492,7 +492,7 @@ if MODO == "revisar":
     print("TOTAL %d triángulos · ≈ %.0f Mpx · ≈ %.0f MB en la GPU · %.0f s" % (tt, mpx / 1e6, mpx / 1e6 * 0.667, time.time() - T0)); sys.exit(0)
 
 # ================================================================== HORNEAR UNA ZONA
-APAGA = {"panel_luz", "farol_on", "pantalla_tela", "vidrio_luz"}       # materiales que brillan sólo con la luz de la sala prendida
+APAGA = set(S.get("apaga", ["panel_luz", "farol_on", "pantalla_tela", "vidrio_luz"]))       # materiales que brillan sólo con la luz de la sala prendida
 def hornear(zid):
     k = next(i for i, z in enumerate(ZONAS) if z["id"] == zid); z = ZONAS[k]; idx, e, n0 = preparar(k)
     print(zid, "caras", n0, "→ a la vista", len(idx), "· %.0f s" % (time.time() - T0))
@@ -549,7 +549,7 @@ def hornear(zid):
     bk.normal_space = "OBJECT"; bpy.ops.object.bake(type="NORMAL"); q = np.empty(n * n * 4, np.float32); no.pixels.foreach_get(q); q = q.reshape(-1, 4); q[:, :3] = q[:, :3] * 2 - 1; no.pixels.foreach_set(q.ravel()); cy.samples = m0
     guardar(im, os.path.join(OUT, zid + ".png"), (al, no))
     if S.get("apagada") and not z.get("esc") and not z.get("sin_apagada"):                         # la misma zona con las lámparas cortadas (quedan luna, pantallas y emergencia), a media resolución
-        w.light_settings.ao_factor = RELLENO * 0.5
+        w.light_settings.ao_factor = RELLENO * (1.0 if S.get("apaga") else 0.5)                       # («apaga»: sólo se cortan ésas —las balizas del avión— y lo demás queda igual)
         for i, l in enumerate(S["luces"]):
             if not l.get("sigue"):
                 for nl in ("l%d" % i, "r%d" % i):
