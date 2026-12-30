@@ -1,5 +1,9 @@
 # Registro
 
+## 30/12/2026 — Extracción Vertical: AVIÓN DE CARGA (`prerender/mapas`, n=41, CANCELADA)
+- La corrida n=41 (borrador en baja) se lanzó por error antes de que el dueño viera el avión en 3D; se canceló al rato y no dejó Release. El horneado final espera su aprobación.
+- `hornear.py`: rebotes por mapa (`rebotes`) y lista propia de materiales que se apagan (`apaga`); los mapas anteriores quedan igual. `materiales.py`: materiales del avión.
+
 ## 27/12/2026 — Extracción Vertical: retoque de las texturas de las 71 armas (sin horneado nuevo)
 - Parte de la Release `armas-texturas-v3` de este repositorio, que queda intacta: contornos, ranuras y grabados se agregaron en el repositorio del juego (`tools/objetos/retoque_armas.py`). No se lanzó ningún render ni se tocaron producciones.
 
