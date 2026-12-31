@@ -40,7 +40,7 @@ def mancha(nt, o, escala, desde, hasta, color, fuerza, estira=(1, 1, 1), abajo=N
     m = nodo(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MIX"); nt.links.new(f, m.inputs[0]); nt.links.new(o, m.inputs[6]); m.inputs[7].default_value = (*color, 1); return m.outputs[2]
 def bloque_ex(nt, o):
     o = mancha(nt, o, 0.9, 0.50, 0.72, (0.075, 0.072, 0.062), 0.55, (1, 1, 0.16))                      # chorreaduras de lluvia
-    o = mancha(nt, o, 1.7, 0.56, 0.70, (0.42, 0.40, 0.36), 0.45)                                      # salitre
+    o = mancha(nt, o, 7.0, 0.55, 0.80, (0.46, 0.43, 0.37), 0.30, (1, 1, 0.5))                                      # salitre
     o = mancha(nt, o, 2.2, 0.38, 0.62, (0.050, 0.062, 0.026), 0.80, abajo=0.75); return o               # verdín al pie
 def suelo_ex(nt, o):
     t = nodo(nt, "ShaderNodeTexImage", image=img("forrest_ground_01_diff")); uv = nodo(nt, "ShaderNodeUVMap"); nt.links.new(uv.outputs[0], t.inputs[0]); g = nodo(nt, "ShaderNodeNewGeometry"); r = nodo(nt, "ShaderNodeTexNoise"); r.inputs["Scale"].default_value = 0.45; r.inputs["Detail"].default_value = 6
@@ -68,7 +68,7 @@ class Malla:
         me.materials.append(m); o = bpy.data.objects.new(n, me); sc.collection.objects.link(o); return o
 I3 = Matrix.Identity(3); X, Z = 18.0, 12.0
 # ---- CERCO: bloques de 40 × 20 trabados, junta hundida, cada uno apenas distinto
-B, J = Malla(), Malla(); gris = lambda k: (k * 1.0, k * 0.99, k * 0.95)
+B, J = Malla(), Malla(); gris = lambda k: (k * 1.42, k * 1.33, k * 1.18)
 def pared(p0, dx, largo):
     ej = Matrix((dx, Vector((0, 0, 1)).cross(dx), (0, 0, 1))).transposed(); J.caja(p0 + dx * largo / 2 + Vector((0, 0, 1.3)) + ej @ Vector((0, 0.1, 0)), (largo, 0.176, 2.6), ej, lambda k, a, b: (a / 1.5, b / 1.5), gris(0.62))
     for f in range(13):
@@ -89,7 +89,8 @@ P, PU, ZU = Malla(), Malla(), Malla(); pilas = {}
 for c in D["caras"]:
     if c[0][0] == "p" and c[0].endswith("t"): pilas[c[0][1:-1]] = (c[1][0] - 0.3, c[1][2] + c[4] / 2, c[4], c[1][1])
 for k, (x, z, w, h) in pilas.items():
-    c0 = gb((x, 0, z)); y = 0.0; ncap = round(h / 0.054); gr = h / ncap; i = 0
+    c0 = gb((x, 0, z)); y = 0.0; ZU.caja(c0 + Vector((0, 0, h / 2 - 0.01)), (0.44, w - 0.16, h - 0.04), I3, lambda f, a, b: (0, 0), (0.05, 0.035, 0.022))      # adentro, oscuro: que no se vea para el otro lado
+    ncap = round(h / 0.054); gr = h / ncap; i = 0
     while i < ncap:
         if i % 5 == 0:                                                 # listones atravesados
             for q in (-0.42, -0.14, 0.14, 0.42): u, v = rnd.random(), rnd.choice(FILA); P.caja(c0 + Vector((0, q * w + rnd.uniform(-0.03, 0.03), (i + 0.5) * gr)), (0.585, 0.06, gr * 0.96), I3, lambda f, a, b: (u + (a if f == 4 or f == 5 else b) * 0.5, v[0] + 0.01), (0.75, 0.72, 0.68), 0.003)
@@ -124,8 +125,8 @@ nt.links.new(a.outputs[0], m.inputs[1]); nt.links.new(b.outputs[0], m.inputs[2])
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree; et = nt.nodes.new("ShaderNodeTexEnvironment"); hi = bpy.data.images.load(R + "/cielo.hdr"); et.image = hi; W, H = hi.size; L = np.array(hi.pixels[:], np.float32).reshape(H, W, 4)[..., :3].sum(2); j, i = np.unravel_index(L.argmax(), L.shape)
 AZ, ALT = math.radians(200), math.radians(50); ds = gb((math.sin(AZ) * math.cos(ALT), math.sin(ALT), -math.cos(AZ) * math.cos(ALT))); fih = (0.5 - (i + 0.5) / W) * 2 * math.pi; mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, fih - math.atan2(ds.y, ds.x)); tc = nt.nodes.new("ShaderNodeTexCoord"); vm = nt.nodes.new("ShaderNodeVectorMath"); vm.operation = "MINIMUM"; vm.inputs[1].default_value = (8,) * 3
 nt.links.new(tc.outputs["Generated"], mp.inputs[0]); nt.links.new(mp.outputs[0], et.inputs[0]); nt.links.new(et.outputs[0], vm.inputs[0]); nt.links.new(vm.outputs[0], nt.nodes["Background"].inputs[0]); nt.nodes["Background"].inputs[1].default_value = 1.45
-ld = bpy.data.lights.new("sol", "SUN"); ld.energy = 4.2; ld.color = (1.0, 0.94, 0.84); ld.angle = math.radians(1.2); lo = bpy.data.objects.new("sol", ld); sc.collection.objects.link(lo); lo.rotation_euler = (-ds).to_track_quat("-Z", "Y").to_euler()
-r = sc.render; r.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUE; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.02; cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"; cy.max_bounces = 8; cy.seed = 3; cy.use_fast_gi = True; cy.fast_gi_method = "ADD"; w.light_settings.ao_factor = 0.22; w.light_settings.distance = 2.5
+ld = bpy.data.lights.new("sol", "SUN"); ld.energy = 3.7; ld.color = (1.0, 0.94, 0.84); ld.angle = math.radians(7); lo = bpy.data.objects.new("sol", ld); sc.collection.objects.link(lo); lo.rotation_euler = (-ds).to_track_quat("-Z", "Y").to_euler()
+r = sc.render; r.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = MUE; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.02; cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"; cy.max_bounces = 8; cy.seed = 3; cy.use_fast_gi = True; cy.fast_gi_method = "ADD"; w.light_settings.ao_factor = 0.38; w.light_settings.distance = 2.5
 r.use_persistent_data = True; sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = float(os.environ.get("EXPO", "0.35")); r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGB"; r.dither_intensity = 0
 cd = bpy.data.cameras.new("c"); cd.type = "ORTHO"; cd.clip_start = 0.001; cam = bpy.data.objects.new("c", cd); sc.collection.objects.link(cam); sc.camera = cam; os.makedirs(A + "/salida", exist_ok=True)
 carga = [0] * PARTES; mias = []
