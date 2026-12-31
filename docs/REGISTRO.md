@@ -1061,3 +1061,6 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 - n=15: horneado completo de los 16 módulos (cada zona prendida y `_x` = lámparas cortadas a media resolución), `nf_puertas` (5 hojas), foto de presentación a 1920 y `nf_ciudad`: panorámica de 360° recortada en altura (`"pano": 45` en la foto) para lo que se ve por las ventanas.
 - n=16: todo otra vez (menos la ciudad) por cuatro defectos vistos en el juego: autos sin carrocería (mallas cerradas con las caras hacia adentro; ahora `kit.py` las da vuelta), hueco sin piso
   al pie de las escaleras de la planta 0, azulejos con rayas (`"filtrar": 50` = las texturas se promedian a la resolución del horneado antes de usarlas) y zonas apagadas demasiado oscuras (`"expo_apagada": 1.3` pasos).
+
+## 31/12/2026 — TERRENO BALDÍO de Extracción Vertical (`prerender/baldio`, flujo `hornear_baldio.yml`, Releases `baldio-<n>`)
+- Pedido del dueño: cerco de bloques, pilas de tablones y suelo renderizados. 96 caras vistas de frente, ninguna de más de 300 mil píxeles, repartidas entre 60 máquinas (orden del dueño: nunca un pedazo grande en una sola).
