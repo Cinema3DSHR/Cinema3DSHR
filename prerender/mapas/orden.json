@@ -1,6 +1,6 @@
 {
- "n": 45,
- "muestras": 192,
+ "n": 46,
+ "muestras": 64,
  "env": {
   "PPM_K": 1.0,
   "LINDO": 0.007,
@@ -12,5 +12,5 @@
    "fotos:1280"
   ]
  },
- "nota": "TREN DE CARGA XL: sólo las 6 fotos de control, para mirar la luz antes de hornear"
+ "nota": "TREN DE CARGA XL: fotos de control con más luz de relleno (0,6) y exposición 1,55"
 }
