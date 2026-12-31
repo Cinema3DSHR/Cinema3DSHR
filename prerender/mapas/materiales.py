@@ -89,4 +89,10 @@ T.update({   # avión de carga
 COL.update({"costura": (0.12, 0.125, 0.12), "franja_avion": (0.84, 0.61, 0.07)})
 EMI.update({"baliza_roja": ((1.0, 0.07, 0.04), 13.0), "lampara_calida": ((1.0, 0.95, 0.88), 11.0)})
 CARTEL.update({"estencil": ((0.78, 0.74, 0.62), (0.10, 0.09, 0.08)), "estencil_caja": ((0.085, 0.10, 0.075), (0.88, 0.76, 0.34)), "cartel_ambar_v": ((0.93, 0.64, 0.06), (0.05, 0.05, 0.05))})
+T.update({   # tren de carga XL
+    "tren_pared": ("metal_plate_02", (0.235, 0.255, 0.275), 2.2, 0.55, 0.25, 1.0), "tren_costilla": ("rusty_metal_02", (0.17, 0.185, 0.20), 1.3, 0.5, 0.4, 0.6), "tren_piso": ("metal_plate", (0.27, 0.285, 0.30), 1.0, 0.42, 0.5, 1.15), "tren_rejilla": ("metal_grate_rusty", (0.34, 0.35, 0.36), 0.8, 0.5, 0.45, 1.1),
+    "blanco_misil": ("metal_plate_02", (0.74, 0.76, 0.78), 2.6, 0.35, 0.1, 0.35),
+})
+EMI.update({"tubo_blanco": ((0.93, 0.97, 1.0), 12.0), "lucarna": ((0.70, 0.86, 1.0), 2.6)})
+CARTEL.update({"estencil_tren": ((0.235, 0.255, 0.275), (0.80, 0.82, 0.82))})
 VIDRIOS = {"vidrio_ext", "vidrio_lab", "agua", "vidrio_pano"}       # no se hornean: los dibuja el juego
