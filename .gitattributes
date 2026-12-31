@@ -7,3 +7,4 @@ prerender/personajes/geo/*.blend filter=lfs diff=lfs merge=lfs -text
 pruebas/arte/entrada/*.tar.xz filter=lfs diff=lfs merge=lfs -text
 pruebas/nightfall_equipo/geo/*.blend filter=lfs diff=lfs merge=lfs -text
 pruebas/nightfall_equipo/texturas/*.jpg filter=lfs diff=lfs merge=lfs -text
+pruebas/arte/tienda/*.glb filter=lfs diff=lfs merge=lfs -text

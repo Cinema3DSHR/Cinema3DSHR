@@ -1,0 +1,69 @@
+name: "BLACK VEIL · arte de la tienda (maletines, cápsulas, habilidades, munición)"
+# pruebas/arte/tienda/: se dispara al tocar pedido.json. Artefacto «tienda-blackveil» (30 días).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/vibrant-knuth-u74xxs"]
+    paths: ["pruebas/arte/tienda/pedido.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {t: "${{ steps.p.outputs.t }}", muestras: "${{ steps.p.outputs.muestras }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/arte/tienda/pedido.json")); T = []
+          de = lambda l, n: [l[i:i + n] for i in range(0, len(l), n)]
+          T += [" ".join(x) for x in de(["maletin:%s:%d" % (m, c) for m in p["maletines"] for c in range(p["cuadros"])], 3)]
+          T += ["capsula:" + c for c in p["capsulas"]] + ["hab:" + h for h in p["habilidades"]] + (["mesa"] if p["mesa"] else [])
+          mu = list(json.load(open("pruebas/arte/fusiles/municiones.json"))) if p["municion"] == "todas" else p["municion"]
+          T += ["muni:" + ",".join(x) for x in de(mu, 5)]
+          print("t=" + json.dumps(T)); print("muestras=" + str(p["muestras"]))
+          PY
+  dibujar:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix: {t: "${{ fromJSON(needs.plan.outputs.t) }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {lfs: false}
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: "blender-${{ env.BLENDER_VERSION }}-linux"}
+      - run: bash pruebas/arte/fusiles/instalar_blender.sh
+      - name: Dibujar
+        env: {MUESTRAS: "${{ needs.plan.outputs.muestras }}"}
+        run: |
+          mkdir -p geo fotos; B="$HOME/blender/blender"; T="${{ matrix.t }}"
+          case "$T" in
+            hab:apuntado|hab:cerrojo|hab:retroceso)
+              for m in comun awm; do "$B" -b -P prerender/fusiles/rifle_builder/build.py -- $m /tmp/x geo --modo alta 2>&1 | grep -E "ALTA|Error|Traceback"; done ;;
+            hab:aire|hab:pulso) git lfs pull -I pruebas/arte/tienda/anatomia.glb ;;
+            muni:*)
+              for m in $(echo "${T#muni:}" | tr , ' '); do "$B" -b -P pruebas/arte/fusiles/foto_municion.py -- pruebas/arte/fusiles/municiones.json fotos $m 2>&1 | grep -E "MUNICION|Error|Traceback|line [0-9]"; [ -s fotos/$m.png ] || exit 1; done
+              exit 0 ;;
+          esac
+          for q in $T; do "$B" -b -P pruebas/arte/tienda/tienda.py -- $q fotos geo pruebas/arte/fusiles/armados.json pruebas/arte/tienda/anatomia.glb 2>&1 | grep -E "TIENDA|PIEZAS|ANATOMIA|Error|Traceback|line [0-9]" | cut -c1-300; done
+          [ -n "$(ls fotos)" ]
+      - uses: actions/upload-artifact@v4
+        with: {name: "ti-${{ strategy.job-index }}", path: fotos, retention-days: 5}
+  juntar:
+    needs: dibujar
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "ti-*", path: fotos, merge-multiple: true}
+      - run: ls fotos | wc -l
+      - uses: actions/upload-artifact@v4
+        with: {name: tienda-blackveil, path: fotos, retention-days: 30}

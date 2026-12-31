@@ -16,6 +16,7 @@ def material():
     c = nt.nodes.new("ShaderNodeVertexColor"); c.layer_name = "col"
     mr = nt.nodes.new("ShaderNodeVertexColor"); mr.layer_name = "mr"; sp = nt.nodes.new("ShaderNodeSeparateColor")
     nt.links.new(mr.outputs[0], sp.inputs[0]); nt.links.new(sp.outputs[0], b.inputs["Metallic"])
+    se = nt.nodes.new("ShaderNodeMath"); se.operation = "MULTIPLY_ADD"; se.inputs[1].default_value = 0.45; se.inputs[2].default_value = 0.05; nt.links.new(sp.outputs[0], se.inputs[0]); nt.links.new(se.outputs[0], b.inputs["Specular IOR Level"])          # la pintura casi no brilla: la punta negra es NEGRA
     tc = nt.nodes.new("ShaderNodeTexCoord")
     # marcas finas del estirado (a lo largo), manoseo y alguna mancha: sin esto el metal parece de plástico
     mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (900, 900, 45); nt.links.new(tc.outputs["Object"], mp.inputs[0])

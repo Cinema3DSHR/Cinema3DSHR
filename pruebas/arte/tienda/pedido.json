@@ -1,0 +1,7 @@
+{
+ "_doc": "BLACK VEIL · qué dibujar (tienda.py y ../fusiles/foto_municion.py). maletines: tipos; cuadros: cuántos por maletín; municion: \"todas\" o lista.",
+ "maletines": ["campo", "tactico", "coleccion"], "cuadros": 16,
+ "capsulas": ["fuego", "veneno", "electrica"],
+ "habilidades": ["pulso", "aire", "apuntado", "recarga", "cerrojo", "retroceso"],
+ "mesa": true, "municion": "todas", "muestras": 200
+}
