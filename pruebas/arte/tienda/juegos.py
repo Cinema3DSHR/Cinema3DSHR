@@ -113,7 +113,8 @@ def sandia():
     camara((.02, -1.62, 1.30), (.17, 0, 1.225), 40, (0, -.10, 1.24), 5.6); revelar("juego_sandias", RJ, False, .1)
 
 # ─────────────────────────────────────────────── LOS TRES MANIQUÍES
-def tres():
+def maniqui():
+    """El torso de gel del juego, con sus huesos y sus órganos, parado en el origen."""
     gel = bpy.data.materials.new("gel"); gel.use_nodes = True; nt = gel.node_tree; L = nt.links.new; b = nt.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (.95, .80, .50, 1); b.inputs["Transmission Weight"].default_value = .90; b.inputs["IOR"].default_value = 1.07; b.inputs["Roughness"].default_value = .06; b.inputs["Subsurface Weight"].default_value = 1; b.inputs["Subsurface Radius"].default_value = (.06, .035, .014); b.inputs["Subsurface Scale"].default_value = 1; b.inputs["Coat Weight"].default_value = .7; b.inputs["Coat Roughness"].default_value = .06
     tr = nt.nodes.new("ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (.93, .84, .66, 1); lp = nt.nodes.new("ShaderNodeLightPath"); mx = nt.nodes.new("ShaderNodeMixShader"); L(lp.outputs["Is Shadow Ray"], mx.inputs[0]); L(b.outputs[0], mx.inputs[1]); L(tr.outputs[0], mx.inputs[2]); sal = nt.nodes["Material Output"]; L(mx.outputs[0], sal.inputs[0])
     va = nt.nodes.new("ShaderNodeVolumeAbsorption"); va.inputs[0].default_value = (.95, .62, .25, 1); va.inputs[1].default_value = 1.1; L(va.outputs[0], sal.inputs[1])
@@ -125,18 +126,24 @@ def tres():
             c = o.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:3]; h = "#%02x%02x%02x" % tuple(int(255 * max(0, min(1, (x * 12.92 if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055)))) for x in c)
             hue = o.name.startswith("hueso"); m = mat(h, .42 if hue else .22, 0, .3, 60); q = m.node_tree.nodes["Principled BSDF"]; q.inputs["Subsurface Weight"].default_value = .25; q.inputs["Subsurface Radius"].default_value = (.01, .004, .003); q.inputs["Subsurface Scale"].default_value = .5; o.data.materials.clear(); o.data.materials.append(m)
         o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
-    print("PIEZAS", len(P)); ac = mat("#3b4149", .4, .8, .2, 30, "#6d747c"); am = mat("#d19a1f", .45, .1, .2, 30)
+    print("PIEZAS", len(P)); return P
+
+def mesa_gel(x, y, ac, am):
+    caja((x, y, .735), (.74, .52, .035), ac, None, .004); caja((x, y, .20), (.80, .62, .03), ac, None, .004)
+    for a in (-.30, .30):
+        for c in (-.21, .21): caja((x + a, y + c, .47), (.06, .06, .5), ac, None, .004)
+    for a in (-.12, .12):
+        for c in (-1, 1): caja((x + a, y + c * .150, .79), (.13, .014, .075), am, None, .003)
+
+def tres():
+    P = maniqui(); ac = mat("#3b4149", .4, .8, .2, 30, "#6d747c"); am = mat("#d19a1f", .45, .1, .2, 30)
     lug = [(0, 0), (1.95, 2.1), (5.0, 5.0)]
     for k, (x, y) in enumerate(lug):
         for o in P:
             q = o if k == 0 else o.copy()
             if k: col.objects.link(q)
             q.location = (x, y, 0)
-        caja((x, y, .735), (.74, .52, .035), ac, None, .004); caja((x, y, .20), (.80, .62, .03), ac, None, .004)
-        for a in (-.30, .30):
-            for c in (-.21, .21): caja((x + a, y + c, .47), (.06, .06, .5), ac, None, .004)
-        for a in (-.12, .12):
-            for c in (-1, 1): caja((x + a, y + c * .150, .79), (.13, .014, .075), am, None, .003)
+        mesa_gel(x, y, ac, am)
         area((x - 1.0, y + 1.0, 2.5), (x, y, 1.3), .7, .7, 42, "#ffd9a6"); area((x + 1.1, y + .7, 1.7), (x, y, 1.3), .25, 1.3, 34, "#8fbcff")
     # la bala, llegando, con su estela
     D = Vector((.93, .36, -.03)).normalized(); I = Vector((-.02, -.14, 1.32)); p = I - D * .40; bala(Matrix.Translation(p) @ D.to_track_quat("X", "Z").to_matrix().to_4x4(), .088, .0112); area(p + Vector((-.1, -.5, .5)), p, .3, .2, 3.0, "#ffffff")
@@ -145,6 +152,36 @@ def tres():
     nave(corre=1.2, frio=1100, tibia=480); mundo("#0c1016", .6); area((-.9, -1.9, 1.9), (0, 0, 1.3), .9, .9, 26, "#ffeed8"); area((1.2, -1.3, .8), (0, 0, 1.2), .5, .5, 7, "#ff9c58")
     sc.cycles.transmission_bounces = 12; sc.cycles.transparent_max_bounces = 24
     camara((-.98, -2.30, 1.47), (.46, 0, 1.235), 40, (0, -.10, 1.3), 4.0); revelar("juego_balas", RJ, False, .1)
+
+# ─────────────────────────────────────────────── LA GUÍA: lo que se ve por la mira (la retícula se dibuja encima al traerla al juego)
+def guia():
+    maniqui(); mesa_gel(0, 0, mat("#3b4149", .4, .8, .2, 30, "#6d747c"), mat("#d19a1f", .45, .1, .2, 30)); nave(corre=1.0, frio=1300, tibia=900)
+    # la manga de viento: sopla para la izquierda
+    po = mat("#30363d", .4, .8); na = [mat("#e0701c", .7), mat("#e9e4da", .7)]; cil((.76, .9, 1.0), .015, 2.0, po, "Z")
+    for k in range(6):
+        a, b = .75 - .092 * k, .75 - .092 * (k + 1); z = 1.93 - .007 * k * k; cil(((a + b) / 2, .9, z - .004), .074 - .0065 * k, .095, na[k % 2], "X", None, .074 - .0065 * (k + 1)).rotation_euler = (0, -math.pi / 2 - .05 * k, 0)
+    area((-1.0, 1.0, 2.5), (0, 0, 1.3), .7, .7, 46, "#ffd9a6"); area((1.1, .7, 1.7), (0, 0, 1.3), .25, 1.3, 38, "#8fbcff"); area((-.9, -1.9, 1.9), (0, 0, 1.3), .9, .9, 30, "#ffeed8"); area((.9, -1.6, 2.6), (.6, .5, 2.1), .6, .6, 26, "#ffffff")
+    mundo("#0c1016", .6); sc.cycles.transmission_bounces = 12; sc.cycles.transparent_max_bounces = 24
+    camara((.35, -9.5, 1.62), (.20, 0, 1.47), 165, (0, 0, 1.4), 4.5); revelar("juego_guia", RJ, False, .1)
+
+# ─────────────────────────────────────────────── EL TIRO LIBRE: la mesada, el rifle y el pasillo con las placas
+def libre():
+    r = fusil("accuracy_international_awm", ()); lo, hi = caj(r); bpy.context.view_layer.update(); ra = bpy.data.objects.new("r", None); col.objects.link(ra)
+    for o in r:
+        if o.parent is None: o.parent = ra
+    z0 = .92; ra.location = (-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2 + .1, z0 - lo.z); ra.rotation_euler = (0, 0, 0)
+    me_ = mat("#2b2f34", .55, .5, .3, 20, "#4b525a"); go = mat("#14161a", .85, 0, .8, 90); caja((.35, .0, z0 - .03), (2.7, .86, .05), me_, None, .006); caja((.0, .02, z0 - .002), (.62, .80, .006), go, None, .003)
+    la = mat("#c79a4a", .2, 1., .05, 160, None, 0, (1, 6, 1)); cu = mat("#b06a3e", .22, 1., .04, 160)
+    def cart(M):
+        q = bpy.data.objects.new("v", None); col.objects.link(q); q.matrix_world = M; R = .00745
+        torno([(0, 0), (0, R * .5), (.0004, R * .93), (.0010, R), (.0026, R), (.0032, R * .86), (.0048, R * .86), (.0060, R * .985), (.052, R * .92), (.0565, R * .60), (.0692, R * .595)], la, q); torno([(.068, R * .575), (.0725, R * .575), (.0790, R * .50), (.0850, R * .36), (.0905, R * .17), (.0932, 0)], cu, q)
+    for k in range(5): cart(Matrix.Translation((.24 + .021 * k, -.20 + .010 * (k % 2), z0)))
+    for x, y, a in ((.30, -.31, .5), (.42, -.27, -.4)): cart(Matrix.Translation((x, y, z0 + .0076)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "Y"))
+    pl = mat("#d8d2c4", .45, .3, .2, 14, "#7b7f84"); ro = mat("#c8321f", .5, .1); po = mat("#3b4149", .4, .8)
+    for x, y, R in ((-.55, 5.2, .22), (.75, 8.5, .24), (-.9, 13, .27), (1.1, 19, .30), (-.4, 28, .34)):
+        cil((x, y, .62), .025, 1.24, po, "Z"); cil((x, y, 1.42), R, .02, pl, "Y", bisel=.004); cil((x, y - .012, 1.42), R * .42, .006, ro, "Y"); area((x - .5, y - 1.4, 2.6), (x, y, 1.42), .5, .5, 30, "#ffe6c4")
+    nave(corre=.0, frio=1200, tibia=900); area((-1.2, -.3, 2.3), (0, 0, z0), .9, .5, 60, "#ffd9a6"); area((1.3, .5, 1.7), (0, .1, z0), .25, 1.4, 50, "#8fbcff"); area((0, -1.2, 2.0), (0, 0, z0), .8, .3, 26, "#ffeed8")
+    mundo("#0c1016", .5); camara((.55, -1.02, 1.37), (.02, .62, 1.06), 32, (0, .0, 1.0), 5.0); revelar("juego_libre", RJ, False, .1)
 
 # ─────────────────────────────────────────────── LAS MEDALLAS del ranking (1 oro, 2 plata, 3 bronce)
 def medalla(n):
@@ -160,5 +197,5 @@ def medalla(n):
     mundo("#1b1e24", .8); camara((0, -7.2, .1), (0, 0, 0), 105); revelar("medalla_%d" % n, (384, 384), True, .1)
 
 if QUE[0] == "medalla": medalla(int(QUE[1]))
-elif QUE[1] == "sandias": sandia()
+elif QUE[1] in ("sandias", "guia", "libre"): {"sandias": sandia, "guia": guia, "libre": libre}[QUE[1]]()
 else: tres()
