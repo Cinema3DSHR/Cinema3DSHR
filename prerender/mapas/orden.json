@@ -1,6 +1,6 @@
 {
- "n": 46,
- "muestras": 64,
+ "n": 47,
+ "muestras": 192,
  "env": {
   "PPM_K": 1.0,
   "LINDO": 0.007,
@@ -9,8 +9,8 @@
  },
  "trabajos": {
   "tren_carga": [
-   "fotos:1280"
+   "todo"
   ]
  },
- "nota": "TREN DE CARGA XL: fotos de control con más luz de relleno (0,6) y exposición 1,55"
+ "nota": "TREN DE CARGA XL: horneado completo, 150 pedazos parejos (≈ 64 m², el mayor 116)"
 }
