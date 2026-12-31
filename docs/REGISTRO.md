@@ -1066,4 +1066,4 @@ y `c90b_c_f.json` (mallas con UV) → Godot arma cajas sin luces y la cámara pu
 - Pedido del dueño: cerco de bloques, pilas de tablones y suelo renderizados. 96 caras vistas de frente, ninguna de más de 300 mil píxeles, repartidas entre 60 máquinas (orden del dueño: nunca un pedazo grande en una sola).
 
 ## 31/12/2026 — TREN DE CARGA XL de Extracción Vertical (`prerender/mapas/datos/tren_carga.json`, flujo `hornear_mapas.yml`)
-- n=45 y n=46: fotos de control; la primera salió oscura (más relleno y exposición en las siguientes). n=47: horneado completo de los 8 tipos de vagón en 150 pedazos parejos (≈ 64 m², el mayor 116) entre las 60 máquinas; lo que se repite entre vagones se hornea una sola vez.
+- n=45 y n=46: fotos de control; la primera salió oscura (más relleno y exposición en las siguientes). n=47: horneado completo de los 8 tipos de vagón en 150 pedazos parejos (≈ 64 m², el mayor 116) entre las 60 máquinas; lo que se repite entre vagones se hornea una sola vez. n=48: sólo 5 pedazos (la mampara del arco estaba dada vuelta).
