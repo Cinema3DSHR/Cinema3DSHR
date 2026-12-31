@@ -12,7 +12,7 @@ env:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: {t: "${{ steps.p.outputs.t }}", muestras: "${{ steps.p.outputs.muestras }}"}
+    outputs: {t: "${{ steps.p.outputs.t }}", muestras: "${{ steps.p.outputs.muestras }}", corrida: "${{ steps.p.outputs.corrida }}", etiqueta: "${{ steps.p.outputs.etiqueta }}"}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -25,10 +25,11 @@ jobs:
           T += ["capsula:" + c for c in p["capsulas"]] + ["hab:" + h for h in p["habilidades"]] + (["mesa"] if p["mesa"] else [])
           mu = list(json.load(open("pruebas/arte/fusiles/municiones.json"))) if p["municion"] == "todas" else p["municion"]
           T += ["muni:" + ",".join(x) for x in de(mu, 5)]
-          print("t=" + json.dumps(T)); print("muestras=" + str(p["muestras"]))
+          print("t=" + json.dumps(T)); print("muestras=" + str(p["muestras"])); print("corrida=" + str(p.get("corrida", ""))); print("etiqueta=" + p["etiqueta"])
           PY
   dibujar:
     needs: plan
+    if: ${{ needs.plan.outputs.corrida == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -59,7 +60,7 @@ jobs:
         with: {name: "ti-${{ strategy.job-index }}", path: fotos, retention-days: 5}
   juntar:
     needs: dibujar
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.dibujar.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -67,3 +68,15 @@ jobs:
       - run: ls fotos | wc -l
       - uses: actions/upload-artifact@v4
         with: {name: tienda-blackveil, path: fotos, retention-days: 30}
+  # Las fotos quedan en una Release: desde las sesiones se bajan de ahí (el depósito de artefactos no es accesible). Con "corrida" en el pedido sólo se publica lo de esa corrida, sin volver a dibujar.
+  publicar:
+    needs: [plan, juntar]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {contents: write, actions: read}
+    env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+    steps:
+      - run: |
+          gh run download "${{ needs.plan.outputs.corrida || github.run_id }}" -n tienda-blackveil -D fotos
+          (cd fotos && zip -q -0 ../fotos.zip *.png); ls fotos | wc -l
+          gh release create "${{ needs.plan.outputs.etiqueta }}" fotos.zip --target "${{ github.sha }}" --title "${{ needs.plan.outputs.etiqueta }}" --notes "Fotos de la tienda de BLACK VEIL (maletines, cápsulas, habilidades y munición)."
