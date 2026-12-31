@@ -1,6 +1,6 @@
 """BLACK VEIL · arte de la tienda y del progreso: los MALETINES abriéndose (fondo transparente, cuadro por cuadro), las CÁPSULAS y las fotos de las HABILIDADES.
   blender -b -P tienda.py -- <qué> <carpeta de salida> [geo de fusiles] [armados.json] [anatomia.glb]
-qué: maletin:<campo|tactico|coleccion>:<cuadro 0–15> · capsula:<fuego|veneno|electrica> · hab:<pulso|aire|apuntado|recarga|cerrojo|retroceso>
+qué: creditos:<1|2|3> · maletin:<campo|tactico|coleccion>:<cuadro 0–15> · capsula:<fuego|veneno|electrica> · hab:<pulso|aire|apuntado|recarga|cerrojo|retroceso>
 Entorno: ESCALA=1.0 (resolución) MUESTRAS=160. Todo se construye acá: no hay modelos ajenos salvo los fusiles y la anatomía del juego."""
 import bpy, sys, os, json, math, random
 from mathutils import Vector, Matrix
@@ -333,7 +333,42 @@ def mesa():
     m = bpy.data.materials.new("b"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); v = nt.nodes.new("ShaderNodeVolumeScatter"); v.inputs["Density"].default_value = .016; v.inputs["Anisotropy"].default_value = .4; nt.links.new(v.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[1]); caja((0, .6, 1.4), (8, 5, 2.79), m, None, 0)
     mundo("#07080a", .6); camara((0, -2.05, 1.12), (0, .035, .200), 30); revelar("mesa", (1920, 864), False, 0)
 
-if QUE[0] == "mesa": mesa()
+# ─────────────────────────────────────────────── LOS CRÉDITOS (la moneda del juego, propia: aro de latón, cara negra y BV en relieve con una mira)
+def moneda(M, mats, R=.020, h=.0036):
+    lat, neg, rel = mats; r = bpy.data.objects.new("mo", None); col.objects.link(r); r.matrix_world = M
+    torno([(.0007, 0), (.0007, R * .78), (0, R * .80), (0, R * .955), (.0004, R * .985), (h - .0004, R * .985), (h, R * .955), (h, R * .80), (h - .0007, R * .78), (h - .0007, 0)], lat, r)
+    n = 72; v, f = [], []          # el canto, estriado
+    for k in range(n * 2):
+        a = math.tau * k / (n * 2); q = R if k % 2 else R * .982
+        v += [(q * math.cos(a), q * math.sin(a), .0005), (q * math.cos(a), q * math.sin(a), h - .0005)]
+    for k in range(n * 2): j = (k + 1) % (n * 2); f.append((k * 2, j * 2, j * 2 + 1, k * 2 + 1))
+    me = bpy.data.meshes.new("e"); me.from_pydata(v, [], f); pon(me, lat, r)
+    for z, cara in ((h - .00068, 1), (.00068, -1)):
+        o = cil((0, 0, z), R * .775, .00012, neg, "Z", r)
+        for k in range(4):          # los cuatro palos de la mira
+            a = k * math.pi / 2; caja((math.cos(a) * R * .66, math.sin(a) * R * .66, z + cara * .0002), (R * .20, R * .035, .0005), rel, r, .0001, 1, (0, 0, a))
+        o = aro((0, 0, z), R * .56, R * .016, rel, "Z", r); o.scale = (1, 1, .8)
+        c = bpy.data.curves.new("t", "FONT"); c.body = "BV"; c.size = R * .72; c.extrude = .00035; c.bevel_depth = .00008; c.align_x = "CENTER"; c.align_y = "CENTER"; c.space_character = .92; c.offset = R * .012
+        o = bpy.data.objects.new("t", c); col.objects.link(o); o.parent = r; o.location = (0, 0, z); c.materials.append(rel)
+        if cara < 0: o.rotation_euler = (math.pi, 0, 0)
+
+def creditos(n):
+    mats = (mat("#c08a3a", .26, 1., .05, 90, "#6d4a1c"), mat("#101215", .42, .6, .25, 40, "#24272c"), mat("#e2b25a", .2, 1., .03, 80, "#a87a34")); h = .0036
+    def pila(x, y, k, giro=0):
+        for i in range(k): moneda(Matrix.Translation((x + random.uniform(-.0009, .0009), y + random.uniform(-.0009, .0009), i * h)) @ Matrix.Rotation(giro + random.uniform(-.5, .5) if i < k - 1 else giro, 4, "Z"), mats)
+    def parada(x, y, z, inc, giro): moneda(Matrix.Translation((x, y, z)) @ Matrix.Rotation(giro, 4, "Z") @ Matrix.Rotation(inc, 4, "X") @ Matrix.Translation((0, 0, -h / 2)), mats)
+    R = .020
+    if n == 1: pila(-.012, .006, 3, .15); parada(.0155, -.006, .0182, 1.20, .35); ancho, alto, dist = .001, .015, .225
+    elif n == 2: pila(-.034, .010, 7, .1); pila(.008, .016, 11, -.2); pila(.044, .004, 4, .3); parada(-.004, -.022, .0185, 1.24, -.12); ancho, alto, dist = .005, .016, .345
+    else:
+        for x, y, k, g in ((-.066, .020, 10, .2), (-.024, .028, 17, -.1), (.020, .030, 22, .15), (.062, .020, 13, -.3), (-.046, -.016, 6, .1), (.044, -.014, 8, .25)): pila(x, y, k, g)
+        parada(.000, -.024, .0186, 1.22, .10); moneda(Matrix.Translation((.080, -.030, 0)) @ Matrix.Rotation(.4, 4, "Z"), mats); moneda(Matrix.Translation((-.084, -.026, 0)) @ Matrix.Rotation(-.3, 4, "Z"), mats); ancho, alto, dist = 0, .030, .60
+    p = caja((0, 0, -.05), (2, 2, .1), mat("#808080", .8), None, 0); p.is_shadow_catcher = True
+    area((-.12, -.30, .34), (0, 0, .02), .5, .10, 2.6, "#fff0da"); area((.10, -.42, .10), (0, 0, .02), .35, .22, 1.5, "#ffe9cc"); area((-.36, -.10, .14), (0, 0, .02), .10, .4, 1.3, "#ffd6a0"); area((.36, .06, .20), (0, 0, .02), .10, .4, 1.7, "#9cc4ff"); area((0, .36, .24), (0, 0, .02), .6, .08, 2.2, "#b8d4ff")
+    mundo("#1b1e24", .5); camara((.02, -dist, dist * .44), (ancho, 0, alto), 85); revelar("creditos_%d" % n, (720, 540), True, .15)
+
+if QUE[0] == "creditos": creditos(int(QUE[1]))
+elif QUE[0] == "mesa": mesa()
 elif QUE[0] == "maletin": maletin(QUE[1], int(QUE[2]))
 elif QUE[0] == "capsula": capsula(QUE[1])
 else: hab(QUE[1])

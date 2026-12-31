@@ -22,7 +22,7 @@ jobs:
           p = json.load(open("pruebas/arte/tienda/pedido.json")); T = []
           de = lambda l, n: [l[i:i + n] for i in range(0, len(l), n)]
           T += [" ".join(x) for x in de(["maletin:%s:%d" % (m, c) for m in p["maletines"] for c in range(p["cuadros"])], 3)]
-          T += ["capsula:" + c for c in p["capsulas"]] + ["hab:" + h for h in p["habilidades"]] + (["mesa"] if p["mesa"] else [])
+          T += ["capsula:" + c for c in p["capsulas"]] + ["hab:" + h for h in p["habilidades"]] + (["mesa"] if p["mesa"] else []) + ["creditos:%d" % n for n in p.get("creditos", [])]
           mu = list(json.load(open("pruebas/arte/fusiles/municiones.json"))) if p["municion"] == "todas" else p["municion"]
           T += ["muni:" + ",".join(x) for x in de(mu, 5)]
           print("t=" + json.dumps(T)); print("muestras=" + str(p["muestras"])); print("corrida=" + str(p.get("corrida", ""))); print("etiqueta=" + p["etiqueta"])
