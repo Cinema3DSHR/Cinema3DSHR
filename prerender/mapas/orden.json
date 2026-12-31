@@ -1,5 +1,5 @@
 {
- "n": 44,
+ "n": 45,
  "muestras": 192,
  "env": {
   "PPM_K": 1.0,
@@ -8,10 +8,9 @@
   "RELLENO_K": 1.0
  },
  "trabajos": {
-  "avion": [
-   "fotos:1280",
-   "todo"
+  "tren_carga": [
+   "fotos:1280"
   ]
  },
- "nota": "AVIÓN DE CARGA, horneado corregido: más luz (la tanda 42 salió casi negra), 86 zonas parejas a 100 px/m, 8 rebotes, y 6 fotos"
+ "nota": "TREN DE CARGA XL: sólo las 6 fotos de control, para mirar la luz antes de hornear"
 }
