@@ -1,16 +1,21 @@
 {
- "_doc": "BLACK VEIL · qué dibujar (tienda.py y ../fusiles/foto_municion.py). maletines: tipos; cuadros: cuántos por maletín; municion: \"todas\" o lista; creditos: 1, 2 y 3 (pocos, varios, muchos).",
+ "_doc": "BLACK VEIL · qué dibujar (tienda.py y ../fusiles/foto_municion.py). maletines: tipos; cuadros: cuántos por maletín; municion: \"todas\" o lista; creditos: 1, 2 y 3 (pocos, varios, muchos); juegos: sandias y balas; medallas: 1, 2 y 3.",
  "maletines": [],
  "cuadros": 16,
  "capsulas": [],
  "habilidades": [],
  "mesa": false,
  "municion": [],
- "creditos": [
+ "creditos": [],
+ "muestras": 384,
+ "etiqueta": "tienda-3",
+ "juegos": [
+  "sandias",
+  "balas"
+ ],
+ "medallas": [
   1,
   2,
   3
- ],
- "muestras": 256,
- "etiqueta": "tienda-2"
+ ]
 }

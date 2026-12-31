@@ -22,7 +22,7 @@ jobs:
           p = json.load(open("pruebas/arte/tienda/pedido.json")); T = []
           de = lambda l, n: [l[i:i + n] for i in range(0, len(l), n)]
           T += [" ".join(x) for x in de(["maletin:%s:%d" % (m, c) for m in p["maletines"] for c in range(p["cuadros"])], 3)]
-          T += ["capsula:" + c for c in p["capsulas"]] + ["hab:" + h for h in p["habilidades"]] + (["mesa"] if p["mesa"] else []) + ["creditos:%d" % n for n in p.get("creditos", [])]
+          T += ["capsula:" + c for c in p["capsulas"]] + ["hab:" + h for h in p["habilidades"]] + (["mesa"] if p["mesa"] else []) + ["creditos:%d" % n for n in p.get("creditos", [])] + ["juego:" + j for j in p.get("juegos", [])] + ["medalla:%d" % n for n in p.get("medallas", [])]
           mu = list(json.load(open("pruebas/arte/fusiles/municiones.json"))) if p["municion"] == "todas" else p["municion"]
           T += ["muni:" + ",".join(x) for x in de(mu, 5)]
           print("t=" + json.dumps(T)); print("muestras=" + str(p["muestras"])); print("corrida=" + str(p.get("corrida", ""))); print("etiqueta=" + p["etiqueta"])
@@ -50,6 +50,7 @@ jobs:
             hab:apuntado|hab:cerrojo|hab:retroceso)
               for m in comun awm; do "$B" -b -P prerender/fusiles/rifle_builder/build.py -- $m /tmp/x geo --modo alta 2>&1 | grep -E "ALTA|Error|Traceback"; done ;;
             hab:aire|hab:pulso) git lfs pull -I pruebas/arte/tienda/anatomia.glb ;;
+            juego:balas) git lfs pull -I pruebas/arte/tienda/gel.glb ;;
             muni:*)
               for m in $(echo "${T#muni:}" | tr , ' '); do "$B" -b -P pruebas/arte/fusiles/foto_municion.py -- pruebas/arte/fusiles/municiones.json fotos $m 2>&1 | grep -E "MUNICION|Error|Traceback|line [0-9]"; [ -s fotos/$m.png ] || exit 1; done
               exit 0 ;;

@@ -1,6 +1,6 @@
 """BLACK VEIL · arte de la tienda y del progreso: los MALETINES abriéndose (fondo transparente, cuadro por cuadro), las CÁPSULAS y las fotos de las HABILIDADES.
   blender -b -P tienda.py -- <qué> <carpeta de salida> [geo de fusiles] [armados.json] [anatomia.glb]
-qué: creditos:<1|2|3> · maletin:<campo|tactico|coleccion>:<cuadro 0–15> · capsula:<fuego|veneno|electrica> · hab:<pulso|aire|apuntado|recarga|cerrojo|retroceso>
+qué: juego:<sandias|balas> · medalla:<1|2|3> (juegos.py) · creditos:<1|2|3> · maletin:<campo|tactico|coleccion>:<cuadro 0–15> · capsula:<fuego|veneno|electrica> · hab:<pulso|aire|apuntado|recarga|cerrojo|retroceso>
 Entorno: ESCALA=1.0 (resolución) MUESTRAS=160. Todo se construye acá: no hay modelos ajenos salvo los fusiles y la anatomía del juego."""
 import bpy, sys, os, json, math, random
 from mathutils import Vector, Matrix
@@ -368,6 +368,7 @@ def creditos(n):
     mundo("#1b1e24", .5); camara((.02, -dist, dist * .44), (ancho, 0, alto), 85); revelar("creditos_%d" % n, (720, 540), True, .15)
 
 if QUE[0] == "creditos": creditos(int(QUE[1]))
+elif QUE[0] in ("juego", "medalla"): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "juegos.py")).read())
 elif QUE[0] == "mesa": mesa()
 elif QUE[0] == "maletin": maletin(QUE[1], int(QUE[2]))
 elif QUE[0] == "capsula": capsula(QUE[1])
