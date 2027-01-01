@@ -4,7 +4,7 @@ name: "BLACK VEIL · fotos de estudio de los fusiles y escenas del armero"
 on:
   workflow_dispatch:
   push:
-    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    branches: ["claude/vibrant-knuth-u74xxs"]
     paths: ["pruebas/arte/fusiles/pedido.json"]
 permissions:
   contents: read

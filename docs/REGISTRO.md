@@ -1,5 +1,11 @@
 # Registro
 
+## BLACK VEIL · 11 fusiles nuevos y accesorios modulares (1/1/2027)
+Pedido del dueño: salen de la lista los once fusiles más grandes y entran once de tamaño normal; además, accesorios que sirvan para todos. `prerender/fusiles/` (mismo horno de siempre,
+`hornear_fusiles.yml`, Release `fusiles-tex-v18`): los once nuevos, el juego `modular` (4 miras, 3 bocas, 3 camisas de cañón, 2 kits de cargador, 3 de culata, 2 bípodes) y seis que se
+rehacen porque tenían una mancha horneada (SR-25, C20, Mk 12, M110, Tikka y 700 MLR). Los flujos `hornear_fusiles.yml` y `fotos_fusiles.yml` ahora se disparan en la rama de la sesión.
+No toca las producciones.
+
 ## NIGHTFALL LAB: horneado del equipo del operador (25/12/2026)
 Pedido del dueño: texturas reales y versión liviana de chalecos, cinturones, cascos, tres sombreros (selva, patrulla, monte), auriculares, lentes, visión nocturna y pistolas propias (20 piezas; segunda pasada el 25/12: espalda de los chalecos corregida y lo que se saca —cargadores— horneado aparte). Carpeta propia `pruebas/nightfall_equipo/` y flujo propio `hornear_equipo.yml`
 (una máquina por pieza; arranca al subir `pruebas/nightfall_equipo/pedido.json`; sale en la Release `nightfall-equipo-v1`). Cada pieza va de su versión en alta (hasta 257 mil caras) a la de juego (219 a 4.776 triángulos) en un mapa de relieve y uno de dibujo. · `nightfall-equipo-v5` (26/12): las jeringas pasan del cinturón al pecho, a la izquierda. · `nightfall-equipo-v6` (26/12): dos mochilas mini tácticas (`mo_*`) y las vendas y torniquetes que quedan puestos (`cu_puesto`).

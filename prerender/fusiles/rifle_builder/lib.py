@@ -200,6 +200,8 @@ def cut(o, cutter, solver="EXACT"):
     m.operation = "DIFFERENCE"
     m.object = cutter
     # en la versión alta siempre EXACT: el FAST deja caras largas y finas que el bisel sombrea con rayas (se hornean)
+    if solver == "FAST" and bpy.app.version >= (5, 0, 0):
+        solver = "FLOAT"          # Blender 5 le cambió el nombre (las máquinas de Cinema3DSHR usan 4.2)
     m.solver = "EXACT" if MODO == "alta" else solver
     cutter.hide_render = True
     cutter.hide_viewport = True

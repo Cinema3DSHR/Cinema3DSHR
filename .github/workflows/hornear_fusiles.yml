@@ -13,7 +13,7 @@ on:
         description: "archivo de pedido"
         default: "prerender/fusiles/pedido.json"
   push:
-    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    branches: ["claude/vibrant-knuth-u74xxs"]
     paths: ["prerender/fusiles/pedido.json"]
 
 permissions:

@@ -1,13 +1,28 @@
 {
  "_doc": "Pedido de horneado de fusiles de BLACK VEIL (hornear_fusiles.yml). fusiles = módulos de prerender/fusiles/rifle_builder (copia de tools/rifle_builder de Operación Nexus). res = lado del atlas horneado (Nexus lo achica a full/media/baja), muestras de Cycles, mosaicos = G (G×G máquinas por fusil).",
- "tag": "fusiles-tex-v17",
+ "tag": "fusiles-tex-v18",
  "fusiles": [
-  "ntw20",
-  "alligator",
-  "anzio20"
+  "modular",
+  "lynx",
+  "hti",
+  "vykhlop",
+  "badnews",
+  "tac338",
+  "minihecate",
+  "ballista",
+  "msr",
+  "dvl10",
+  "mk20",
+  "sigcross",
+  "sr25",
+  "c20",
+  "mk12",
+  "m110",
+  "tikka",
+  "remington700mlr"
  ],
  "res": 4096,
  "muestras": 16,
- "lanzado": "22/12/2026 v17 (NTW-20, Alligator, Anzio 20 mm)",
- "mosaicos": 4
+ "lanzado": "1/1/2027 v18 (11 fusiles nuevos, accesorios modulares y 6 rehechos por manchas)",
+ "mosaicos": 3
 }

@@ -61,15 +61,15 @@ def receiver():
     # guardamanos rectangular de cantos achaflanados con M-LOK a los lados (2 filas) y abajo
     fe = prism("guardamanos", [(0.215, 0.022), (0.575, 0.022), (0.578, 0.016), (0.578, -0.028), (0.572, -0.034),
                                (0.215, -0.034)], 0.054, c, A, bevel=0.0035, angle=30)
-    cut(fe, cutters("c_tunel", c, (0.044, 0.38, 0.046), [(0, 0.4, -0.004)]), "FAST")
+    cut(fe, cutters("c_tunel", c, (0.044, 0.38, 0.046), [(0, 0.4, -0.004)]))
     sl = []
     for i in range(6):
         y = 0.26 + i * 0.051
         for s in (-1, 1):
             sl.append((s * 0.027, y, 0.004))
             sl.append((s * 0.027, y, -0.019))
-    cut(fe, cutters("c_mlok", c, (0.012, 0.032, 0.0075), sl), "FAST")
-    cut(fe, cutters("c_mlok", c, (0.0075, 0.032, 0.012), [(0, 0.26 + i * 0.051, -0.034) for i in range(6)]), "FAST")
+    cut(fe, cutters("c_mlok", c, (0.012, 0.032, 0.0075), sl))
+    cut(fe, cutters("c_mlok", c, (0.0075, 0.032, 0.012), [(0, 0.26 + i * 0.051, -0.034) for i in range(6)]))
     o.append(fe)
     o.append(rail(c, "riel", -0.028, 0.578, RIEL_Z, A))
     # el riel pasa por arriba de la acción apoyado en dos puentes atornillados al cajón

@@ -35,7 +35,10 @@ def receiver(ID, label, P, extra=None):
     # cajón inferior: pozo del cargador, guardamonte, retén, seguro y retén del cerrojo
     Lo = M[P["low_mat"]]
     my, ml, mw = P["mag_y"], P["mag_len"], P["mag_w"]
-    o.append(prism("cajon_inf", [(L - 0.01, -0.012), (my + ml / 2 + 0.006, -0.012), (my + ml / 2 + 0.004, -0.06), (my - ml / 2 - 0.006, -0.062),
+    # (sin puntos en línea ni bordes que vuelven sobre sí mismos: el bisel los convertía en una cuña negra horneada en el SR-25, el M110, el C20 y el Mk 12)
+    yp, yl = my + ml / 2 + 0.006, L - 0.01
+    frente = [(yl, -0.012), (yl, -0.024), (yp, -0.036)] if yl > yp + 0.004 else [(yp, -0.012)]
+    o.append(prism("cajon_inf", frente + [(yp - 0.002, -0.06), (my - ml / 2 - 0.006, -0.062),
                                  (my - ml / 2 - 0.012, -0.04), (0.035, -0.04), (0.012, -0.03), (0.0, -0.012)], W - 0.002, c, Lo, bevel=0.002))
     o.append(tube("guardamonte", [(0, my - ml / 2 - 0.01, -0.044), (0, my - ml / 2 - 0.012, -0.056), (0, 0.03, -0.058), (0, 0.022, -0.044)], 0.0042, c, M[P["guard_mat"]]))
     o.append(prism("cola_disparador", [(0.05, -0.04), (0.054, -0.04), (0.0555, -0.05), (0.0515, -0.057), (0.0475, -0.055), (0.05, -0.048)], 0.006, c, M["steel_bright"], bevel=0.0005))
@@ -46,11 +49,13 @@ def receiver(ID, label, P, extra=None):
         o.append(cyl("pasador", 0.0035, W + 0.003, (0, y, -0.024), c, M["steel"], axis="X", segs=10))
     # empuñadura AR
     G = M[P["grip_mat"]]
-    o.append(prism("empunadura", [(0.022, -0.04), (-0.004, -0.112), (-0.01, -0.124), (-0.04, -0.12), (-0.036, -0.1), (-0.018, -0.05), (-0.006, -0.038)], 0.03, c, G, bevel=0.005, angle=25))
+    o.append(prism("empunadura", [(0.024, -0.034), (-0.004, -0.112), (-0.01, -0.124), (-0.04, -0.12), (-0.036, -0.1), (-0.018, -0.05), (-0.012, -0.036), (0.002, -0.016)], 0.03, c, G, bevel=0.005, angle=25))
     # guardamanos flotante
     F, y0, y1, fr, zc = M[P["fore_mat"]], L, P["fore_y1"], P["fore_r"], P["fore_zc"]
     o.append(lathe("tuerca_canon", [(L, 0.019), (L + 0.016, 0.019)], c, M["steel"], segs=16))
-    if P["fore"] == "liso":       # tubo liso (SR-25 temprano, Mk 12 Mod 0 / PRI)
+    if callable(P["fore"]):       # guardamanos propio (armas de evento: fantasia.py)
+        o += P["fore"](c, P, M)
+    elif P["fore"] == "liso":       # tubo liso (SR-25 temprano, Mk 12 Mod 0 / PRI)
         gu = lathe("guardamanos", [(y0 + 0.012, fr), (y1, fr)], c, F, segs=20, loc=(0, 0, zc), angle=40)
         cut(gu, cutters("c_ventilacion", c, (fr * 3, 0.012, 0.006), [(0, y0 + 0.04 + k * 0.03, zc - fr * 0.4) for k in range(int((y1 - y0 - 0.06) / 0.03))]), "FAST")
         o.append(gu)
@@ -92,6 +97,8 @@ def stock(c, P):
     o = []
     S, y1, k = M[P["st_mat"]], P["st_y1"], P["stock"]
     tz = 0.004
+    if callable(k):               # culata propia (fantasia.py)
+        return k(c, P, M)
     o.append(lathe("tubo_culata", [(0.0, 0.0145), (y1 + (0.03 if k != "a2" else 0.05), 0.0145)], c, M["alu"], segs=16, loc=(0, 0, tz)))
     o.append(lathe("anillo_tubo", [(-0.006, 0.017), (0.0, 0.017)], c, M["alu"], segs=16, loc=(0, 0, tz)))
     if k == "a2":
