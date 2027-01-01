@@ -58,7 +58,7 @@ jobs:
           mkdir -p geo fotos
           B="$HOME/blender/blender"
           mod(){ grep -l "^ID *= *\"$1\"" prerender/fusiles/rifle_builder/*.py | head -1 | xargs -n1 basename | sed 's/\.py$//'; }
-          "$B" -b -P prerender/fusiles/rifle_builder/build.py -- comun /tmp/x geo --modo alta 2>&1 | grep -E "ALTA|Error|Traceback"
+          for m in comun modular; do "$B" -b -P prerender/fusiles/rifle_builder/build.py -- $m /tmp/x geo --modo alta 2>&1 | grep -E "ALTA|Error|Traceback"; done
           for f in ${{ matrix.f }}; do
             m=$(mod $f); [ -n "$m" ] || m=rpr
             "$B" -b -P prerender/fusiles/rifle_builder/build.py -- $m /tmp/x geo --modo alta 2>&1 | grep -E "ALTA|Error|Traceback"

@@ -60,7 +60,7 @@ def receiver():
     o.append(ch)
     # guardamanos rectangular de cantos achaflanados con M-LOK a los lados (2 filas) y abajo
     fe = prism("guardamanos", [(0.215, 0.022), (0.575, 0.022), (0.578, 0.016), (0.578, -0.028), (0.572, -0.034),
-                               (0.215, -0.034)], 0.054, c, A, bevel=0.0035, angle=30)
+                               (0.215, -0.034)], 0.054, c, A, bevel=0.0018, angle=30)          # con 3,5 mm los biseles de las dos caras de la pared (5 mm) se pisaban y la cara quedaba rota
     cut(fe, cutters("c_tunel", c, (0.044, 0.38, 0.046), [(0, 0.4, -0.004)]))
     sl = []
     for i in range(6):
@@ -80,15 +80,15 @@ def receiver():
     cut(labio, cutters("c_pozo", c, (0.026, 0.074, 0.04), [(0, 0.138, -0.061)]), "FAST")
     o.append(labio)
     o.append(box("reten_paleta", (0.014, 0.006, 0.016), (0, 0.094, -0.068), c, A, bevel=0.0012))
-    o.append(tube("guardamonte", [(0, 0.09, -0.052), (0, 0.086, -0.074), (0, 0.07, -0.082), (0, 0.03, -0.082), (0, 0.016, -0.066)],
+    o.append(tube("guardamonte", [(0, 0.09, -0.052), (0, 0.086, -0.074), (0, 0.07, -0.082), (0, 0.03, -0.082), (0, 0.012, -0.045)],
                   0.0045, c, A))
     o.append(prism("cola_disparador", [(0.056, -0.045), (0.06, -0.045), (0.062, -0.06), (0.057, -0.072), (0.053, -0.07), (0.056, -0.058)],
                    0.0065, c, M["steel_bright"], bevel=0.0005))
     for y in (0.02, 0.19):
         o.append(cyl("tornillo_accion", 0.0042, 0.003, (0, y, -0.0505), c, M["steel"], axis="Z", segs=10))
     # empuñadura tipo AR con dedera
-    grip = [(0.012, -0.048), (-0.006, -0.058), (-0.024, -0.142), (-0.03, -0.152), (-0.058, -0.152), (-0.06, -0.14),
-            (-0.042, -0.06), (-0.03, -0.046)]
+    grip = [(0.012, -0.045), (-0.006, -0.058), (-0.024, -0.142), (-0.03, -0.152), (-0.058, -0.152), (-0.06, -0.14),
+            (-0.042, -0.046), (-0.029, -0.027)]
     o.append(prism("empunadura", grip, 0.031, c, M["poly"], bevel=0.005, angle=25))
 
     # --- bisagra y culata plegable (aluminio + polímero), carrillera regulable y cantonera

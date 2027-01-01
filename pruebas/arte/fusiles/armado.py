@@ -31,11 +31,12 @@ def armar(geo, arm, rid, padre=None, sin=()):
     ZONA["acero_tornillo"] = "tornillo"
     propio, emp = cargar(geo, rid)
     comun, _ = cargar(geo, "comun")
+    modular = cargar(geo, "modular")[0] if os.path.exists(os.path.join(geo, "modular_alta.glb")) else {}          # accesorios que van en todos
     puestos, mats = [], {}
     for p in F["piezas"]:
         if any(x in p["pieza"] for x in sin):
             continue
-        fuente = comun if p["comun"] else propio
+        fuente = modular if p["pieza"] in modular else comun if p["comun"] else propio
         if p["pieza"] not in fuente:
             print("AVISO falta", p["pieza"]); continue
         T = Matrix.Translation(bl(p["pos"]) - (emp if p["marco"] == "rifle" else Vector()))
