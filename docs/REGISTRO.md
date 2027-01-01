@@ -1228,3 +1228,4 @@ Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la dist
 - 1/1/2027 · BLACK VEIL: fotos de tienda de los 66 fusiles (11 nuevos, accesorios modulares y miras de serie por calibre) y de la munición 12,7×55: `pruebas/arte/fusiles/pedido.json`, flujo `fotos_fusiles.yml` (ahora también arma `modular`). No toca las producciones del estudio.
 - 1/1/2027 · BLACK VEIL: `publicar_fotos.yml` (nuevo, no renderiza): publica en el Release `bv-fotos-r455` las fotos de la corrida 53077171205 para poder bajarlas. Pedido: `pruebas/arte/fusiles/publicar.json`.
 - 1/1/2027 · BLACK VEIL: segunda tanda de fotos de los 66 fusiles con los acabados de fábrica opacos y oscuros (pedido del dueño): mismo `pedido.json` y `fotos_fusiles.yml`; se publican después con `publicar_fotos.yml`. No toca las producciones del estudio.
+- 1/1/2027 · BLACK VEIL: `publicar_fotos.yml` publica en el Release `bv-fotos-r455b` las fotos opacas de la corrida 53094863102.
