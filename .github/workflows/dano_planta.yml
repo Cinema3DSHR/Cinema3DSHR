@@ -1,0 +1,22 @@
+name: "Daño por material (BLACK VEIL)"
+# pruebas/arte/planta/dano.py: lámina de 16 marcas de bala (vidrio, madera, cuero, hormigón, yeso, chapa…). Una máquina, un minuto.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/vibrant-knuth-u74xxs"]
+    paths: ["pruebas/arte/planta/dano.py"]
+permissions:
+  contents: read
+jobs:
+  dano:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: "blender-4.2.3-linux" }
+      - run: bash pruebas/arte/instalar_blender.sh "4.2.3"
+      - run: |
+          "$HOME/blender/blender" -b -P pruebas/arte/planta/dano.py -- "$PWD/dano.png" 768 2>&1 | grep -E "LISTO|Error|line [0-9]" | tee /tmp/d.log
+          grep -q LISTO /tmp/d.log
+      - uses: actions/upload-artifact@v4
+        with: { name: dano-material, path: dano.png, retention-days: 30 }
