@@ -1,0 +1,76 @@
+name: "Hornear Edificio 01 (BLACK VEIL, prueba P1)"
+# pruebas/edificio01/sala.py: una habitación modular de un edificio abandonado, horneada por caras como C90 (casco y muebles en paralelo).
+on:
+  workflow_dispatch:
+    inputs:
+      muestras: {description: "Muestras de Cycles", required: false, default: "128"}
+  push:
+    branches: ["claude/nexus-1-infiltration-mission-gpzymj"]
+    paths: ["pruebas/edificio01/pedido.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+      muestras: ${{ steps.p.outputs.muestras }}
+      ppm: ${{ steps.p.outputs.ppm }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/edificio01/pedido.json"))
+          print("matriz=" + json.dumps([{"g": g} for g in p.get("grupos", ["casco", "muebles"])]))
+          print("muestras=" + str(p.get("muestras", 128)))
+          print("ppm=" + str(p.get("px_por_m", 160)))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux
+      - name: Blender ${{ env.BLENDER_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libxxf86vm1 libegl1 >/dev/null
+          if [ ! -x "$HOME/blender/blender" ]; then
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              for URL in "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+                         "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"; do
+                curl -sSL --retry 3 -o /tmp/b.tar.xz "$URL" && xz -t /tmp/b.tar.xz 2>/dev/null && ok=1 && break
+              done
+              [ $ok = 1 ] && break
+              sleep $((RANDOM % 20 + 10))
+            done
+            [ $ok = 1 ] || { echo "::error::no se pudo bajar Blender"; exit 1; }
+            tar -xJ -C "$HOME" -f /tmp/b.tar.xz
+            mv "$HOME/blender-${BLENDER_VERSION}-linux-x64" "$HOME/blender"
+          fi
+      - name: Hornear ${{ matrix.job.g }}
+        run: |
+          mkdir -p out
+          "$HOME/blender/blender" -b -P pruebas/edificio01/sala.py -- "${{ matrix.job.g }}" out "${{ needs.plan.outputs.muestras }}" "${{ needs.plan.outputs.ppm }}" 2>&1 | grep -E "LISTO|Error|Traceback|caras|área|aviso" || true; test -f "out/e01_${{ matrix.job.g }}.png" || { echo "::error::falló"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e01-${{ matrix.job.g }}
+          path: out
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14

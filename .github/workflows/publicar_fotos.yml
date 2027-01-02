@@ -1,0 +1,24 @@
+# BLACK VEIL: publica en un Release las fotos que ya sacó fotos_fusiles.yml (no renderiza nada). El pedido: pruebas/arte/fusiles/publicar.json {corrida, tag}
+name: Publicar fotos de fusiles
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["pruebas/arte/fusiles/publicar.json"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar y publicar
+        run: |
+          R=$(jq -r .corrida pruebas/arte/fusiles/publicar.json); T=$(jq -r .tag pruebas/arte/fusiles/publicar.json)
+          [[ "$R" =~ ^[0-9]+$ && "$T" =~ ^bv-fotos-[a-z0-9-]+$ ]]
+          gh run download "$R" --repo "$GITHUB_REPOSITORY" -n fotos-fusiles -D f
+          gh run download "$R" --repo "$GITHUB_REPOSITORY" -n fotos-municion -D m
+          (cd f && zip -qr0 ../fotos-fusiles.zip .) ; (cd m && zip -qr0 ../fotos-municion.zip .)
+          gh release create "$T" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "BLACK VEIL · fotos de tienda ($T)" --notes "Fotos de la corrida $R. Pruebas de arte: no es una producción." fotos-fusiles.zip fotos-municion.zip

@@ -1,0 +1,53 @@
+name: "Fotos PLANTA EJECUTIVA (BLACK VEIL)"
+# Fotos de Cycles del mapa para el menú del juego: una máquina por foto, sobre la misma escena del horno, y quedan en una Release. No toca las producciones del estudio.
+on:
+  push:
+    branches: ["claude/vibrant-knuth-u74xxs"]
+    paths: ["pruebas/arte/planta/fotos.json"]
+permissions:
+  contents: write
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.p.outputs.m }}", tam: "${{ steps.p.outputs.tam }}", s: "${{ steps.p.outputs.s }}", tag: "${{ steps.p.outputs.tag }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          P=pruebas/arte/planta/fotos.json
+          echo "m=$(jq -c .fotos $P)" >> "$GITHUB_OUTPUT"; echo "tam=$(jq -r .tam $P)" >> "$GITHUB_OUTPUT"; echo "s=$(jq -r .muestras $P)" >> "$GITHUB_OUTPUT"; echo "tag=$(jq -r .tag $P)" >> "$GITHUB_OUTPUT"
+      - run: pip install -q pillow || (sleep 20; pip install -q pillow)
+      - run: python3 pruebas/arte/planta/texturas_planta.py tex
+      - uses: actions/upload-artifact@v4
+        with: { name: fotos-texturas, path: tex, compression-level: 1, retention-days: 3 }
+  foto:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { f: "${{ fromJSON(needs.plan.outputs.m) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: fotos-texturas, path: tex }
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: "blender-${{ env.BLENDER_VERSION }}-linux" }
+      - run: bash pruebas/arte/instalar_blender.sh "$BLENDER_VERSION"
+      - env: { VISTA: "${{ matrix.f.v }}", LENTE: "${{ matrix.f.l }}", EXPO: "${{ matrix.f.e }}", TAM: "${{ needs.plan.outputs.tam }}", MUESTRAS: "${{ needs.plan.outputs.s }}" }
+        run: |
+          mkdir -p out
+          "$HOME/blender/blender" -b -P pruebas/arte/planta/hornear.py -- pruebas/arte/planta/planta.npz tex "$PWD/out/foto_${{ matrix.f.n }}.png" > /tmp/b.log 2>&1 || true
+          tail -4 /tmp/b.log; grep -q "^LISTO" /tmp/b.log
+      - uses: actions/upload-artifact@v4
+        with: { name: "fotos-p-${{ matrix.f.n }}", path: out, compression-level: 0, retention-days: 7 }
+  publicar:
+    needs: [plan, foto]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: fotos-p-*, merge-multiple: true, path: s }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "${{ needs.plan.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --prerelease --title "PLANTA EJECUTIVA (BLACK VEIL) · fotos" --notes "Fotos del mapa para el menú del juego." s/*.png

@@ -1,0 +1,10 @@
+{
+  "tag": "nightfall-equipo-v6",
+  "muestras": 8,
+  "superpuesto": 2,
+  "piezas": [
+    "mo_mini",
+    "mo_sanitaria",
+    "cu_puesto"
+  ]
+}

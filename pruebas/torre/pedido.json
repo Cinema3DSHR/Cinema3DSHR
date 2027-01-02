@@ -1,0 +1,9 @@
+{
+  "nota": "Foto rápida de control del mapa TORRES SOBRE LAS NUBES (pedido del dueño 20/12/2026): mañana, día y noche con luces; 3 vistas; baja calidad.",
+  "entrada": "torre7.json.gz",
+  "fotos": ["manana_mira", "manana_ojo", "manana_azotea", "dia_mira", "dia_ojo", "dia_azotea", "noche_mira", "noche_ojo", "noche_azotea"],
+  "franjas": 8,
+  "muestras": 32,
+  "distancia": 300,
+  "res": "1280,720"
+}

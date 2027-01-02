@@ -1,0 +1,10 @@
+{
+  "nota": "Horneado de la torre sobre las nubes, NOCHE (pedido del dueño 20/12/2026): lámparas, ventanas y balizas encendidas, luna. Mismas densidades que la mañana (70 frente / 48 piso / 45 / 25); fachada = un plano de frente en 12 franjas.",
+  "entrada": "torre7.json.gz",
+  "hora": "noche",
+  "nx": 8,
+  "nz": 6,
+  "franjas_fachada": 12,
+  "muestras": 256,
+  "px_por_m": 70
+}

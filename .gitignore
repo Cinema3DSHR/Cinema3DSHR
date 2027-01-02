@@ -14,3 +14,4 @@ app/export/
 # Secretos locales
 .env
 *.secret
+__pycache__/

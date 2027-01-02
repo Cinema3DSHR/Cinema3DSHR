@@ -1,0 +1,36 @@
+{
+	"autos": [
+		{
+			"id": "car_target",
+			"pos": [
+				-40.0,
+				14.55,
+				-8.4
+			],
+			"role": "escape",
+			"yaw": 90.0
+		},
+		{
+			"id": "car_guest",
+			"pos": [
+				-50.5,
+				14.55,
+				-8.4
+			],
+			"role": "guest",
+			"yaw": 90.0
+		},
+		{
+			"id": "car_van",
+			"pos": [
+				-56.0,
+				14.55,
+				-13.5
+			],
+			"role": "security",
+			"yaw": 0.0
+		}
+	],
+	"id": "mansion",
+	"unidades": "metros, Godot; yaw en grados sobre Y"
+}

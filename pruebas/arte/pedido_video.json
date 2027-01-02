@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "res": "1280,720",
+ "muestras": 64,
+ "por_maquina": 8,
+ "tomas": [
+  "v_alba_1",
+  "v_alba_2",
+  "v_alba_3",
+  "v_marcha_1",
+  "v_marcha_2",
+  "v_marcha_3"
+ ],
+ "nota": "apertura y cierre del tráiler de BLACK VEIL"
+}

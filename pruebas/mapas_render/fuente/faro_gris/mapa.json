@@ -1,0 +1,123 @@
+{
+ "formato": "nexus.mapa/1",
+ "id": "faro_gris",
+ "nombre": "FARO GRIS · render rápido",
+ "version": 1,
+ "armador": "armar_escena_faro.py",
+ "unidades": "metros; Godot: X este, Y arriba, Z sur; yaw 0 mira a -Z",
+ "fuente": {
+  "geometria_godot": "game/maps/faro_gris.json (tools/mapas/faro_generar.py)",
+  "glb": "mapas/faro_gris/fuente/faro_gris.glb",
+  "glb_sha256": "28f4381483fe19e0582ad22dcaba1e9611e284dd840b457c7fb7dd60c16ce44c",
+  "exportador": "tools/mapas/ultima_exportar_glb.py (MAPA_ID=faro_gris)",
+  "props": "props.json + props/"
+ },
+ "teselas": {
+  "lado_px": 1024,
+  "margen_render_px": 48,
+  "formato_fuente": "png",
+  "ventana_carga": [
+   3,
+   3
+  ],
+  "reserva": 3
+ },
+ "variantes": [
+  {
+   "id": "atardecer",
+   "descripcion": "Atardecer frío sobre el mar, sol bajo del suroeste",
+   "reloj": "19:40"
+  }
+ ],
+ "camaras": [
+  {
+   "id": "puesto",
+   "nombre": "COLINA SUR",
+   "camara": {
+    "pos": [
+     0.0,
+     24.0,
+     232.0
+    ],
+    "yaw_deg": -0.0,
+    "pitch_deg": -4.7802,
+    "hfov_deg": 64.0,
+    "aspecto": 2.398801
+   },
+   "vfov_deg": 29.201,
+   "niveles": [
+    {
+     "nivel": 0,
+     "ancho_px": 3200,
+     "alto_px": 1334,
+     "region": "cuadro",
+     "rect_norm": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "aumento_desde": 1,
+     "aumento_hasta": 2
+    },
+    {
+     "nivel": 1,
+     "ancho_px": 6400,
+     "alto_px": 2668,
+     "region": "predio",
+     "rect_norm": [
+      0.2,
+      0.18,
+      0.8,
+      0.6
+     ],
+     "aumento_desde": 2,
+     "aumento_hasta": 4
+    },
+    {
+     "nivel": 2,
+     "ancho_px": 12800,
+     "alto_px": 5336,
+     "region": "edificios",
+     "rect_norm": [
+      0.23,
+      0.2,
+      0.76,
+      0.6
+     ],
+     "aumento_desde": 4,
+     "aumento_hasta": 8
+    },
+    {
+     "nivel": 3,
+     "ancho_px": 25600,
+     "alto_px": 10672,
+     "region": "edificios_detalle",
+     "rect_norm": [
+      0.27,
+      0.24,
+      0.72,
+      0.58
+     ],
+     "aumento_desde": 8,
+     "aumento_hasta": 16
+    },
+    {
+     "nivel": 4,
+     "ancho_px": 51200,
+     "alto_px": 21344,
+     "region": "zona_npc",
+     "rect_norm": [
+      0.38,
+      0.36,
+      0.68,
+      0.56
+     ],
+     "aumento_desde": 16,
+     "aumento_hasta": 32
+    }
+   ]
+  }
+ ],
+ "notas": "Faro Gris: 4 niveles de zoom (L0 cuadro, L1 predio, L2 edificios, L3 torre y patio)."
+}

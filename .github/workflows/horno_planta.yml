@@ -1,0 +1,74 @@
+name: "Horno PLANTA EJECUTIVA (BLACK VEIL)"
+# pruebas/arte/planta: tres páginas de 4096 (una por habitación) en 60 teselas, una máquina cada una. No toca las producciones del estudio.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/vibrant-knuth-u74xxs"]
+    paths: ["pruebas/arte/planta/pedido.json"]
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.2.3"
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.p.outputs.m }}
+      k: ${{ steps.p.outputs.k }}
+      s: ${{ steps.p.outputs.s }}
+      r: ${{ steps.p.outputs.r }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("pruebas/arte/planta/pedido.json")); t = p.get("teselas") or [f"{a} {c} {f}" for a in range(3) for c in range(4) for f in range(5)]
+          print("m=" + json.dumps(t)); print(f"k={p['k']}"); print(f"s={p['muestras']}"); print(f"r={p['exposicion']} {p['minimo']}")
+          PY
+      - run: pip install -q pillow || (sleep 20; pip install -q pillow)
+      - run: python3 pruebas/arte/planta/texturas_planta.py tex
+      - uses: actions/upload-artifact@v4
+        with: { name: planta-texturas, path: tex, compression-level: 1, retention-days: 7 }
+  hornear:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 60
+      matrix:
+        t: ${{ fromJSON(needs.plan.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: planta-texturas, path: tex }
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: "blender-${{ env.BLENDER_VERSION }}-linux" }
+      - run: bash pruebas/arte/instalar_blender.sh "$BLENDER_VERSION"
+      - name: tesela ${{ matrix.t }}
+        env: { K: "${{ needs.plan.outputs.k }}", MUESTRAS: "${{ needs.plan.outputs.s }}" }
+        run: |
+          mkdir -p out; n=$(echo "${{ matrix.t }}" | tr ' ' '_')
+          for i in 1 2 3; do
+            "$HOME/blender/blender" -b -P pruebas/arte/planta/hornear.py -- pruebas/arte/planta/planta.npz tex "out/$n.npz" ${{ matrix.t }} > /tmp/b.log 2>&1 || true
+            grep -q "^LISTO" /tmp/b.log && break; echo "intento $i sin terminar"; tail -15 /tmp/b.log
+          done
+          grep -E " s$|LISTO|Error" /tmp/b.log; grep -q "^LISTO" /tmp/b.log; echo "n=$n" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with: { name: "planta-t-${{ env.n }}", path: out, compression-level: 0, retention-days: 14 }
+  juntar:
+    needs: [plan, hornear]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: planta-t-*, merge-multiple: true, path: t }
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: "blender-${{ env.BLENDER_VERSION }}-linux" }
+      - run: bash pruebas/arte/instalar_blender.sh "$BLENDER_VERSION"
+      - run: |
+          "$HOME/blender/blender" -b -P pruebas/arte/planta/juntar.py -- pruebas/arte/planta/planta.npz t paginas ${{ needs.plan.outputs.r }} 2>&1 | grep -E "LISTO|página|faltan|Error|line [0-9]|sin limpiar" | tee /tmp/j.log
+          grep -q LISTO /tmp/j.log; ls -la paginas
+      - uses: actions/upload-artifact@v4
+        with: { name: planta-paginas, path: paginas, compression-level: 0, retention-days: 30 }

@@ -1,5 +1,71 @@
 # Registro
 
+## 2/1/2027 · PLANTA EJECUTIVA (BLACK VEIL): horno, lámina de daño y fotos
+Mapa de duelo aprobado por el dueño en 3D. Todo en `pruebas/arte/planta/`, con flujos propios: `horno_planta.yml` (60 teselas, una máquina cada una; arranca con `pedido.json`),
+`dano_planta.yml` (marcas de bala por material; `dano.py`), `fotos_planta.yml` (fotos para el menú; `fotos.json`) y `publicar_planta.yml` (pasa láminas a una Release; `publicar.json`).
+No toca ninguna producción.
+
+## BLACK VEIL · 11 fusiles nuevos y accesorios modulares (1/1/2027)
+Pedido del dueño: salen de la lista los once fusiles más grandes y entran once de tamaño normal; además, accesorios que sirvan para todos. `prerender/fusiles/` (mismo horno de siempre,
+`hornear_fusiles.yml`, Release `fusiles-tex-v18`): los once nuevos, el juego `modular` (4 miras, 3 bocas, 3 camisas de cañón, 2 kits de cargador, 3 de culata, 2 bípodes) y seis que se
+rehacen porque tenían una mancha horneada (SR-25, C20, Mk 12, M110, Tikka y 700 MLR). Los flujos `hornear_fusiles.yml` y `fotos_fusiles.yml` ahora se disparan en la rama de la sesión.
+No toca las producciones.
+
+## NIGHTFALL LAB: horneado del equipo del operador (25/12/2026)
+Pedido del dueño: texturas reales y versión liviana de chalecos, cinturones, cascos, tres sombreros (selva, patrulla, monte), auriculares, lentes, visión nocturna y pistolas propias (20 piezas; segunda pasada el 25/12: espalda de los chalecos corregida y lo que se saca —cargadores— horneado aparte). Carpeta propia `pruebas/nightfall_equipo/` y flujo propio `hornear_equipo.yml`
+(una máquina por pieza; arranca al subir `pruebas/nightfall_equipo/pedido.json`; sale en la Release `nightfall-equipo-v1`). Cada pieza va de su versión en alta (hasta 257 mil caras) a la de juego (219 a 4.776 triángulos) en un mapa de relieve y uno de dibujo. · `nightfall-equipo-v5` (26/12): las jeringas pasan del cinturón al pecho, a la izquierda. · `nightfall-equipo-v6` (26/12): dos mochilas mini tácticas (`mo_*`) y las vendas y torniquetes que quedan puestos (`cu_puesto`).
+Tercera pasada (26/12): portacargadores a la medida del cargador real en los cuatro chalecos, dos cinturones con lugar atrás a la izquierda y cinco bolsas recolectoras nuevas (`bo_*`), 11 piezas → Release `nightfall-equipo-v2`. Cuarta (26/12): el chaleco reglamentario, con dos portacargadores → `nightfall-equipo-v3`. Quinta (26/12): cuatro cubre ingles (`in_*`), tres balaclavas (`ba_*`), torniquete, jeringa y venda (`me_botica`), y de nuevo dos chalecos y los tres cinturones con huecos a la medida del cargador de pistola, el torniquete y las jeringas: 13 piezas → Release `nightfall-equipo-v4`.
+Modelos propios hechos por programa y texturas de ambientCG (CC0). El operador y los fusiles no están acá. No toca ninguna producción.
+
+## NIGHTFALL LAB: horno de módulos de prueba (25/12/2026)
+- NIGHTFALL LAB, corrección del generador (`modulos.py`): los dinteles y alféizares salían mirando al revés y no se veían; la hoja de la puerta ahora llena el vano. Vale para el próximo horneado (comprobado en Blender con la oficina; no se volvió a hornear).
+- NIGHTFALL LAB, segunda pasada: sólo la oficina (se cambió un sillón que se veía roto al simplificarlo). `pedido.json` hornea los módulos que se le anoten; el pedido de los seis quedó en `pedido_completo.json`.
+Pedido del dueño para la prueba de una planta de oficinas de BLACK VEIL. Carpeta propia `pruebas/nightfall/` y flujo propio `hornear_nightfall.yml` (una máquina por pase; arranca al subir `pruebas/nightfall/pedido.json`). Sólo texturas y muebles CC0; no toca ninguna producción.
+
+## BLACK VEIL · secuencias del tráiler (24/12/2026)
+* `pruebas/arte/video.py` + `arte_video.yml` (se dispara al subir `pedido_video.json`): apertura (amanecer en la represa, 3 tomas) y cierre (diez francotiradores
+  con el fusil colgado entran a la nave, 3 tomas), 1280×720 a 30 cuadros por segundo, 64 muestras, OpenImageDenoise por cuadro. Ocho cuadros seguidos por máquina.
+  Los personajes caminan con la piel calculada en Python desde lo que exporta el juego (`tools/arte/exportar_marcha.gd` de Nexus: malla, pesos y un ciclo de
+  huesos); sale la secuencia en PNG (artefactos `video-<toma>-<cuadro>`) y el montaje se hace en la sesión. No toca las producciones.
+* La foto de La Represa se rehízo: al fusil le faltaba la pieza que une cajón, empuñadura y culata.
+
+## BLACK VEIL · fotos de fusiles, municiones y salones del armero (24/12/2026)
+* `pruebas/arte/fusiles/` + `fotos_fusiles.yml` (se dispara al subir `pedido.json`): `foto_estudio.py` = los 66 fusiles armados (1600×560, fondo transparente);
+  `foto_municion.py` = las 26 municiones (cartucho, bala y cómo queda después de pegar en hueso; perfiles exportados por el juego en `municiones.json`);
+  `armero.py` = el taller y la galería del mercado en 8 franjas de 1920×864 (muebles y texturas CC0 de Poly Haven, `modelos.py`). Artefactos
+  `fotos-fusiles`, `fotos-municion`, `escenas-armero`. No toca las producciones.
+
+
+
+## BLACK VEIL · horno de LA CUMBRE (28/12/2026)
+* Mapa nuevo (dos estaciones de teleférico en la montaña), vista previa y render final aprobados por el dueño. Mismo horno (`horno_mapas.yml`): 62 teselas de la estación
+  (`horno/cumbre.npz`, 23,7 megapíxeles) + 17 trabajos de `horno_fondo.py` (toma `h_cumbre_fondo`): la montaña en UNA imagen de 2048 y la foto panorámica de media vuelta
+  con cielo, niebla y picos, en 16 franjas. Lo de lejos se junta en la sesión con `horno_fondo_juntar.py`. Nieve, roca, piedra y tablas: `cumbre_nieve.py`.
+* `entrada/cumbre_0.tar.xz` tiene sólo el mapa (se arma con `tools/arte/solo_mapa.py` de Nexus): ni operador, ni ropa, ni fusiles. No toca ninguna producción.
+* `horno_preparar.py`: acepta `"tapas"` (roca que tapa: lo que queda atrás no se hornea). `horno_juntar.py`: usa `revelado.sat`. Los mapas anteriores no cambian.
+- Pedido 6: se canceló el 5 antes de que arrancara (seguía en la cola): la pala del pisanieves tenía espesor cero y el tubo del cañón de nieve estaba abierto atrás. Modelo corregido.
+- Portada del menú: toma `cumbre` de `pruebas/arte/arte.json` (`arte_menu.yml`, 4 semillas × 72 muestras, 1920 × 864): la estación con el teleférico adelante, sin personajes.
+- **Terminado:** corridas 52256343201 (81 trabajos, todos bien; la montaña en una imagen tardó cerca de una hora en su máquina) y 52254012470 (portada). Instalado en el juego.
+- `horno_juntar.py` acepta `"rincones": [luz de más, hasta qué luz]` en `arte.json` (sólo lo usa `h_cumbre`): levanta lo que quedó casi negro sin tocar lo iluminado. Los otros mapas salen igual que antes.
+
+## BLACK VEIL · horno de mapas (24/12/2026)
+* `pruebas/arte/horno_*.py` + `horno_mapas.yml`: hornea La Represa y El Tren del Oro (autorizado por el dueño) desde la escena fina sobre el modelo liviano del juego.
+  Paso 1 en la sesión (`horno_preparar.py` → `horno/<mapa>.npz`), paso 2 una máquina por tesela (121), paso 3 `horno_juntar.py` (páginas de 4096 + malla). Quedan
+  las teselas en EXR lineal (artefacto `horno-lineal-<mapa>`): exposición y luz mínima se cambian sin volver a hornear.
+* 24/12, corrección: caras con la normal al revés salían negras (muro de la represa, tanque) → `horno.py` las da vuelta antes de hornear. Corrida 51512450444.
+* 24/12, nave de la Copa: se hornea por ZONAS que el juego repite (`"zonas"` y `"rects"` en el JSON liviano; `tools/arte/exportar_nave.gd` de Nexus): cabinas,
+  un módulo de 20 m, estación de blancos y ventiladores = 19 teselas para 1.060 m. `"solo"` en `horno_pedido.json` rehace teselas sueltas (los lingotes del
+  tren). Y cada máquina carga sólo las piezas que tocan su tesela (antes las repasaba todas: la prueba en la sesión no terminaba en varios minutos; ahora, 24 muestras en 62–66 s).
+* 24/12, El Tren, 21 teselas (`solo` en `horno_pedido.json`): al modelo le faltaban la tapa izquierda del tanque y la base del tanque de agua. Se juntan en la sesión con las otras 24.
+* 24/12, El Tren del Oro completo otra vez: `horno_preparar.py` trataba al tanque como fondo y le sacaba la espalda, que es justo lo que ve el jugador desde el
+  andén. «Fondo» queda sólo para la represa. En Nexus lo detecta `tools/check/test_horneado_huecos.gd` (caras vistas del revés desde donde se para el jugador).
+* 24/12, salón del armero: se rehízo sin la morsa que quedaba delante de un fusil. Corrida 51512596304.
+
+## BLACK VEIL · imágenes de presentación (24/12/2026)
+* `pruebas/arte/` + `arte_menu.yml`: 14 fotos de 1920×864 para el menú y la carga del juego (5 mapas, maniquí de gelatina en 5 instantes, disparo a la cabeza en
+  4). Escenas exportadas por el juego (`tools/arte/` de Operación Nexus) en `pruebas/arte/entrada/` (LFS). 14 tomas × 4 semillas = 56 máquinas; `revelar.py`
+  promedia, saca el ruido y da color. Para repetir una toma: tocar `arte.json` y `pedido.json` y subir. No toca las producciones.
+
 ## 14/11/2026 — Etapas 1 a 4 (primera entrega)
 
 **Etapa 1 — investigación:** `docs/INFORME_ETAPA1.md`. Blender 5.3 (bpy desde PyPI), Cycles CPU + denoise medido
@@ -209,6 +275,69 @@ Probado headless + capturas con Xvfb. **No probado en un teléfono.**
 - Dos finales: e01 gana Cristiano, e02 gana Messi. Audio: sonidos del juego + ElevenLabs (estimado 860 créditos).
 - Previsualización publicada (previa.yml, corridas 9 y 10): las 7 pelotas, los dos jugadores, botones. **Sin render
   final**: espera la revisión del dueño en EDITOR 3D.
+
+### 22/12/2026 — Fusiles BLACK VEIL: desgaste nuevo en `hornear_fusil.py` (sin hornear todavía)
+- Saltaduras, rayas largas, abolladuras y desgaste desparejo sólo en piezas metálicas o pintadas. Probado en el contenedor con el
+  M82; falta el horneado en la nube y la aprobación del dueño antes de rehacer los 66. No cambia nada ya publicado.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v17 (`fusiles-tex-v17`)
+- Categoría nueva ANTIMATERIAL: Denel NTW-20 (cargador lateral), Snipex Alligator (14,5×114) y Anzio 20 mm (20×102).
+  Con esto quedan modelados los 66 fusiles del catálogo.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v16 (`fusiles-tex-v16`)
+- Categoría Élite: AI AXSR, AI AX50, AI AW50, McMillan TAC-50, PGM Hécate II, Barrett M82 / M107, Barrett M95 y Barrett
+  M99 (medidas comunes de .50 en `cal50.py`; `fam_chasis.py` acepta la cámara más adelante).
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v15 (`fusiles-tex-v15`)
+- SVD Dragunov, SVCh, VSS Vintorez (`fam_svd.py`), SVU, QBU-88, DSR-1, Desert Tech SRS y Walther WA 2000 (bullpups:
+  `fam_bullpup.py`). Se lanzó mientras corre la v14.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v14 (`fusiles-tex-v14`)
+- Semiautomáticos de la categoría 2 y 1: SR-25, M110, HK G28 / M110A1, Mk 12 SPR, Colt Canada C20 (generador nuevo
+  `fam_ar.py`), HK PSG-1, HK MSG90 (`fam_g3.py`) y M14 EBR. v12 y v13 importadas en Nexus.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v13 (`fusiles-tex-v13`)
+- L115A3, L118A1, M40A5, Mk 13, M2010 ESR, C14 Timberwolf, Blaser Tactical 2 y CheyTac M200 (con miras de fábrica de
+  aumento variable: `miras.variable`). Se lanzó mientras corre la v12 (se encolan los trabajos).
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v12 (`fusiles-tex-v12`)
+- Ocho de la categoría 2 en un solo pedido: Steyr SSG 08, PGM Ultima Ratio, AI AWM, AI AXMC, Barrett MRAD, Barrett 98B,
+  Sako TRG M10 y ORSIS T-5000. Generador nuevo `fam_chasis.py` (familia «chasis moderno»). v11 (TRG-42) importada en Nexus.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v11 (`fusiles-tex-v11`)
+- Sako TRG-42 (`trg42.py`), primero de la categoría 2 (.338 Lapua Magnum / .300 Win Mag). v10 importada en Nexus.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v10 (`fusiles-tex-v10`)
+- L96A1 (`l96a1.py`), primero de la categoría 2. v8 y v9 importadas en Nexus.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v9 (`fusiles-tex-v9`)
+- Zastava M76 (`m76.py`) y L42A1 (`l42a1.py`): con esto la categoría 1 queda horneada. v7 importada en Nexus.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v8 (`fusiles-tex-v8`)
+- M21 (`m21.py`), PSL (`psl.py`) y SV-98 (`sv98.py`) con sus miras de fábrica.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v7 (`fusiles-tex-v7`)
+- M40A3 (`m40.py`) y FR-F2 (`frf2.py`) con sus miras de fábrica. v6 (M24) importada en Nexus.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v6 (`fusiles-tex-v6`)
+- M24 SWS (`m24.py`) con sus miras de fábrica Leupold Ultra M3A 10×42 y Mk 4 LR/T M1 10×40. v4 y v5 importadas en Nexus.
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v5 (`fusiles-tex-v5`)
+- Sako TRG-22 y SIG Sauer SSG 3000 (módulos `sako_trg22.py`, `sig_ssg3000.py`).
+
+### 22/12/2026 — Fusiles BLACK VEIL: horneado v4 (`fusiles-tex-v4`)
+- v3 publicada e importada en Nexus. v4: Mossberg MVP Precision, FN SPR A1a, Remington 700 MLR y Steyr SSG 69 con su
+  mira de fábrica Kahles ZF 69 (`rifle_builder/miras.py`: miras de fábrica).
+
+### 21/12/2026 — Fusiles BLACK VEIL: horneado v3 (`fusiles-tex-v3`)
+- v2 publicada e importada en Nexus (RPR, comunes, Savage, Bergara). v3: Howa 1500 APC, Tikka T3x TAC A1,
+  Remington 700 Police y CZ 600 Range (módulos nuevos en `prerender/fusiles/rifle_builder/`).
+
+### 21/12/2026 — Fusiles BLACK VEIL: horneado v2 (`fusiles-tex-v2`)
+- La v1 salió bien en lo técnico pero la fuente de alta perdía las normales endurecidas del bisel al triangular: las caras
+  planas con cortes horneaban rayas en abanico en el mapa normal. Ahora `build.aplicar` rehace las normales de la alta
+  (bordes > 31° + ponderadas por área) y los cortes de la alta usan el modo exacto. Se rehornean RPR, comunes y Savage.
+- Nuevo: Bergara B-14 HMR (`rifle_builder/bergara.py`) y zona «culata» (sintético moteado) en `hornear_fusil.py`.
 
 ### Pendiente / próximo
 - Dueño: crear `ASSETS_TOKEN` (lectura de mixamo-respaldo) para renderizar fútbol en Actions; autorizar fusionar
@@ -885,3 +1014,224 @@ Por orden del dueño (usar los 60 trabajos de este repositorio para el experimen
 de la escena (`pruebas/objx_render/scripts`) se copiaron desde `Operaci-n-Nexus-1/experimentos/objetivo_x/blender/scripts` (esa es la fuente). El flujo no
 toca ninguna producción de este repositorio: construye la escena (determinista, ~5 s), renderiza 60 trabajos (14 capas/niveles; los grandes en mosaicos
 con margen), los une y publica el artefacto `objx-final`. Sin videos ni .blend en Git (regla 5): sólo scripts y dos JSON chicos.
+
+## 2026-12-06 · Render de mapa prerenderizado (Operación Nexus 1 · mansión)
+Nuevo flujo `render_mapa.yml` + `pruebas/mapas_render/` (scripts, fuente de la mansión: GLB por Git LFS, manifiesto y plan de trabajos). Primer pedido: cámara op1, variantes noche y atardecer, 4 niveles (151 mosaicos de 1024², 192 muestras, hasta 60 máquinas). No toca producciones ni el flujo de «A la deriva».
+
+## 07/12/2026 — Render de «CALLE EN RUINAS» (Operación Nexus)
+`pruebas/mapas_render/fuente/calle_ruinas/` (GLB por LFS, `mapa.json`, `trabajos.json`) + `scripts/armar_escena_calle.py` (armador propio: sin mansión; el flujo lo elige con el campo `armador` del manifiesto, por defecto `armar_escena.py`). Cámara `ruinas1`, variante atardecer, 4 niveles (101 mosaicos de 1024², hasta 60 máquinas). Primera tanda: sólo L0 para revisar la luz antes de gastar el resto. No toca producciones.
+
+## 07/12/2026 — Render de «TORRE MERIDIANO» (Operación Nexus · misión de infiltración)
+`pruebas/mapas_render/fuente/torre_meridiano/` (GLB por LFS, `mapa.json`, `trabajos.json` de 140 mosaicos, `props.json` + `props/` de la galería Sweet Home 3D, `texturas/` CC0 de ambientCG «Concrete034», `extra/` con el cargador del fusil) y armador propio `scripts/armar_escena_torre.py`.
+Dos variantes: `atardecer` (escenario limpio, L0–L3, 132 mosaicos) y `atardecer_marco` (capa RGBA de la ventana del tirador, sólo L0, 8 mosaicos). `render_mapa.yml`: `cp` → `cp -r` (la fuente ahora tiene subcarpetas). Sin videos ni .blend en Git.
+
+### 8/12/2026 — Render del fusil en primera persona (BLACK VEIL)
+- Nuevo `render_fusil.yml` + `pruebas/fusil_render/` (fuente `rpr`: GLB por Git LFS y `camara.json`, que exporta Operación Nexus 1 con `tools/fusil/exportar_fusil.gd`). Blender 4.2.3, Cycles CPU, OIDN, fondo transparente. Solo lectura de las demás producciones.
+
+## Exp. 002 «ASFALTO» — render de la escena con casa centrada (9/12/2026)
+Fuente `e002_asfalto` actualizada (GLB sha256 fd2e2ab1…, 34 trabajos). Render por `render_mapa.yml` con 192 muestras.
+
+## Exp. 003 «CAPAS» — render por pasadas (9/12/2026)
+Fuente `e003_capas`: suelo.glb + arq.glb (LFS), armador `armar_escena_e003.py`, 30 trabajos: suelo cenital ortogonal (12 px/m), arquitectura RGBA (×4) y horizonte. `render_mapa.yml` acepta ahora fuentes por capas (hash de suelo.glb+arq.glb). Resultado: teselas para ensamblar suelo.png / arq.png / horizonte.png.
+
+Exp. 003: segunda pasada de render (pasto sin brillo especular para que suelo y horizonte coincidan; piso liso bajo las construcciones en la pasada del suelo).
+
+## Exp. 002 «ASFALTO» — render de la casa con muebles (9/12/2026)
+Fuente `e002_asfalto` v2: muebles en la casa y el edificio (visibles por las ventanas al hacer zoom), GLB sha256 d2a6a0ea…, 34 trabajos (L0–L3), 192 muestras.
+
+## Mapas · e003_capas v1b — capa de casas con muebles (Operación Nexus)
+`arq.glb` ahora incluye mobiliario (casa y edificio); el suelo no cambia. Se vuelve a renderizar sólo `arq_marco` (filtro `arq_marco`).
+
+## Mapas · e003_capas v1c — foto del suelo + cielo a 6400 px (Operación Nexus)
+Misma cámara maestra y mismo GLB; se vuelve a renderizar sólo la variante `horizonte` (suelo y fondo vistos desde el puesto, sin arquitectura) a 6400×2880 (21 mosaicos). Se usa como suelo proyectado desde el puesto y como horizonte.
+
+## Mapas · e003_capas v1d — casa y edificio a detalle alto (Operación Nexus)
+Dos cámaras nuevas (`casa_hi`, `edif_hi`): misma cámara maestra, región de cada edificio, equivalente a 76800 px de cuadro (≈×24), RGBA, 10 mosaicos cada una. Filtro `_hi.arq_marco`.
+
+## Mapas · e003_capas v1e — detalle alto de las casas a 51200 px
+El intento a 76800 px salió mal (Blender limita a 65536 px por lado: mosaicos recortados/corridos). Se repite a 51200 px (≈×16), filtro `_hi.arq_marco`.
+
+## 2026-12-09 · Prueba «torres» para Operaci-n-Nexus-1 (render_torres.yml)
+`pruebas/torres_render/torres.py` + `.github/workflows/render_torres.yml`: 38 trabajos (fachada 18 mosaicos en perspectiva RGBA, suelo cenital 9+9, panorama de horizonte, referencia completa). Sólo prueba del juego BLACK VEIL; no toca producciones. Texturas ambientCG CC0.
+
+## Mansión · escenario versión 3 (render por capas, Operación Nexus)
+`pruebas/mansion_v3/mansion_v3.py` + `.github/workflows/render_mansion_v3.yml`: piso (medio/fino), casa, 129 tarjetas de objetos (autos sueltos, grupos de árboles, etc.), horizonte y referencia. Se dispara con un push a `pruebas/mansion_v3/pedido.json`.
+
+## Mansión · escenario versión 4 (experimento, Operación Nexus) — fondo fusionado
+- `pruebas/mansion_v3/mansion_v4.py` (= v3 + trabajo `fondo`) y `.github/workflows/render_mansion_v4.yml` (se dispara con `pruebas/mansion_v3/pedido_v4.json`): panorama equirrectangular 140° × 65° (7168×3328, 28 mosaicos) con piso + terreno + horizonte + los 45 objetos que quedan detrás de toda la zona transitable de los NPC. El resto de las capas se reutiliza de la v3.
+
+
+## Mansión v4b (Operación Nexus) — profundidad de la casa
+- `mansion_v4.py`: trabajo nuevo `casa_prof` (18 mosaicos, mismo encuadre que `casa`): cada píxel = distancia horizontal puesto→casa codificada en R=G=B entre d0 y d1 (155,03 y 179,79 m), vidrio transparente. Probado en el contenedor (2 mosaicos al 50 %) antes de lanzar. Se dispara con `pedido_v4.json` (`solo: ["casa_prof"]`). Autorizado por el dueño el 12/12.
+
+## Polígono interno (Operación Nexus) — pasillo de tiro prerenderizado
+`pruebas/mapas_render/fuente/poligono_interno/` (GLB por LFS, `mapa.json`, `trabajos.json` de 74 mosaicos, `textos.json` con los carteles de distancia) y armador propio `scripts/armar_escena_poligono.py` (el flujo `render_mapa.yml` lo elige por el campo `armador`). Tres capas concéntricas desde el mismo ojo: `ancho` (panorama equirrectangular 160° × 64°, 18 mosaicos), `medio` (perspectiva 28°, 28 mosaicos) y `centro` (perspectiva 7°, 28 mosaicos), una variante `nave`, sólo nivel 0 (la pirámide de niveles la corta el ensamblado en el repositorio del juego). Probado en el contenedor con renders chicos antes de lanzar. Autorizado por el dueño el 12/12. No toca producciones.
+
+## Faro Gris (Operación Nexus) — imagen rápida de prueba de efectos
+`pruebas/mapas_render/fuente/faro_gris/` (GLB por LFS, 423 props de 62 modelos, `mapa.json` con una cámara `puesto` 100° × 3200×1334, 8 mosaicos, variante `atardecer`) y armador propio `scripts/armar_escena_faro.py` (cielo Nishita, mar, materiales del faro). Probado en el contenedor con un render chico antes de lanzar. Pedido por el dueño el 12/12 (imagen completa rápida, pocas muestras). No toca producciones.
+
+## Faro Gris · mapa de profundidad real (Operación Nexus)
+Nuevo flujo propio `render_profundidad_mapa.yml` (no toca producciones): arma la escena del mapa y renderiza el mapa de profundidad del cuadro (1 muestra) con `render_profundidad.py`, para que los NPC queden tapados por todo lo que se ve en la imagen (árboles, objetos). Salida: artefacto `profundidad-faro_gris`.
+
+## 13/12/2026 · Torre Helix (contrato 018 de Operación Nexus)
+- Nuevo `pruebas/helix_render/helix.py` (escena nocturna de la torre, helicóptero estático con rotores propios, pisos 46/47 detallados) y flujo `render_helix.yml` (se dispara subiendo `pedido.json`). No toca otras producciones.
+
+## 13/12/2026 · Torre Helix v2
+- Escena rehecha: arquitectura (aletas, antepechos, corona con louvers, letrero con halo, pilones con haces), pisos con ambientes separados, helipuerto de 25 m con acceso/árboles/equipos reales (CC0), azoteas cercanas que tapan la base, torres de fondo con bruma, cielo crepuscular. Vistas nuevas reunion_a / reunion_b.
+- v2b: acceso real a la azotea (casa de escaleras/ascensores con vestíbulo vidriado, puerta doble, marquesina, camino señalizado a la plataforma).
+- v3: casa de escaleras detrás de la plataforma con la puerta de frente al helicóptero, hojas abiertas, interior con escalera visible y camino señalizado; pad movido a (8, +13).
+
+## 17/12/2026 — BLACK VEIL · Edificio 01 (prueba P1, partidas online)
+`pruebas/edificio01/sala.py` + `.github/workflows/hornear_edificio01.yml` (se dispara subiendo `pruebas/edificio01/pedido.json`): UNA habitación
+modular de un edificio abandonado (casco + muebles de stock), horneada por caras como C90 (`prerender/c90/hornear.py`, rama `ccr-32edc66f-ej3spe`):
+atlas con toda la luz de Cycles a 160 px/m + JSON de triángulos en coordenadas de Godot. Texturas CC0 de ambientCG (`pruebas/torres_render/texturas`).
+Sólo prueba del juego BLACK VEIL (autorizada por el dueño para decidir la distancia entre edificios); no toca producciones.
+
+## 17/12/2026 — Edificio 01 (BLACK VEIL): pisos completos horneados (`pruebas/edificio01/piso.py`)
+- Pedido del dueño del juego: un solo edificio horneado (todas las caras y todos los objetos) que el juego replica enfrente.
+- `piso.py` arma el piso entero exportado por el juego (`tools/edificio01/exportar_piso.gd` en Operaci-n-Nexus-1) y hornea
+  una zona por trabajo (habitaciones, núcleo, pasillo, fachada). Flujo: `hornear_pisos_e01.yml` (pedido en `pisos/pedido.json`).
+- Prueba 1: piso 4, 9 zonas, 128 muestras, 100 px/m. Salida: artefacto `edificio01-pisos`.
+- Prueba 1 salió NEGRA: las caras venían con el orden de Godot (horario) y en Blender la normal quedaba hacia adentro;
+  el horneado usa esa normal. Corregido (se invierte el orden). Prueba 2: cielo 4,0, exposición 2,2 y luz de las cabeceras en el pasillo.
+- Prueba 3: normales recalculadas por pieza (cajas con base espejada), menos contraste (sol 3,0, cielo 6,5, exposición 1,6), cielorraso más claro y luz del tubo vidriado en el vestíbulo del ascensor.
+- 18/12: el dueño aprobó la luz de la prueba 3 («así oscuro»). Edificio completo: 8 pisos partidos en 19 pedazos cada uno
+  (habitaciones en 2, pasillo y fachada en 3) = 152 trabajos para usar las 60 máquinas; 64 muestras + denoise.
+
+### 18/12/2026 — Edificio 01: manchas del techo (limpiador guiado)
+- `pruebas/edificio01/piso.py`: después del horneado COMBINED hornea el color propio (DIFFUSE, sólo color) y la normal
+  (OBJECT) del mismo atlas y se los pasa al nodo Denoise (Albedo + Normal, prefiltro ACCURATE). Evita que el limpiador
+  mezcle placas vecinas del techo (las manchas que vio el dueño). `SIN_GUIAS=1` vuelve al limpiador simple.
+- `pisos/pedido.json`: 128 muestras, núcleo partido en 2 → 8 × 20 = 160 trabajos (60 a la vez).
+- Probado en el contenedor con piso 4 `s1.1-2` (32 muestras, 40 px/m): corre sin errores, salida algo más nítida.
+- **Regla del dueño (18/12):** antes de lanzar un horneado hay que preguntarle si una opción lo hace más lento (rebotes,
+  muestras, densidad). No se agrega tiempo por «más luz». Para el próximo mapa: 4 rebotes como C90 y compensar la
+  oscuridad con más luz (cielo/relleno), que salga como con 8; si con 8 sale lindo y él lo aprueba, se mantiene.
+
+## 18/12/2026 · Edificio 01 · planta MODELO 0 vidriada, de noche (BLACK VEIL)
+- Pedido del dueño: habitaciones con vidrio grande de piso a techo, muchos objetos a tamaño real que sirven de obstáculo,
+  noche con las oficinas apagadas pero un velador/lamparita encendido por habitación («que se vea un poco»), pasillo
+  de atrás liviano y claro con carteles; ascensor del tamaño justo (lo que sobra agranda la habitación de al lado);
+  8 rebotes; 70 px/m. Es la primera de 6 plantas modelo (después se mezclan habitaciones para los pisos de arriba).
+- `piso.py`: modo NOCHE (si el JSON trae `"noche": true`): cielo nocturno con resplandor de ciudad, luna, calle con brillo
+  naranja, sin las luces de cabecera; piezas `luces` emisivas (tubos del pasillo, salidas, pantallas de los veladores, no
+  se hornean) y `lamparas` = luces puntuales cálidas. Exposición 4,2 adentro (igual que las fotos de control que vio el dueño) y 2,0 en la fachada. Archivos con
+  `prefijo` (`e01m0_<zona>`). Calibrado con fotos de control locales de 640×360 (no son entregables).
+- `hornear_pisos_e01.yml`: acepta pisos con nombre («m0»). Pedido: 20 trabajos (s2 en 3 pedazos porque mide 12,35 m).
+- **Regla del dueño (18/12/2026): usar SIEMPRE las 60 máquinas.** Repartir cada pedido para que haya ≥ 60 trabajos (pedazos más chicos si
+  es un solo piso, p. ej. habitaciones en 6–8 franjas, o varios pisos juntos). La corrida de la planta modelo 0 salió con 20 trabajos
+  (error: se copió el reparto de cuando eran 8 pisos).
+
+## 18/12/2026 · BLACK VEIL · Duelo de francotiradores: horneado del puesto defensivo (`hornear_duelo.yml`)
+- Pedido del dueño: texturas reales en todo lo que se ve adelante (piedras, tierra, pasto), la misma densidad en todo (70 px/m),
+  sol de frente con sombra de verdad para esconderse, 8 rebotes, un solo puesto horneado que el juego usa para los dos.
+- `pruebas/duelo/puesto.py` (Blender 4.2, Cycles CPU): el puesto que exporta el juego (`puesto7.json.gz`, semilla 7) + el suelo de su
+  meseta (52 × 31 m; tierra adentro de la zona permitida, pasto afuera). Texturas Poly Haven CC0 a escala real (`texturas.py` las baja
+  y el flujo las cachea; no se suben al repositorio): arpillera (sacos, HESCO, lona), tablas gastadas, metal pintado oxidado, chapa,
+  hormigón, roca, barro con piedras, tierra seca y pasto. Árboles simples sólo para la sombra moteada (no se hornean).
+- 60 teselas (10 × 6 sobre el suelo) = 60 máquinas; 256 muestras, OpenImageDenoise con guías; `empaquetar.py` junta las teselas en
+  páginas de 4096 (en el juego: 1 malla por página y por puesto).
+- Probado local con 4 teselas a 16 muestras (sólo control de la cadena, no es entregable): 70–75 px/m logrados, el juego las carga.
+- Corrida 50402548211: 60/60 teselas OK (~1,5 min cada una) → 3 páginas de 4096 (WebP, 4 MB). Instaladas en Operación Nexus
+  (`game/assets/duelo/horneado/`, commit 2ef6344).
+
+## 18/12/2026 · BLACK VEIL · Duelo, ronda 2 del horneado: densidad por cara y páginas por zona
+- Pedido del dueño (fotos del teléfono): techos, fachada de atrás, redes e interior oscuro a 25 px/m; lo que ve el tirador a
+  50–70; menos triángulos y llamadas de dibujo.
+- `puesto.py`: tres clases de densidad por cara (70 lo que mira hacia el otro puesto, 45 costados, 25 techos/fondo/redes/
+  interior/caras de abajo), caras largas cortadas cada 2,5 m (que una tarima de 24 m no ocupe todo el alto del atlas), islas
+  escaladas por clase antes de empaquetar. Prueba local t5_3: atlas 1728 → 1024 con 70 px/m en el frente.
+- `empaquetar.py`: páginas por ZONA (frente/fondo × izquierda/derecha) para que el juego descarte con la mira la parte del puesto
+  que queda detrás de la cámara; páginas recortadas a lo usado (múltiplos de 64).
+- `puesto7.json.gz` re-exportado: sólo cambian los árboles de atrás (30 % más bajos; sombras).
+- Corrida 50412088708: 60/60 OK → 4 páginas por zona, 27,8 Mpx (antes 50 Mpx), 2,2 MB WebP; pero 73 mil triángulos (antes 45 mil)
+  por cortar TODO cada 2,5 m. Corrección: sólo se cortan caras de más de 10 m, cada 8 m (t5_3: 1588 → 1858 triángulos, atlas
+  igual de chico, 960 px). Se vuelve a hornear.
+- Corrida 50413623015: 60/60 OK → 4 páginas por zona, 25 Mpx, 1,9 MB WebP, 46 mil triángulos. Instalado en Operación Nexus
+  (commit 4a92f20, ronda 60h).
+
+## 20/12/2026 · BLACK VEIL · Duelo TORRES SOBRE LAS NUBES: foto rápida de control (`foto_torre_nubes.yml`)
+- Pedido del dueño: mapa nuevo (dos torres iguales enfrentadas sobre un mar de nubes, distancia elegible) y «una prueba rápida de
+  1 foto, sin mucha calidad», de mañana, de día y de noche con luces. No es el horneado: sólo para ver cómo se ven los detalles.
+- `pruebas/torre/torre.py` (Blender 4.2, Cycles CPU, 32 muestras adaptativas + OIDN, 4 rebotes, 1280×720): la torre que exporta el
+  juego (`torre7.json.gz`, Operación Nexus `tools/duelo/exportar_puesto.gd … torre`) instanciada 2 veces (la tuya girada 180° a
+  300 m), carteles en texto, mar de nubes desplazado, cielo Nishita (mañana/día) o noche con estrellas, luna, lámparas, ventanas y
+  balizas; niebla por la pasada de distancia. Texturas Poly Haven CC0 (`texturas.py`, prueba varios ids).
+- 9 fotos (3 horas × mira/ojo/azotea) × 8 franjas = 72 trabajos (60 a la vez); `juntar.py` une las franjas y arma `hoja.jpg`
+  (artefacto `torre-fotos`). Prueba de humo local del guion: 96×54, 1 muestra (sólo que no falle).
+- Corrida 50583442241: 75/75 trabajos OK (72 franjas + plan, texturas, juntar) → `torre-fotos` (9 fotos + hoja). Visto: el cartel
+  «TORRE A-01» queda tapado en parte por los caños verticales del centro; la mañana sale más amarilla que rosada. Se corrige en la
+  ronda del horneado.
+
+## 20/12/2026 · BLACK VEIL · Horneado de la torre sobre las nubes, MAÑANA (`hornear_torre.yml`)
+- Pedido del dueño: «hacé el render del mapa», de mañana (la noche después); «la pared es un render de frente nomás: evitar caras
+  al pedo; lo jugable sí con sus caras».
+- `pruebas/torre/hornear.py` (lo ejecuta `torre.py` con `<hora>_hornear <tesela>`, misma escena, cielo y sol que la foto): lo de
+  arriba de la azotea (y ≥ −0,02) por teselas 8 × 6 con densidad por cara (70 frente, 48 piso, 45 costados/techos, 25 atrás,
+  abajo y adentro); lo de abajo (fachada, borde de la losa, lámparas, carteles: 13 467 caras) se hornea con selected-to-active
+  sobre UN plano de frente a z = 0,06, de y = 0 a −18 (más abajo siempre hay nubes), en 12 franjas de 3,3 m a 70 px/m.
+  48 + 12 = 60 trabajos, 256 muestras, 8 rebotes, OIDN con guías. Para hornear, las nubes de Blender van más bajas (sólo rebote).
+- `pruebas/torre/empaquetar.py`: copia del del duelo con prefijo «torre», teselas no cuadradas, zona 0 = fachada, 1 = azotea.
+- `torre7.json.gz` re-exportado: los caños del centro de la fachada se corrieron a x = 4,4 (tapaban el cartel «TORRE A-01»).
+- Prueba de humo local: t4_5 y f5 a 1 muestra y 12 px/m (sólo que el guion no falle).
+- Corrida 50599429582: 60/60 OK (azotea 48 teselas + fachada 12). Falla mía: `guardar` (copiado del duelo) hacía cuadrada la
+  imagen al pasarla por el denoise → franjas de la fachada 233×233 en vez de 233×1260. Arreglado (usa ancho × alto) y se re-hornean
+  sólo las 12 franjas (`nx = nz = 0`); la azotea se toma de esta corrida y se empaqueta junto.
+- Corrida 50600291701 (sólo fachada, 12/12 OK) + azotea de 50599429582, empaquetadas a mano con `empaquetar.py` (recorta las
+  columnas negras de las franjas de los bordes): 3 páginas (fachada 2944×1280 con 24 triángulos; azotea 4096² y 4032×960 con
+  24 mil), 4,7 MB. Instalado en Operación Nexus (`game/assets/duelo/torre/`, ronda 60j).
+- Foto del dueño (teléfono): el piso de la azotea «separado»: por las juntas de 2 cm entre baldosas se veían las nubes. Causa: la
+  cara de arriba de la losa (y = −0,06) caía bajo `Y_CORTE` = −0,02 y se fue al plano de la fachada. `Y_CORTE` = −0,2 y esa cara
+  a 8 px/m (`D_JUNTA`); se re-hornean sólo las 48 teselas de la azotea (`franjas_fachada` = 0).
+- Corrida 50602693173: 48/48 OK; empaquetada con las franjas de 50600291701 (3 páginas, 4,8 MB) e instalada (ronda 60k).
+
+## 20/12/2026 · BLACK VEIL · Horneado de la torre, NOCHE (`hornear_torre.yml`, `hora = noche`)
+- Pedido del dueño. Misma escena que la foto de noche (`torre.py`): luna, estrellas, 42 lámparas (focos, interiores, balizas), ventanas
+  y balizas con emisión. `hornear.py`: exposición +0,6 de noche y árbol de luces. 48 teselas de azotea + 12 franjas de fachada = 60 trabajos.
+- Prueba de humo local: t4_5 y f5, 1 muestra a 12 px/m.
+
+- 20/12/2026 · Torre de noche: corrida 50608107050, 60/60 trabajos de render OK; el paso «juntar» falló en `pip install` (transitorio). Los artefactos `torreh-*` se empaquetaron a mano y se instalaron en Nexus (`assets/duelo/torre_noche/`).
+
+- 20/12/2026 · Personajes propios de Nexus con el flujo de Extracción Vertical: `fpa` (el de boina, con las banderas de los brazos y el pin de la boina TAPADOS en la textura), `rayo` y `cohete` pasan por `rehacer_personaje.py` (≈16.200 triángulos, mano del operador con guante táctico) y se hornean con `hornear_personajes.yml` (una máquina por personaje, Release `personajes-tex-nexus-v1`). Archivos traídos de la rama `ccr-32edc66f-ej3spe` (Extracción Vertical) sin modificarlos; los `.blend` de geometría van por Git LFS.
+- 20/12/2026 · fpa: la textura de color salió con el mapa de normales (el GLB reexportado cambió el orden de las imágenes); se rehizo editando la imagen DENTRO del GLB original → Release personajes-tex-nexus-v2.
+- 20/12/2026 · hornear_personaje.py elegía la ÚLTIMA imagen del material (en fpa era la normal): ahora elige el albedo por nombre. Release personajes-tex-nexus-v3.
+
+## 20/12/2026 · BLACK VEIL (Operación Nexus) · foto rápida del duelo BARCOS AL ATARDECER
+* `pruebas/barco/` (barco.py, texturas.py, juntar.py, pedido.json, barco7.json.gz exportado por el juego) y flujo
+  `foto_barco.yml` (se dispara al tocar `pruebas/barco/pedido.json`): los dos galeones, mar liviano (plano con relieve de olas),
+  cielo Nishita de atardecer con el sol en el horizonte; 4 vistas × 12 franjas, 48 muestras, 1280×720. Sólo foto de control
+  (no es una producción de este estudio ni toca sus producciones). Texturas CC0 de Poly Haven.
+
+## 21/12/2026 · BLACK VEIL (Operación Nexus) · fusil del jugador con materiales de detalle (render realista de control)
+* `pruebas/fusil/` (foto_fusil.py, copia de `tools/rifle_builder` de Nexus en `rifle_builder/`, hdri.py, juntar.py, pedido.json)
+  y flujo `foto_fusil.yml` (se dispara al tocar `pruebas/fusil/pedido.json`): RPR de serie con mira larga y bípode, materiales
+  con desgaste en cantos, micro rayas, polvo en huecos, polímero punteado y grabados; HDRI de estudio CC0 (Poly Haven);
+  6 vistas × 10 franjas, 256 muestras, 1600×900. Sólo foto de control: no toca las producciones del estudio.
+
+## 21/12/2026 — Fusiles de BLACK VEIL: horneado alta → juego (hornear_fusiles.yml)
+- Pedido del dueño de Operación Nexus: fusiles de pocos polígonos con texturas que se vean muy bien, usando las 60 máquinas.
+- `prerender/fusiles/rifle_builder/` (copia de `tools/rifle_builder` de Nexus) construye en cada máquina la versión ALTA
+  (biseles, tornillos, marcas) y la JUEGO (pocos polígonos, atlas UV por fusil); `prerender/fusiles/hornear_fusil.py` hornea
+  normal + máscara (desgaste, oclusión, pintura) por mosaicos (4×4 máquinas por fusil) y junta. Release `fusiles-tex-vN`:
+  un .tar por fusil con texturas + piezas «juego» exactas. Pedido: `prerender/fusiles/pedido.json`. Sin servicios pagos.
+
+## 22/12/2026 · BLACK VEIL (Operación Nexus) · horneado de la PLATAFORMA PETROLERA
+* `pruebas/petrolera/` (petrolera.py, texturas.py, empaquetar.py, pedido_horneado.json y petrolera.json.gz exportado por el juego) y flujo
+  `hornear_petrolera.yml` (se dispara al tocar `pruebas/petrolera/pedido_horneado.json`): 63 trabajos chicos, 256 muestras, 50 px/m
+  de frente (menos a los costados y atrás; lo que nunca se ve no se hornea). Paredes, pisos y patas son fotos ortográficas lisas.
+  Salida: artefacto `petrolera-horneado` (3 páginas + mallas). Texturas CC0 de Poly Haven. No toca las producciones del estudio.
+* Segunda pasada (pedido versión 2, corrida 51025285438, terminada bien): `orientar()` pone primero todas las caras de cada pieza para el
+  mismo lado (las tapas de las barreras salían negras) y los marcos de las puertas entran 1,5 cm en la pared. Es la instalada en el juego.
+- 23/12/2026 · BLACK VEIL: cuatro francotiradoras (`vibora` bosque, `sombra` urbano, `duna` desierto, `escarcha` nieve): modelos Tripo3D v3.1, esqueleto ajustado (`tools/characters/tiradoras/rig_ajustado.py` de Nexus), `rehacer_personaje.py --caras 6000 --mano_tris 2100` y horneado con `hornear_personajes.yml` (Release `personajes-tex-nexus-v4`). Sólo se agregaron sus filas a `uniformes.json`.
+- 23/12/2026 · Francotiradoras, segunda pasada: pesos del hombro suavizados, hueso del cuello centrado y pelo de `escarcha` a castaño (Release `personajes-tex-nexus-v5`, la que usa el juego; la v4 queda de antecedente).
+- 23/12/2026 · `duna` otra vez (Release `personajes-tex-nexus-v6`): unos vértices entre las piernas estaban sin hueso y el remallado fundía los muslos. En el juego: vibora, sombra y escarcha de la v5; duna de la v6.
+- 23/12/2026 · `operador4k` (Release `personajes-tex-nexus-v7`): primer personaje SIN retopología. Se probaron dos (8–9 mil triángulos) y perdían forma y parches; el original ya es liviano (12.478). `prerender/personajes/hornear_atlas.py` afina la textura sobre su propio atlas: empareja costuras, nitidez, oclusión horneada y relieve. Se prepara con `preparar_atlas.py`; `hornear_personaje.py` lo detecta por la propiedad `atlas_propio`.
+- 31/12/2026 · BLACK VEIL: arte de la tienda (`pruebas/arte/tienda/tienda.py`, flujo `tienda_blackveil.yml`, se dispara al tocar `pruebas/arte/tienda/pedido.json` en la rama de la sesión): tres maletines abriéndose (16 cuadros cada uno, fondo transparente), cápsulas químicas, seis fotos de habilidades, la mesa de fondo y las 75 municiones otra vez con la punta de su color (`fusiles/foto_municion.py`). Artefacto `tienda-blackveil`. No toca las producciones del estudio.
+- 31/12/2026 · BLACK VEIL: los créditos (moneda propia con BV en relieve; pocos, varios y muchos) en `pruebas/arte/tienda/tienda.py` › `creditos`, mismo flujo, Release `tienda-2`. No toca las producciones del estudio.
+- 31/12/2026 · BLACK VEIL: fotos de los minijuegos (la sandía reventando y los tres maniquíes de gel) y las medallas del ranking: `pruebas/arte/tienda/juegos.py` (lo llama `tienda.py`), mismo flujo `tienda_blackveil.yml`, Release `tienda-3`. El maniquí (`gel.glb`) viaja por LFS. No toca las producciones del estudio.
+- 31/12/2026 · BLACK VEIL: dos fotos más para el polígono del juego (`juego:guia`, el maniquí de gel con la manga de viento, y `juego:libre`, la mesada con el rifle y las placas): `pruebas/arte/tienda/juegos.py`, mismo flujo `tienda_blackveil.yml`, Release `tienda-4`. No toca las producciones del estudio.
+- 1/1/2027 · BLACK VEIL: fotos de tienda de los 66 fusiles (11 nuevos, accesorios modulares y miras de serie por calibre) y de la munición 12,7×55: `pruebas/arte/fusiles/pedido.json`, flujo `fotos_fusiles.yml` (ahora también arma `modular`). No toca las producciones del estudio.
+- 1/1/2027 · BLACK VEIL: `publicar_fotos.yml` (nuevo, no renderiza): publica en el Release `bv-fotos-r455` las fotos de la corrida 53077171205 para poder bajarlas. Pedido: `pruebas/arte/fusiles/publicar.json`.
+- 1/1/2027 · BLACK VEIL: segunda tanda de fotos de los 66 fusiles con los acabados de fábrica opacos y oscuros (pedido del dueño): mismo `pedido.json` y `fotos_fusiles.yml`; se publican después con `publicar_fotos.yml`. No toca las producciones del estudio.
+- 1/1/2027 · BLACK VEIL: `publicar_fotos.yml` publica en el Release `bv-fotos-r455b` las fotos opacas de la corrida 53094863102.
+- 2/1/2027 · BLACK VEIL: horno del mapa PLANTA EJECUTIVA, aprobado en 3D por el dueño (`pruebas/arte/planta/`, flujo `horno_planta.yml`, se dispara al tocar `pedido.json` en la rama de la sesión): tres páginas de 4096, una por habitación, en 60 teselas (una máquina cada una), horneadas al triple de resolución y reducidas. Lo fijo se hornea con y sin los objetos, para que al romperse uno no quede un agujero negro. Artefacto `planta-paginas`. No toca las producciones del estudio.
