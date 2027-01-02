@@ -1,5 +1,10 @@
 # Registro
 
+## 2/1/2027 · PLANTA EJECUTIVA (BLACK VEIL): horno, lámina de daño y fotos
+Mapa de duelo aprobado por el dueño en 3D. Todo en `pruebas/arte/planta/`, con flujos propios: `horno_planta.yml` (60 teselas, una máquina cada una; arranca con `pedido.json`),
+`dano_planta.yml` (marcas de bala por material; `dano.py`), `fotos_planta.yml` (fotos para el menú; `fotos.json`) y `publicar_planta.yml` (pasa láminas a una Release; `publicar.json`).
+No toca ninguna producción.
+
 ## BLACK VEIL · 11 fusiles nuevos y accesorios modulares (1/1/2027)
 Pedido del dueño: salen de la lista los once fusiles más grandes y entran once de tamaño normal; además, accesorios que sirvan para todos. `prerender/fusiles/` (mismo horno de siempre,
 `hornear_fusiles.yml`, Release `fusiles-tex-v18`): los once nuevos, el juego `modular` (4 miras, 3 bocas, 3 camisas de cañón, 2 kits de cargador, 3 de culata, 2 bípodes) y seis que se
