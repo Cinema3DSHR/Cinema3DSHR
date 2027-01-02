@@ -1,0 +1,19 @@
+name: "Publicar horneado PLANTA EJECUTIVA (Release)"
+# Pasa las láminas .png de una corrida ya terminada a una Release, de donde las toma el juego. No hornea nada.
+on:
+  push:
+    branches: ["claude/vibrant-knuth-u74xxs"]
+    paths: ["pruebas/arte/planta/publicar.json"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          P=pruebas/arte/planta/publicar.json; T=$(jq -r .tag $P); mkdir -p s
+          jq -r '.piezas[]|"\(.[0]) \(.[1])"' $P | while read R N; do gh run download "$R" --repo "$GITHUB_REPOSITORY" -n "$N" -D s; done
+          ls -la s; gh release create "$T" --repo "$GITHUB_REPOSITORY" --prerelease --title "PLANTA EJECUTIVA (BLACK VEIL) · $T" --notes "Láminas horneadas para el mapa del juego." s/*.png
